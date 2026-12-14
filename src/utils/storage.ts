@@ -1,0 +1,78 @@
+import { createDefaultAppState } from '../data/defaultData';
+import { AppState } from '../types';
+import { parseAndNormalizeImportedJson } from './jsonImport';
+
+const STORAGE_KEY = 'sim_bosp_alsix_2027_v2';
+
+export function loadAppState(): AppState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultAppState();
+    const parsed = JSON.parse(raw) as Partial<AppState>;
+    const defaults = createDefaultAppState();
+    if (!parsed || typeof parsed !== 'object' || !parsed.school || !parsed.meeting) {
+      return defaults;
+    }
+    return {
+      ...defaults,
+      ...parsed,
+      school: { ...defaults.school, ...parsed.school },
+      meeting: { ...defaults.meeting, ...parsed.meeting },
+      sisaDana2026: { ...defaults.sisaDana2026, ...parsed.sisaDana2026 },
+      manualChecklist: {
+        ...defaults.manualChecklist,
+        ...parsed.manualChecklist,
+      },
+      staff: Array.isArray(parsed.staff) ? parsed.staff : defaults.staff,
+      participants: Array.isArray(parsed.participants)
+        ? parsed.participants
+        : defaults.participants,
+      raporPendidikan: Array.isArray(parsed.raporPendidikan)
+        ? parsed.raporPendidikan
+        : defaults.raporPendidikan,
+      rkasItems: Array.isArray(parsed.rkasItems)
+        ? parsed.rkasItems
+        : defaults.rkasItems,
+      notulenAgendas: Array.isArray(parsed.notulenAgendas)
+        ? parsed.notulenAgendas
+        : defaults.notulenAgendas,
+      calendarMilestones: Array.isArray(parsed.calendarMilestones)
+        ? parsed.calendarMilestones
+        : defaults.calendarMilestones,
+    };
+  } catch {
+    return createDefaultAppState();
+  }
+}
+
+export function saveAppState(state: AppState): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (err) {
+    console.warn('Gagal menyimpan state ke LocalStorage:', err);
+  }
+}
+
+export function resetAppStateStorage(): AppState {
+  const fresh = createDefaultAppState();
+  saveAppState(fresh);
+  return fresh;
+}
+
+export function exportStateAsJson(state: AppState): void {
+  const payload = JSON.stringify(state, null, 2);
+  const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const dateStamp = new Date().toISOString().slice(0, 10);
+  link.href = url;
+  link.download = `backup-sim-bosp-alsix-${dateStamp}.json`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+export function validateImportedJson(rawText: string): AppState {
+  return parseAndNormalizeImportedJson(rawText);
+}

@@ -1,0 +1,8 @@
+{
+  "name": "SIM-BOSP ALSIX: Administrasi RKAS BOSP 2027",
+  "description": "Sistem Administrasi & Persiapan Penetapan RKAS BOSP 2027 untuk SMP Islam Al Azhar 6 Bekasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
