@@ -388,10 +388,14 @@ export const App: React.FC = () => {
           {activeModule === 'documents' && (
             <Module3Documents
               state={state}
+              userRole={session.role}
               activeTab={activeDocTab}
               onChangeTab={setActiveDocTab}
               onUpdateAgendas={(notulenAgendas) =>
                 updateState((prev) => ({ ...prev, notulenAgendas }))
+              }
+              onUpdateRkasItems={(rkasItems) =>
+                updateState((prev) => ({ ...prev, rkasItems }))
               }
               onOpenAiForNotulen={(agendaId) => {
                 setAiMode('notulen');

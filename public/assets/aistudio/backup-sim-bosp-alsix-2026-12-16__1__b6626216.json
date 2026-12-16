@@ -1,0 +1,452 @@
+{
+  "school": {
+    "namaSekolah": "SMP Islam Al Azhar 6 Bekasi",
+    "npsn": "20223036 · Swasta (Terakreditasi A)",
+    "statusSekolah": "Swasta (Terakreditasi A)",
+    "naunganYayasan": "Yayasan Waqaf Al Muhajirien Jakapermai (YWAM) & YPI Al Azhar",
+    "alamatSekolah": "Jl. Cendana II No. 84 Jaka Permai, Kel. Jakasampurna, Kec. Bekasi Barat, Kota Bekasi, Jawa Barat",
+    "kotaProvinsi": "Kota Bekasi, Jawa Barat",
+    "teleponEmail": "Telp. (021) 8854784 · Email: smpia6@almuhajirien.sch.id",
+    "kepalaSekolah": "Moch. Nur Rochman, S.Pd",
+    "nipKepalaSekolah": "NIY. 107000905",
+    "bendaharaBosp": "Ratna Sari, S.E, M.MSi",
+    "ketuaKomite": "Ruli Septilinah, S.E",
+    "tahunAnggaran": "TA 2027",
+    "jumlahSiswaCutoff": 202,
+    "tarifSatuanSiswa": 1240000,
+    "paguBospReguler": 250480000,
+    "perwakilanYwam": "Prof. Dr. Ahmad Zain Sarnoto, M.Pd",
+    "jabatanPerwakilanYwam": "Ketua Bidang Pendidikan dan Kemasjidan Yayasan Waqaf Al Muhajirien (YWAM) Jaka Permai"
+  },
+  "staff": [
+    {
+      "id": "st-1",
+      "nama": "Moch. Nur Rochman, S.Pd",
+      "jabatan": "Kepala Sekolah",
+      "unsur": "Kepala Sekolah",
+      "isBendahara": false
+    },
+    {
+      "id": "st-2",
+      "nama": "Ratna Sari, S.E, M.MSi",
+      "jabatan": "Bendahara BOSP / Staf Keuangan",
+      "unsur": "Bendahara BOSP",
+      "isBendahara": true
+    },
+    {
+      "id": "st-3",
+      "nama": "Nani Suryani, S.Pd",
+      "jabatan": "Koordinator Bidang Kurikulum / Guru (Notulis Rapat)",
+      "unsur": "Guru",
+      "isBendahara": false
+    },
+    {
+      "id": "st-4",
+      "nama": "Agus Jemat, S.Pd",
+      "jabatan": "Wakil Kepala Sekolah / Bidang Kesiswaan & Adiwiyata",
+      "unsur": "Guru",
+      "isBendahara": false
+    },
+    {
+      "id": "st-5",
+      "nama": "Ali Sadikin, S.Kom",
+      "jabatan": "Guru Informatika & Koding AI",
+      "unsur": "Guru",
+      "isBendahara": false
+    },
+    {
+      "id": "st-6",
+      "nama": "Fitiani Ida Makhmudah, M.Si",
+      "jabatan": "Guru Matematika / Koordinator Literasi-Numerasi",
+      "unsur": "Guru",
+      "isBendahara": false
+    },
+    {
+      "id": "st-7",
+      "nama": "Abdul Hamid, S.S",
+      "jabatan": "Guru Pendidikan Agama Islam & Pembina Adab Al Azhar",
+      "unsur": "Guru",
+      "isBendahara": false
+    },
+    {
+      "id": "st-8",
+      "nama": "Muhammad Hatta, M.Pd",
+      "jabatan": "Guru Bimbingan Konseling (BK) & Inklusivitas",
+      "unsur": "Guru",
+      "isBendahara": false
+    }
+  ],
+  "meeting": {
+    "nomorUndangan": "042/SMPIA6/BOSP/XII/2026",
+    "tanggalUndangan": "2026-12-14",
+    "lampiranUndangan": "1 (Satu) Berkas Draf RKAS 2027",
+    "perihalUndangan": "Undangan Rapat Evaluasi Rapor Pendidikan 2026, Penetapan Penerima BOSP Perdana & Pengesahan RKAS BOSP TA 2027",
+    "nomorBeritaAcara": "045/BA-RKAS/SMPIA6/XII/2026",
+    "hariTanggalRapat": "2026-12-18",
+    "waktuMulai": "09.00",
+    "waktuSelesai": "12.00",
+    "tempatRapat": "Ruang Rapat SMP Islam Al Azhar 6 Bekasi",
+    "pimpinanRapat": "Moch. Nur Rochman, S.Pd",
+    "notulisId": "st-3",
+    "notulisNama": "Nani Suryani, S.Pd",
+    "catatanPembukaanUndangan": "Dalam rangka persiapan sebagai Penerima BOSP Pertama Kali TA 2027 (Sisa Dana BOSP TA 2026: Nihil / Rp 0), pemenuhan tata kelola perencanaan berbasis data (PBD), dan penginputan ARKAS 4 sebelum Januari 2027 sesuai ketentuan Dinas Pendidikan Kota Bekasi."
+  },
+  "participants": [
+    {
+      "id": "p-1",
+      "nama": "Moch. Nur Rochman, S.Pd",
+      "jabatan": "Kepala Sekolah (Penanggung Jawab BOSP)",
+      "unsur": "Kepala Sekolah",
+      "hadir": true,
+      "ditandatangani": true
+    },
+    {
+      "id": "p-2",
+      "nama": "Ruli Septilinah, S.E",
+      "jabatan": "Ketua Jam'iyyah / Komite SMP Islam Al Azhar 6 Bekasi",
+      "unsur": "Ketua Komite Sekolah",
+      "hadir": true,
+      "ditandatangani": true
+    },
+    {
+      "id": "p-3",
+      "nama": "Prof. Dr. Ahmad Zain Sarnoto, M.Pd",
+      "jabatan": "Ketua Bidang Pendidikan dan Kemasjidan Yayasan Waqaf Al Muhajirien (YWAM) Jaka Permai",
+      "unsur": "Perwakilan Yayasan",
+      "hadir": true,
+      "ditandatangani": true
+    },
+    {
+      "id": "p-4",
+      "nama": "Ratna Sari, S.E, M.MSi",
+      "jabatan": "Bendahara BOSP / Staf Keuangan",
+      "unsur": "Bendahara BOSP",
+      "hadir": true,
+      "ditandatangani": true
+    },
+    {
+      "id": "p-5",
+      "nama": "Nani Suryani, S.Pd",
+      "jabatan": "Koordinator Kurikulum / Notulis Rapat (Unsur Guru)",
+      "unsur": "Perwakilan Guru",
+      "hadir": true,
+      "ditandatangani": true
+    },
+    {
+      "id": "p-6",
+      "nama": "Agus Jemat, S.Pd",
+      "jabatan": "Wakil Kepala Sekolah / Koordinator Adiwiyata",
+      "unsur": "Perwakilan Guru",
+      "hadir": true,
+      "ditandatangani": true
+    },
+    {
+      "id": "p-7",
+      "nama": "Fitiani Ida Makhmudah, M.Si",
+      "jabatan": "Perwakilan Guru (Koordinator Numerasi & TKA)",
+      "unsur": "Perwakilan Guru",
+      "hadir": true,
+      "ditandatangani": true
+    },
+    {
+      "id": "p-8",
+      "nama": "Ali Sadikin, S.Kom",
+      "jabatan": "Perwakilan Guru Informatika & Infrastruktur Digital",
+      "unsur": "Perwakilan Guru",
+      "hadir": true,
+      "ditandatangani": true
+    },
+    {
+      "id": "p-9",
+      "nama": "Abdul Hamid, S.S",
+      "jabatan": "Perwakilan Guru PAI & Penguatan Karakter 7 KAIH",
+      "unsur": "Perwakilan Guru",
+      "hadir": true,
+      "ditandatangani": true
+    },
+    {
+      "id": "p-10",
+      "nama": "Muhammad Hatta, M.Pd",
+      "jabatan": "Perwakilan Guru BK & Layanan Inklusif",
+      "unsur": "Tendik",
+      "hadir": true,
+      "ditandatangani": true
+    }
+  ],
+  "raporPendidikan": [
+    {
+      "id": "rp-1",
+      "kode": "A.1",
+      "indikator": "Literasi",
+      "skor2026": 93.39,
+      "capaianLabel": "Baik",
+      "akarMasalah": "Capaian sangat baik (100% tuntas, Top 1-20% Nasional), perlu penguatan teks informasi kompleks (HOTS) & koleksi buku pengayaan.",
+      "prioritasPBD": "Pengadaan buku teks pendamping dan buku pengayaan non-teks perpustakaan secara terpisah."
+    },
+    {
+      "id": "rp-2",
+      "kode": "A.2",
+      "indikator": "Numerasi",
+      "skor2026": 79.83,
+      "capaianLabel": "Baik",
+      "akarMasalah": "Ketuntasan 91,11%; perlu peningkatan penguasaan aljabar/data dan kesiapan perangkat asesmen Tes Kemampuan Akademik (TKA).",
+      "prioritasPBD": "Penyediaan 15 unit Komputer All-in-One untuk laboratorium asesmen TKA dan evaluasi numerasi berkala."
+    },
+    {
+      "id": "rp-3",
+      "kode": "A.3",
+      "indikator": "Karakter",
+      "skor2026": 64.97,
+      "capaianLabel": "Baik",
+      "akarMasalah": "Perlu penguatan kemandirian murid, kreativitas, dan pembiasaan peduli lingkungan hidup dalam keseharian.",
+      "prioritasPBD": "Implementasi 7 Kebiasaan Anak Indonesia Hebat (7 KAIH), 8 Muatan Adab Al Azhar, dan pengelolaan sampah plastik Adiwiyata."
+    },
+    {
+      "id": "rp-4",
+      "kode": "D.1",
+      "indikator": "Kualitas Pembelajaran",
+      "skor2026": 67.52,
+      "capaianLabel": "Baik",
+      "akarMasalah": "Optimalisasi pembelajaran interaktif berbasis ekosistem digital/iPad dan refleksi praktik mengajar guru.",
+      "prioritasPBD": "Workshop Perencanaan Berbasis Data (PBD), optimalisasi Komunitas Belajar (Kombel) guru, dan pemeliharaan jaringan Wi-Fi."
+    },
+    {
+      "id": "rp-5",
+      "kode": "D.4",
+      "indikator": "Iklim Keamanan",
+      "skor2026": 76.88,
+      "capaianLabel": "Baik",
+      "akarMasalah": "Pengurangan timbulan sampah plastik sekali pakai dan pembiasaan pemilahan sampah terpadu di lingkungan sekolah.",
+      "prioritasPBD": "Pengadaan tempat sampah terpilah 3 kategori, alat pengepres botol plastik, dan mesin pencacah botol plastik."
+    },
+    {
+      "id": "rp-6",
+      "kode": "D.8",
+      "indikator": "Iklim Kebinekaan",
+      "skor2026": 78,
+      "capaianLabel": "Baik",
+      "akarMasalah": "Penguatan budaya toleransi, kesetaraan, dan layanan pendampingan bimbingan konseling murid.",
+      "prioritasPBD": "Program pembinaan karakter inklusif dan layanan pendampingan bimbingan konseling."
+    }
+  ],
+  "sisaDana2026": {
+    "sisaPaguRekening": 0,
+    "bungaJasaGiro": 0,
+    "keteranganPelaporanDisdik": "Penerima BOSP Pertama Kali TA 2027 (Sisa Dana BOSP TA 2026: Nihil / Rp 0). Sekolah menyiapkan Rekening Giro Satuan Pendidikan atas nama SMP Islam Al Azhar 6 Bekasi untuk penyaluran BOSP perdana TA 2027 sesuai ketentuan Dinas Pendidikan Kota Bekasi.",
+    "sudahDibahasDalamRapat": true
+  },
+  "rkasItems": [
+    {
+      "id": "rk-1",
+      "program": "Sarana Pendukung Asesmen Digital & TKA",
+      "uraian": "Pengadaan Komputer All-in-One untuk Pelaksanaan Tes Kemampuan Akademik (TKA) & Asesmen Digital",
+      "indikatorPBD": "Numerasi",
+      "snpCode": "SNP-5",
+      "komponenBOSPId": 5,
+      "kategoriBelanja": "Pemeliharaan Sarpras & Asesmen",
+      "volume": 20,
+      "satuan": "Unit",
+      "hargaSatuan": 6600000,
+      "pengusul": "Fitiani Ida Makhmudah, M.Si",
+      "catatan": "Klasifikasi sarana pendukung asesmen TKA & penguatan numerasi (15 unit @ Rp 6.600.000)."
+    },
+    {
+      "id": "rk-2",
+      "program": "Pengembangan Perpustakaan & Literasi",
+      "uraian": "Pengadaan Buku Teks Pendamping & Buku Pengayaan Non-Teks Perpustakaan (Entri Tersendiri)",
+      "indikatorPBD": "Literasi",
+      "snpCode": "SNP-2",
+      "komponenBOSPId": 2,
+      "kategoriBelanja": "Buku Teks/Nonteks",
+      "volume": 1,
+      "satuan": "Paket",
+      "hargaSatuan": 25000000,
+      "pengusul": "Nani Suryani, S.Pd",
+      "catatan": "Alokasi khusus 10% pagu sebagai entri tersendiri sesuai ketentuan Juknis BOSP."
+    },
+    {
+      "id": "rk-3",
+      "program": "Program Sekolah Adiwiyata & Kebersihan Lingkungan",
+      "uraian": "Pengadaan Tempat Sampah Terpilah 3 Kategori (Organik, Anorganik, B3) Program Adiwiyata",
+      "indikatorPBD": "Iklim Keamanan",
+      "snpCode": "SNP-5",
+      "komponenBOSPId": 8,
+      "kategoriBelanja": "Pemeliharaan Sarpras & Asesmen",
+      "volume": 18,
+      "satuan": "Set",
+      "hargaSatuan": 450000,
+      "pengusul": "Agus Jemat, S.Pd",
+      "catatan": "Mendukung pembiasaan pemilahan sampah di ruang kelas dan area sekolah."
+    },
+    {
+      "id": "rk-4",
+      "program": "Pengelolaan Sampah Plastik Adiwiyata",
+      "uraian": "Pengadaan Alat Pengepres Botol Plastik (Bottle Press) Program Adiwiyata",
+      "indikatorPBD": "Karakter",
+      "snpCode": "SNP-5",
+      "komponenBOSPId": 8,
+      "kategoriBelanja": "Pemeliharaan Sarpras & Asesmen",
+      "volume": 2,
+      "satuan": "Unit",
+      "hargaSatuan": 1850000,
+      "pengusul": "Agus Jemat, S.Pd",
+      "catatan": "Sarana pengolahan sampah botol plastik bank sampah sekolah."
+    },
+    {
+      "id": "rk-5",
+      "program": "Inovasi Daur Ulang Sampah Plastik Adiwiyata",
+      "uraian": "Pengadaan Mesin Pencacah Botol Plastik (Plastic Bottle Shredder) Program Adiwiyata",
+      "indikatorPBD": "Karakter",
+      "snpCode": "SNP-5",
+      "komponenBOSPId": 8,
+      "kategoriBelanja": "Pemeliharaan Sarpras & Asesmen",
+      "volume": 1,
+      "satuan": "Unit",
+      "hargaSatuan": 8500000,
+      "pengusul": "Agus Jemat, S.Pd",
+      "catatan": "Edukasi daur ulang sampah plastik dan penguatan karakter peduli lingkungan."
+    },
+    {
+      "id": "rk-7",
+      "program": "Penguatan Karakter 7 KAIH & Ekstrakurikuler",
+      "uraian": "Operasional Pembinaan Karakter 7 KAIH, 8 Muatan Adab Al Azhar & Ekstrakurikuler Literasi-Numerasi",
+      "indikatorPBD": "Karakter",
+      "snpCode": "SNP-1",
+      "komponenBOSPId": 3,
+      "kategoriBelanja": "Operasional & Pembelajaran",
+      "volume": 12,
+      "satuan": "Bulan",
+      "hargaSatuan": 1500000,
+      "pengusul": "Abdul Hamid, S.S",
+      "catatan": "Selaras indikator Karakter & Iklim Kebinekaan."
+    },
+    {
+      "id": "rk-8",
+      "program": "Asesmen & Evaluasi Pembelajaran Berbasis Digital",
+      "uraian": "Pelaksanaan Tes Kemampuan Akademik (TKA), Asesmen Sumatif & Simulasi ANBK",
+      "indikatorPBD": "Numerasi",
+      "snpCode": "SNP-8",
+      "komponenBOSPId": 4,
+      "kategoriBelanja": "Pemeliharaan Sarpras & Asesmen",
+      "volume": 202,
+      "satuan": "Siswa",
+      "hargaSatuan": 60000,
+      "pengusul": "Nani Suryani, S.Pd",
+      "catatan": "Evaluasi capaian belajar 202 peserta didik."
+    },
+    {
+      "id": "rk-9",
+      "program": "Pengembangan Profesi Pendidik (Kombel & PBD)",
+      "uraian": "Workshop Perencanaan Berbasis Data (PBD) & Optimalisasi Komunitas Belajar (Kombel) Guru",
+      "indikatorPBD": "Kualitas Pembelajaran",
+      "snpCode": "SNP-4",
+      "komponenBOSPId": 6,
+      "kategoriBelanja": "Operasional & Pembelajaran",
+      "volume": 4,
+      "satuan": "Kegiatan",
+      "hargaSatuan": 3250000,
+      "pengusul": "Nani Suryani, S.Pd",
+      "catatan": "Peningkatan kompetensi pedagogik dan pembelajaran aktif guru."
+    },
+    {
+      "id": "rk-11",
+      "program": "Honorarium Tenaga Kependidikan Non-ASN",
+      "uraian": "Honorarium Tenaga Kependidikan Non-ASN (Operator ARKAS/Dapodik & Petugas Perpustakaan)",
+      "indikatorPBD": "Literasi",
+      "snpCode": "SNP-7",
+      "komponenBOSPId": 12,
+      "kategoriBelanja": "Honorarium Non-ASN",
+      "volume": 12,
+      "satuan": "Bulan",
+      "hargaSatuan": 2500000,
+      "pengusul": "Ratna Sari, S.E, M.MSi",
+      "catatan": "Proporsi 11,98% dari pagu reguler (aman sesuai batas maksimal Juknis BOSP)."
+    }
+  ],
+  "notulenAgendas": [
+    {
+      "id": "ag-1",
+      "nomorAgenda": 1,
+      "judulAgenda": "Pembukaan dan Evaluasi Capaian Rapor Pendidikan 2026 (PBD)",
+      "penanggungJawab": "Moch. Nur Rochman, S.Pd & Nani Suryani, S.Pd",
+      "dataBlock": "Capaian Rapor Pendidikan 2026 SMP Islam Al Azhar 6 Bekasi menunjukkan Literasi 93,39 (100% tuntas, Baik), Numerasi 79,83 (91,11% tuntas, Baik), Karakter 64,97 (Baik), Kualitas Pembelajaran 67,52 (Baik), Iklim Keamanan/Lingkungan 76,88 (Baik), dan Iklim Kebinekaan 78,00 (Baik).",
+      "usulanBlock": "Koordinator Kurikulum, Koordinator Numerasi, dan Koordinator Adiwiyata mengusulkan penguatan kesiapan Tes Kemampuan Akademik (TKA) berbasis komputer, pengadaan buku pengayaan perpustakaan secara terpisah, serta program pengelolaan sampah plastik Adiwiyata.",
+      "keputusanBlock": "Forum menyepakati fokus Perencanaan Berbasis Data (PBD) TA 2027 diarahkan pada peningkatan kualitas asesmen Numerasi/TKA, pengayaan Literasi, pembelajaran interaktif guru, dan penguatan karakter peduli lingkungan Adiwiyata."
+    },
+    {
+      "id": "ag-2",
+      "nomorAgenda": 2,
+      "judulAgenda": "Penetapan Status Penerima BOSP Pertama Kali TA 2027 & Nihil Sisa Dana BOSP TA 2026",
+      "penanggungJawab": "Moch. Nur Rochman, S.Pd & Ratna Sari, S.E, M.MSi",
+      "dataBlock": "SMP Islam Al Azhar 6 Bekasi berstatus sebagai Penerima BOSP Pertama Kali TA 2027 (Sisa Dana BOSP TA 2026: Nihil / Rp 0 dan Jasa Giro: Rp 0). Rekening Giro Satuan Pendidikan atas nama SMP Islam Al Azhar 6 Bekasi disiapkan untuk penyaluran BOSP perdana melalui Dinas Pendidikan Kota Bekasi.",
+      "usulanBlock": "Tim Manajemen BOSP mengusulkan agar status Penerima BOSP Perdana (Sisa Dana 2026 Nihil / Rp 0) dicantumkan secara resmi dalam Berita Acara Penetapan dan kelengkapan Rekening Giro Satuan Pendidikan segera disinkronkan.",
+      "keputusanBlock": "Rapat mengesahkan status SMP Islam Al Azhar 6 Bekasi sebagai Penerima BOSP Pertama Kali TA 2027 dengan Sisa Dana BOSP TA 2026: Nihil / Rp 0, sehingga total sumber dana RKAS BOSP TA 2027 murni berasal dari Pagu BOSP Reguler TA 2027."
+    },
+    {
+      "id": "ag-3",
+      "nomorAgenda": 3,
+      "judulAgenda": "Pembahasan Rincian Program, Kepatuhan Juknis, dan Penetapan Pagu RKAS BOSP TA 2027",
+      "penanggungJawab": "Kepala Sekolah, Ketua Komite Sekolah & Perwakilan Pengurus YWAM",
+      "dataBlock": "Berdasarkan sinkronisasi Dapodik sebelum batas cut-off sebanyak 202 peserta didik (satuan biaya Rp 1.240.000/siswa), pagu BOSP Reguler TA 2027 ditetapkan sebesar Rp 250.480.000,00 (Tahap 1: Rp 125.240.000,00 dan Tahap 2: Rp 125.240.000,00). Alokasi Honorarium Tendik Non-ASN sebesar Rp 30.000.000,00 (11,98% pagu) dan Buku Perpustakaan Rp 25.000.000,00 (10,00% pagu).",
+      "usulanBlock": "Peserta rapat menyepakati 11 item kegiatan RKAS meliputi pengadaan 15 unit Komputer All-in-One untuk TKA (Rp 99.000.000), buku teks pendamping & pengayaan perpustakaan (Rp 25.000.000), sarana Adiwiyata tempat sampah terpilah/pengepres/pencacah botol plastik (Rp 20.300.000), pemeliharaan Wi-Fi/kelas (Rp 12.000.000), kegiatan karakter 7 KAIH & ekskul (Rp 18.000.000), pelaksanaan TKA/asesmen (Rp 12.120.000), workshop PBD/Kombel (Rp 13.000.000), daya jasa (Rp 21.060.000), serta honorarium tendik Non-ASN (Rp 30.000.000).",
+      "keputusanBlock": "Rapat bersama Ketua Komite Sekolah (Ruli Septilinah, S.E) dan Ketua Bidang Pendidikan dan Kemasjidan Yayasan Waqaf Al Muhajirien (YWAM) Jaka Permai (Prof. Dr. Ahmad Zain Sarnoto, M.Pd) secara mufakat menetapkan RKAS BOSP TA 2027 SMP Islam Al Azhar 6 Bekasi sebesar Rp 250.480.000,00 telah sesuai Juknis BOSP terbaru dan disetujui untuk diinput ke aplikasi ARKAS 4 sebelum Januari 2027."
+    }
+  ],
+  "calendarMilestones": [
+    {
+      "id": "cal-1",
+      "tahap": "Tahap 1",
+      "periode": "1 – 7 Desember 2026",
+      "judul": "Sinkronisasi Dapodik Cut-Off & Rekening Giro BOSP Perdana",
+      "deskripsi": "Verifikasi 202 siswa pada Dapodik sebelum cut-off, aktivasi Rekening Giro Satuan Pendidikan, dan penerbitan SK Tim BOSP TA 2027 (Sisa Dana 2026: Nihil / Rp 0).",
+      "penanggungJawab": "Bendahara BOSP & Kepala TU",
+      "status": "selesai"
+    },
+    {
+      "id": "cal-2",
+      "tahap": "Tahap 2",
+      "periode": "8 – 12 Desember 2026",
+      "judul": "Bedah Rapor Pendidikan & Pemetaan PBD",
+      "deskripsi": "Identifikasi akar masalah 6 indikator Rapor Pendidikan dan usulan kegiatan guru per mapel.",
+      "penanggungJawab": "Wakasek Kurikulum & Tim Guru",
+      "status": "selesai"
+    },
+    {
+      "id": "cal-3",
+      "tahap": "Tahap 3",
+      "periode": "13 – 16 Desember 2026",
+      "judul": "Penyusunan Draf RKAS & Undangan Rapat",
+      "deskripsi": "Validasi batas honorarium, buku, sarpras, pembagian Tahap 1 & Tahap 2, serta penerbitan Surat Undangan resmi H-4.",
+      "penanggungJawab": "Kepala Sekolah & Operator ARKAS",
+      "status": "berjalan"
+    },
+    {
+      "id": "cal-4",
+      "tahap": "Tahap 4",
+      "periode": "18 Desember 2026",
+      "judul": "Rapat Penetapan RKAS Perdana Bersama Komite & YWAM",
+      "deskripsi": "Pengisian Daftar Hadir zig-zag, pencatatan Notulen oleh Guru, dan penandatanganan Berita Acara serta Draf RKAS BOSP TA 2027.",
+      "penanggungJawab": "Kepala Sekolah, Notulis Guru, Komite & YWAM",
+      "status": "berjalan"
+    },
+    {
+      "id": "cal-5",
+      "tahap": "Tahap 5",
+      "periode": "19 – 28 Desember 2026",
+      "judul": "Input & Pengesahan Kertas Kerja ARKAS 4",
+      "deskripsi": "Sinkronisasi rincian final ke aplikasi ARKAS 4 dan pengajuan pengesahan ke Dinas Pendidikan Kota Bekasi.",
+      "penanggungJawab": "Operator ARKAS & Bendahara BOSP",
+      "status": "belum"
+    }
+  ],
+  "manualChecklist": {
+    "daftarHadirDitandatanganiFisik": true,
+    "lampiranArkas4Dicek": true,
+    "arsipFisikDisiapkan": false,
+    "dapodikSinkronCutoff": true,
+    "rekeningGiroAktif": false,
+    "skTimBospTerbit": false,
+    "rapatPerdanaYwamTerlaksana": false
+  },
+  "lastUpdated": "2026-12-16T06:51:55.732Z"
+}

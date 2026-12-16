@@ -2,6 +2,7 @@ import { BOSP_COMPONENTS, SNP_STANDARDS } from '../constants/bosp';
 import { createDefaultAppState } from '../data/defaultData';
 import {
   AppState,
+  ArkasScheduleConfig,
   IndikatorPBD,
   KategoriBelanja,
   MeetingMetadata,
@@ -805,6 +806,31 @@ function normalizeRkasItems(
       hargaSatuan = Math.round(totalVal / volume);
     }
 
+    const arkasSchedRaw = isRecord(row.arkasSchedule)
+      ? row.arkasSchedule
+      : isRecord(row.arkas_schedule)
+        ? row.arkas_schedule
+        : undefined;
+    const rawMode = arkasSchedRaw ? pickString(arkasSchedRaw, ['mode'], '') : '';
+    const arkasSchedule: ArkasScheduleConfig | undefined =
+      rawMode === 'tahap1' ||
+      rawMode === 'tahap2' ||
+      rawMode === 'split' ||
+      rawMode === 'auto'
+        ? {
+            mode: rawMode as ArkasScheduleConfig['mode'],
+            ...(arkasSchedRaw?.tahap1Month !== undefined
+              ? { tahap1Month: Number(arkasSchedRaw.tahap1Month) || 3 }
+              : {}),
+            ...(arkasSchedRaw?.tahap2Month !== undefined
+              ? { tahap2Month: Number(arkasSchedRaw.tahap2Month) || 7 }
+              : {}),
+            ...(arkasSchedRaw?.tahap1Qty !== undefined
+              ? { tahap1Qty: Math.max(0, Math.round(Number(arkasSchedRaw.tahap1Qty) || 0)) }
+              : {}),
+          }
+        : undefined;
+
     items.push({
       id: pickString(row, ['id'], `rk-imp-${idx + 1}`),
       program: program || uraian,
@@ -818,6 +844,7 @@ function normalizeRkasItems(
       hargaSatuan,
       pengusul: pickString(row, ['pengusul', 'penanggung_jawab', 'pic'], defaultProposer),
       catatan: pickString(row, ['catatan', 'keterangan', 'justifikasi'], ''),
+      ...(arkasSchedule ? { arkasSchedule } : {}),
     });
   });
 

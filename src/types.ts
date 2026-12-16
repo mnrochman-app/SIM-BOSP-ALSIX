@@ -116,6 +116,13 @@ export interface SisaDanaBOSP2026 {
   sudahDibahasDalamRapat: boolean;
 }
 
+export interface ArkasScheduleConfig {
+  mode: 'auto' | 'tahap1' | 'tahap2' | 'split';
+  tahap1Month?: number; // 1..6 (Januari–Juni)
+  tahap2Month?: number; // 7..12 (Juli–Desember)
+  tahap1Qty?: number; // 0..volume when mode === 'split'
+}
+
 export interface RkasItem {
   id: string;
   program: string;
@@ -129,6 +136,7 @@ export interface RkasItem {
   hargaSatuan: number;
   pengusul: string;
   catatan: string;
+  arkasSchedule?: ArkasScheduleConfig;
 }
 
 export interface NotulenAgenda {

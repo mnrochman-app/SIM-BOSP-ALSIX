@@ -183,7 +183,11 @@ export function getArkasMapping(item: RkasItem): ArkasMappingInfo {
         '5.1.02.01.01.0026 Belanja Alat/Bahan untuk Kegiatan Kantor-Penggandaan & Instrumen Evaluasi';
       break;
     case 5:
-      if (text.includes('atk') || text.includes('perkantoran') || text.includes('ijazah')) {
+      if (text.includes('komputer') || text.includes('all-in-one') || text.includes('pc aio')) {
+        kegiatan = '05.09.01. Pengadaan PC All-in-One Lab Komputer & Asesmen AKM/TKA';
+        rekeningBelanja =
+          '5.2.02.10.01.0002 Belanja Modal Personal Computer (PC All-in-One)';
+      } else if (text.includes('atk') || text.includes('perkantoran') || text.includes('ijazah')) {
         kegiatan = '07.05.03. Operasional Administrasi Rutin & Pengelolaan Ijazah/TKA';
         rekeningBelanja =
           '5.1.02.01.01.0024 Belanja Alat/Bahan untuk Kegiatan Kantor-Alat Tulis Kantor';
@@ -345,7 +349,24 @@ export function parseScheduledMonths(item: RkasItem): number[] {
   if (item.volume >= 2 && item.volume <= 4) {
     return [3, 9];
   }
+  const lowerHint = `${item.program} ${item.uraian}`.toLowerCase();
+  if (
+    item.volume >= 2 &&
+    (item.komponenBOSPId === 9 ||
+      lowerHint.includes('komputer') ||
+      lowerHint.includes('all-in-one') ||
+      lowerHint.includes('laptop') ||
+      lowerHint.includes('sampah') ||
+      lowerHint.includes('asesmen'))
+  ) {
+    return [3, 7];
+  }
   return item.komponenBOSPId === 1 || item.komponenBOSPId === 2 ? [4] : [8];
+}
+
+function clampMonth(raw: number | undefined, min: number, max: number, fallback: number): number {
+  if (typeof raw !== 'number' || !Number.isFinite(raw)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(raw)));
 }
 
 export function buildArkasMonthlyWorksheet(state: AppState): ArkasWorksheetSummary {
@@ -362,9 +383,40 @@ export function buildArkasMonthlyWorksheet(state: AppState): ArkasWorksheetSumma
       ? Math.max(0, Math.round(item.hargaSatuan))
       : 0;
     const qtyByMonth = Array<number>(12).fill(0);
+    let locked = false;
 
-    if (vol === 0 || candidateMonths.length === 0) {
-      return { item, candidateMonths, qtyByMonth, harga };
+    if (vol === 0) {
+      return { item, candidateMonths, qtyByMonth, harga, locked };
+    }
+
+    const sched = item.arkasSchedule;
+    if (sched && sched.mode !== 'auto') {
+      locked = true;
+      const m1 = clampMonth(sched.tahap1Month, 1, 6, 3);
+      const m2 = clampMonth(sched.tahap2Month, 7, 12, 7);
+
+      if (sched.mode === 'tahap1') {
+        qtyByMonth[m1 - 1] = vol;
+        return { item, candidateMonths: [m1], qtyByMonth, harga, locked };
+      }
+      if (sched.mode === 'tahap2') {
+        qtyByMonth[m2 - 1] = vol;
+        return { item, candidateMonths: [m2], qtyByMonth, harga, locked };
+      }
+      if (sched.mode === 'split') {
+        const q1 = Math.min(
+          vol,
+          Math.max(0, Math.round(sched.tahap1Qty ?? Math.floor(vol / 2)))
+        );
+        const q2 = vol - q1;
+        qtyByMonth[m1 - 1] = q1;
+        qtyByMonth[m2 - 1] = q2;
+        return { item, candidateMonths: [m1, m2], qtyByMonth, harga, locked };
+      }
+    }
+
+    if (candidateMonths.length === 0) {
+      return { item, candidateMonths, qtyByMonth, harga, locked };
     }
 
     if (vol === 1) {
@@ -399,10 +451,10 @@ export function buildArkasMonthlyWorksheet(state: AppState): ArkasWorksheetSumma
       }
     }
 
-    return { item, candidateMonths, qtyByMonth, harga };
+    return { item, candidateMonths, qtyByMonth, harga, locked };
   });
 
-  // Rebalance multi-stage items if Tahap 1 (Jan-Jun) exceeds 50% Tahap 1 cap
+  // Rebalance multi-stage automatic items if Tahap 1 (Jan-Jun) exceeds 50% Tahap 1 cap
   const calcTahap1Total = () =>
     allocations.reduce((sum, entry) => {
       let itemT1 = 0;
@@ -415,10 +467,12 @@ export function buildArkasMonthlyWorksheet(state: AppState): ArkasWorksheetSumma
   let guard = 0;
   while (tahap1Cap > 0 && calcTahap1Total() > tahap1Cap && guard < 200) {
     guard += 1;
-    // Find best splittable candidate (has active qty in Jan-Jun AND candidate month in Jul-Des)
+    // Find best splittable unlocked candidate (has active qty in Jan-Jun AND candidate month in Jul-Des)
     let shifted = false;
     // Sort candidates by highest hargaSatuan so minimal moves balance cash flow cleanly
-    const sorted = [...allocations].sort((a, b) => b.harga - a.harga);
+    const sorted = [...allocations]
+      .filter((entry) => !entry.locked)
+      .sort((a, b) => b.harga - a.harga);
     for (const entry of sorted) {
       if (entry.harga <= 0) continue;
       const t2Candidates = entry.candidateMonths.filter((m) => m >= 7);

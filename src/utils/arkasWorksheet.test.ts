@@ -79,3 +79,102 @@ test('buildArkasMonthlyWorksheet balances all 26 items across 12 months with zer
     assert.equal(honMatrix.monthlyAmounts[mIdx], 900000);
   }
 });
+
+test('arkasSchedule allows moving Komputer All-in-One to Tahap 1 or custom split and flags if Tahap 1 exceeds 50%', () => {
+  const state = createDefaultAppState();
+  const pcItem = state.rkasItems.find((i) => i.id === 'rk-23');
+  const laptopItem = state.rkasItems.find((i) => i.id === 'rk-24');
+  assert.ok(pcItem);
+  assert.ok(laptopItem);
+
+  // 1. Move all 10 PC AIO (65jt) to Maret (Tahap 1) -> rebalancer shifts other unlocked items so Tahap 1 stays <= 50%!
+  pcItem.arkasSchedule = { mode: 'tahap1', tahap1Month: 3 };
+  const movedT1 = buildArkasMonthlyWorksheet(state);
+  const pcMoved = movedT1.itemMatrix.find((r) => r.item.id === 'rk-23');
+  assert.ok(pcMoved);
+  assert.equal(pcMoved.monthlyQuantities[2], 10); // All 10 in Maret
+  assert.equal(pcMoved.monthlyQuantities[6], 0);
+  assert.equal(pcMoved.tahap1Total, 65000000);
+  assert.equal(movedT1.isTahap1Compliant, true);
+
+  // 2. Also lock Laptop (12jt) and other large items into Tahap 1 so total > 125.240.000 -> flags non-compliant
+  laptopItem.arkasSchedule = { mode: 'tahap1', tahap1Month: 4 };
+  for (const id of ['rk-10', 'rk-20', 'rk-22']) {
+    const it = state.rkasItems.find((i) => i.id === id);
+    if (it) it.arkasSchedule = { mode: 'tahap1', tahap1Month: 5 };
+  }
+  const overT1 = buildArkasMonthlyWorksheet(state);
+  assert.equal(overT1.isTahap1Compliant, false);
+  assert.ok(overT1.tahap1Total > overT1.tahap1Cap);
+
+  // 3. Explicit custom split: 4 in April, 6 in Agustus (reset others back to auto)
+  for (const it of state.rkasItems) delete it.arkasSchedule;
+  pcItem.arkasSchedule = {
+    mode: 'split',
+    tahap1Month: 4,
+    tahap2Month: 8,
+    tahap1Qty: 4,
+  };
+  const splitWs = buildArkasMonthlyWorksheet(state);
+  const pcSplit = splitWs.itemMatrix.find((r) => r.item.id === 'rk-23');
+  assert.ok(pcSplit);
+  assert.equal(pcSplit.monthlyQuantities[3], 4); // April
+  assert.equal(pcSplit.monthlyQuantities[7], 6); // Agustus
+  assert.equal(splitWs.isTahap1Compliant, true);
+});
+
+test('Komputer All-in-One without Jadwal tag (backup JSON pattern) maps to PC AIO and splits within 50% Tahap 1 cap', () => {
+  const state = createDefaultAppState();
+  state.rkasItems = [
+    {
+      id: 'rk-1',
+      program: 'Sarana Pendukung Asesmen Digital & TKA',
+      uraian: 'Pengadaan Komputer All-in-One untuk Pelaksanaan Tes Kemampuan Akademik (TKA) & Asesmen Digital',
+      indikatorPBD: 'Numerasi',
+      snpCode: 'SNP-5',
+      komponenBOSPId: 5,
+      kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
+      volume: 20,
+      satuan: 'Unit',
+      hargaSatuan: 6600000,
+      pengusul: 'Fitiani Ida Makhmudah, M.Si',
+      catatan: 'Klasifikasi sarana pendukung asesmen TKA.',
+    },
+    {
+      id: 'rk-2',
+      program: 'Pengembangan Perpustakaan & Literasi',
+      uraian: 'Pengadaan Buku Teks Pendamping & Buku Pengayaan Non-Teks Perpustakaan',
+      indikatorPBD: 'Literasi',
+      snpCode: 'SNP-2',
+      komponenBOSPId: 2,
+      kategoriBelanja: 'Buku Teks/Nonteks',
+      volume: 1,
+      satuan: 'Paket',
+      hargaSatuan: 25000000,
+      pengusul: 'Nani Suryani, S.Pd',
+      catatan: '',
+    },
+    {
+      id: 'rk-11',
+      program: 'Honorarium Tenaga Kependidikan Non-ASN',
+      uraian: 'Honorarium Tenaga Kependidikan Non-ASN',
+      indikatorPBD: 'Literasi',
+      snpCode: 'SNP-7',
+      komponenBOSPId: 12,
+      kategoriBelanja: 'Honorarium Non-ASN',
+      volume: 12,
+      satuan: 'Bulan',
+      hargaSatuan: 2500000,
+      pengusul: 'Ratna Sari, S.E, M.MSi',
+      catatan: '',
+    },
+  ];
+
+  const ws = buildArkasMonthlyWorksheet(state);
+  const pcRow = ws.itemMatrix.find((r) => r.item.id === 'rk-1');
+  assert.ok(pcRow);
+  assert.match(pcRow.mapping.rekeningBelanja, /Personal Computer/);
+  assert.equal(ws.isTahap1Compliant, true);
+  assert.ok(pcRow.tahap1Total > 0, 'Expected Komputer All-in-One to allocate units in Tahap 1');
+  assert.ok(ws.tahap1Total <= ws.tahap1Cap);
+});

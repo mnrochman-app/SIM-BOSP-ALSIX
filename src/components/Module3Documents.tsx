@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  AlertTriangle,
   Bot,
   Check,
   Copy,
@@ -7,10 +8,19 @@ import {
   FileArchive,
   FileSpreadsheet,
   Printer,
+  RotateCcw,
   Search,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { BOSP_COMPONENTS, SNP_STANDARDS } from '../constants/bosp';
-import { AppState, DocumentTabId, NotulenAgenda } from '../types';
+import {
+  AppState,
+  ArkasScheduleConfig,
+  DocumentTabId,
+  NotulenAgenda,
+  RkasItem,
+  UserRole,
+} from '../types';
 import {
   ARKAS_MONTHS,
   buildArkasMonthlyWorksheet,
@@ -31,9 +41,11 @@ import { SchoolCrest } from './SchoolCrest';
 
 interface Module3DocumentsProps {
   state: AppState;
+  userRole?: UserRole;
   activeTab: DocumentTabId;
   onChangeTab: (tab: DocumentTabId) => void;
   onUpdateAgendas: (agendas: NotulenAgenda[]) => void;
+  onUpdateRkasItems?: (items: RkasItem[]) => void;
   onOpenAiForNotulen: (agendaId: string) => void;
 }
 
@@ -60,9 +72,11 @@ const DOC_TABS: Array<{ id: DocumentTabId; label: string; pj: string }> = [
 
 export const Module3Documents: React.FC<Module3DocumentsProps> = ({
   state,
+  userRole = 'admin',
   activeTab,
   onChangeTab,
   onUpdateAgendas,
+  onUpdateRkasItems,
   onOpenAiForNotulen,
 }) => {
   const [printAllMode, setPrintAllMode] = useState(false);
@@ -73,6 +87,7 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
   const [selectedArkasMonth, setSelectedArkasMonth] = useState<number | 'all'>(1);
   const [arkasSearch, setArkasSearch] = useState('');
   const [copiedRowKey, setCopiedRowKey] = useState<string | null>(null);
+  const [showArkasScheduleSettings, setShowArkasScheduleSettings] = useState(false);
 
   const summary = computeRkasSummary(state);
   const arkas = buildArkasMonthlyWorksheet(state);
@@ -1309,6 +1324,36 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
     </article>
   );
 
+  const handleUpdateItemSchedule = (
+    itemId: string,
+    nextSchedule: ArkasScheduleConfig | undefined
+  ) => {
+    if (!onUpdateRkasItems || userRole === 'viewer') return;
+    onUpdateRkasItems(
+      state.rkasItems.map((it) => {
+        if (it.id !== itemId) return it;
+        if (!nextSchedule || nextSchedule.mode === 'auto') {
+          const rest = { ...it };
+          delete rest.arkasSchedule;
+          return rest;
+        }
+        return { ...it, arkasSchedule: nextSchedule };
+      })
+    );
+  };
+
+  const handleResetAllSchedules = () => {
+    if (!onUpdateRkasItems || userRole === 'viewer') return;
+    onUpdateRkasItems(
+      state.rkasItems.map((it) => {
+        if (!it.arkasSchedule) return it;
+        const rest = { ...it };
+        delete rest.arkasSchedule;
+        return rest;
+      })
+    );
+  };
+
   const renderKertasKerjaArkasScreen = () => {
     const query = arkasSearch.trim().toLowerCase();
     const rawRows =
@@ -1334,34 +1379,61 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
       selectedArkasMonth === 'all'
         ? arkas.totalSudahDianggarkan
         : arkas.monthTotals[selectedArkasMonth - 1] ?? 0;
+    const customScheduleCount = state.rkasItems.filter(
+      (i) => i.arkasSchedule && i.arkasSchedule.mode !== 'auto'
+    ).length;
+    const tahap1Headroom = arkas.tahap1Cap - arkas.tahap1Total;
 
     return (
       <div className="space-y-4">
         {/* Sub-view switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-lg bg-slate-200/80 p-1">
-            <button
-              type="button"
-              onClick={() => setArkasViewMode('simulator')}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                arkasViewMode === 'simulator'
-                  ? 'bg-white text-[#0F3A60] shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Simulasi Input ARKAS 4.3.0 (Per Bulan)
-            </button>
-            <button
-              type="button"
-              onClick={() => setArkasViewMode('print')}
-              className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
-                arkasViewMode === 'print'
-                  ? 'bg-white text-[#0F3A60] shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              Pratinjau Cetak A4 Landscape (Matriks 12 Bulan)
-            </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-lg bg-slate-200/80 p-1">
+              <button
+                type="button"
+                onClick={() => setArkasViewMode('simulator')}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                  arkasViewMode === 'simulator'
+                    ? 'bg-white text-[#0F3A60] shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Simulasi Input ARKAS 4.3.0 (Per Bulan)
+              </button>
+              <button
+                type="button"
+                onClick={() => setArkasViewMode('print')}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors ${
+                  arkasViewMode === 'print'
+                    ? 'bg-white text-[#0F3A60] shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Pratinjau Cetak A4 Landscape (Matriks 12 Bulan)
+              </button>
+            </div>
+
+            {onUpdateRkasItems && (
+              <button
+                type="button"
+                aria-expanded={showArkasScheduleSettings}
+                onClick={() => setShowArkasScheduleSettings((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  showArkasScheduleSettings
+                    ? 'border-[#1D4ED8] bg-blue-50 text-[#1D4ED8]'
+                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
+                }`}
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Pengaturan Jadwal &amp; Tahap</span>
+                {customScheduleCount > 0 && (
+                  <span className="rounded-full bg-[#1D4ED8] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    {customScheduleCount}
+                  </span>
+                )}
+              </button>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -1379,6 +1451,345 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
             </span>
           </div>
         </div>
+
+        {/* Tahap 1 Compliance Warning Banner if user forces >50% into Tahap 1 */}
+        {!arkas.isTahap1Compliant && (
+          <div
+            role="alert"
+            className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs text-red-900 flex flex-col md:flex-row md:items-center justify-between gap-3"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-red-700 shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <p className="font-bold text-red-950">
+                  Total Tahap 1 Melebihi Batas Pencairan Maksimal 50% (Permendikdasmen No. 8 Tahun 2026)
+                </p>
+                <p>
+                  Alokasi Tahap 1 (Januari–Juni) saat ini sebesar{' '}
+                  <span className="font-bold">{formatRupiah(arkas.tahap1Total)}</span>, melebihi plafon 50% (
+                  <span className="font-bold">{formatRupiah(arkas.tahap1Cap)}</span>) sebesar{' '}
+                  <span className="font-bold">
+                    {formatRupiah(arkas.tahap1Total - arkas.tahap1Cap)}
+                  </span>
+                  . Gunakan mode <span className="font-semibold">Bagi Tahap 1 &amp; 2</span> untuk memecah unit ke Juli–Desember atau pindahkan item lain ke Tahap 2 agar penyaluran tetap patuh.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {!showArkasScheduleSettings && onUpdateRkasItems && (
+                <button
+                  type="button"
+                  onClick={() => setShowArkasScheduleSettings(true)}
+                  className="rounded-lg border border-red-300 bg-white px-2.5 py-1.5 font-semibold text-red-900 hover:bg-red-100 whitespace-nowrap"
+                >
+                  Sesuaikan Jadwal
+                </button>
+              )}
+              {customScheduleCount > 0 && userRole === 'admin' && (
+                <button
+                  type="button"
+                  onClick={handleResetAllSchedules}
+                  className="inline-flex items-center gap-1 rounded-lg bg-red-700 px-2.5 py-1.5 font-semibold text-white hover:bg-red-800 whitespace-nowrap"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Reset Otomatis
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Interactive Schedule & Stage Configuration Panel */}
+        {showArkasScheduleSettings && (
+          <section
+            aria-label="Pengaturan Jadwal Bulan dan Tahap Penyaluran ARKAS"
+            className="bg-white border border-blue-200 rounded-xl shadow-xs overflow-hidden"
+          >
+            <div className="bg-blue-50/70 border-b border-blue-200 px-5 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div>
+                <h3 className="font-display text-sm font-bold text-[#0F3A60]">
+                  Pengaturan Jadwal Bulan &amp; Tahap Penyaluran Kertas Kerja ARKAS
+                </h3>
+                <p className="text-xs text-slate-600 mt-0.5">
+                  Pindahkan item (seperti Pengadaan Komputer All-in-One) ke Tahap 1 (Jan–Jun), Tahap 2 (Jul–Des), atau bagi jumlah unit di antara Tahap 1 &amp; Tahap 2.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span
+                  className={`rounded-md px-2.5 py-1 font-mono tabular-nums font-semibold border ${
+                    tahap1Headroom >= 0
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-red-50 text-red-800 border-red-200'
+                  }`}
+                >
+                  {tahap1Headroom >= 0
+                    ? `Sisa Ruang Plafon Tahap 1: ${formatRupiah(tahap1Headroom)}`
+                    : `Kelebihan Tahap 1: ${formatRupiah(Math.abs(tahap1Headroom))}`}
+                </span>
+                {customScheduleCount > 0 && userRole === 'admin' && (
+                  <button
+                    type="button"
+                    onClick={handleResetAllSchedules}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    Reset Otomatis
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setShowArkasScheduleSettings(false)}
+                  className="rounded-lg bg-[#0F3A60] px-3 py-1.5 font-semibold text-white hover:bg-slate-800"
+                >
+                  Tutup Pengaturan
+                </button>
+              </div>
+            </div>
+
+            {userRole === 'viewer' && (
+              <div className="px-5 py-2 bg-sky-50 border-b border-sky-200 text-xs text-sky-900">
+                Mode Viewer hanya dapat melihat pemetaan jadwal. Beralih ke peran Admin BOSP untuk mengubah penjadwalan Tahap 1 / Tahap 2.
+              </div>
+            )}
+
+            <div className="overflow-x-auto max-h-[420px] overflow-y-auto">
+              <table className="w-full text-xs border-collapse">
+                <thead className="bg-slate-50 border-b border-slate-200 sticky top-0 z-10 text-slate-700">
+                  <tr>
+                    <th className="px-3 py-2 text-center w-10">No</th>
+                    <th className="px-3 py-2 text-left min-w-[230px]">Kegiatan &amp; Anggaran</th>
+                    <th className="px-3 py-2 text-left min-w-[195px]">Mode Penyaluran</th>
+                    <th className="px-3 py-2 text-left min-w-[270px]">Pengaturan Bulan &amp; Volume</th>
+                    <th className="px-3 py-2 text-right w-40">Hasil Tahap 1 &amp; 2</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {arkas.itemMatrix.map((entry, idx) => {
+                    const { item } = entry;
+                    const sched = item.arkasSchedule;
+                    const mode: ArkasScheduleConfig['mode'] = sched?.mode ?? 'auto';
+                    const t1Month = sched?.tahap1Month ?? 3;
+                    const t2Month = sched?.tahap2Month ?? 7;
+                    const t1Qty =
+                      sched?.tahap1Qty ??
+                      entry.monthlyQuantities.slice(0, 6).reduce((a, b) => a + b, 0);
+                    const activeSummaryChips = ARKAS_MONTHS.filter(
+                      (m) => entry.monthlyQuantities[m.index - 1] > 0
+                    )
+                      .map((m) => `${m.short} (${entry.monthlyQuantities[m.index - 1]})`)
+                      .join(', ');
+                    const readOnly = userRole === 'viewer';
+
+                    return (
+                      <tr key={item.id} className="hover:bg-slate-50/70">
+                        <td className="px-3 py-2.5 text-center font-mono text-slate-500 align-top">
+                          {idx + 1}
+                        </td>
+                        <td className="px-3 py-2.5 align-top">
+                          <p className="font-semibold text-slate-900 leading-snug">
+                            {item.uraian}
+                          </p>
+                          <p className="text-[11px] text-slate-500 mt-0.5 font-mono tabular-nums">
+                            {item.volume} {item.satuan} × {formatRupiah(item.hargaSatuan)} ={' '}
+                            <span className="font-semibold text-slate-700">
+                              {formatRupiah(entry.grandTotal)}
+                            </span>
+                          </p>
+                        </td>
+                        <td className="px-3 py-2.5 align-top">
+                          <select
+                            aria-label={`Mode penyaluran ${item.uraian}`}
+                            disabled={readOnly}
+                            value={mode}
+                            onChange={(e) => {
+                              const nextMode = e.target.value as ArkasScheduleConfig['mode'];
+                              if (nextMode === 'auto') {
+                                handleUpdateItemSchedule(item.id, undefined);
+                              } else if (nextMode === 'tahap1') {
+                                handleUpdateItemSchedule(item.id, {
+                                  mode: 'tahap1',
+                                  tahap1Month: t1Month,
+                                });
+                              } else if (nextMode === 'tahap2') {
+                                handleUpdateItemSchedule(item.id, {
+                                  mode: 'tahap2',
+                                  tahap2Month: t2Month,
+                                });
+                              } else {
+                                const defaultSplitQty =
+                                  t1Qty > 0 && t1Qty < item.volume
+                                    ? t1Qty
+                                    : Math.max(1, Math.floor(item.volume / 2));
+                                handleUpdateItemSchedule(item.id, {
+                                  mode: 'split',
+                                  tahap1Month: t1Month,
+                                  tahap2Month: t2Month,
+                                  tahap1Qty: Math.min(item.volume, defaultSplitQty),
+                                });
+                              }
+                            }}
+                            className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-slate-800 disabled:bg-slate-100"
+                          >
+                            <option value="auto">Otomatis (Seimbang)</option>
+                            <option value="tahap1">Tahap 1 (Jan–Jun)</option>
+                            <option value="tahap2">Tahap 2 (Jul–Des)</option>
+                            {item.volume > 1 && (
+                              <option value="split">Bagi Tahap 1 &amp; 2</option>
+                            )}
+                          </select>
+                        </td>
+                        <td className="px-3 py-2.5 align-top">
+                          {mode === 'auto' && (
+                            <p className="text-[11px] text-slate-600 py-1">
+                              Otomatis: <span className="font-medium text-slate-800">{activeSummaryChips || '-'}</span>
+                            </p>
+                          )}
+
+                          {mode === 'tahap1' && (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <label className="text-[11px] text-slate-600">
+                                Bulan T1:
+                              </label>
+                              <select
+                                aria-label={`Bulan Tahap 1 ${item.uraian}`}
+                                disabled={readOnly}
+                                value={t1Month}
+                                onChange={(e) =>
+                                  handleUpdateItemSchedule(item.id, {
+                                    mode: 'tahap1',
+                                    tahap1Month: Number(e.target.value),
+                                  })
+                                }
+                                className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-800"
+                              >
+                                {ARKAS_MONTHS.filter((m) => m.tahap === 1).map((m) => (
+                                  <option key={m.index} value={m.index}>
+                                    {m.name}
+                                  </option>
+                                ))}
+                              </select>
+                              <span className="text-[11px] text-sky-800 font-medium">
+                                ({item.volume} {item.satuan})
+                              </span>
+                            </div>
+                          )}
+
+                          {mode === 'tahap2' && (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <label className="text-[11px] text-slate-600">
+                                Bulan T2:
+                              </label>
+                              <select
+                                aria-label={`Bulan Tahap 2 ${item.uraian}`}
+                                disabled={readOnly}
+                                value={t2Month}
+                                onChange={(e) =>
+                                  handleUpdateItemSchedule(item.id, {
+                                    mode: 'tahap2',
+                                    tahap2Month: Number(e.target.value),
+                                  })
+                                }
+                                className="rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-medium text-slate-800"
+                              >
+                                {ARKAS_MONTHS.filter((m) => m.tahap === 2).map((m) => (
+                                  <option key={m.index} value={m.index}>
+                                    {m.name}
+                                  </option>
+                                ))}
+                              </select>
+                              <span className="text-[11px] text-emerald-800 font-medium">
+                                ({item.volume} {item.satuan})
+                              </span>
+                            </div>
+                          )}
+
+                          {mode === 'split' && (
+                            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                              <select
+                                aria-label={`Bulan Tahap 1 split ${item.uraian}`}
+                                disabled={readOnly}
+                                value={t1Month}
+                                onChange={(e) =>
+                                  handleUpdateItemSchedule(item.id, {
+                                    mode: 'split',
+                                    tahap1Month: Number(e.target.value),
+                                    tahap2Month: t2Month,
+                                    tahap1Qty: t1Qty,
+                                  })
+                                }
+                                className="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+                              >
+                                {ARKAS_MONTHS.filter((m) => m.tahap === 1).map((m) => (
+                                  <option key={m.index} value={m.index}>
+                                    T1: {m.short}
+                                  </option>
+                                ))}
+                              </select>
+                              <input
+                                type="number"
+                                aria-label={`Jumlah Tahap 1 ${item.uraian}`}
+                                disabled={readOnly}
+                                min={0}
+                                max={item.volume}
+                                value={t1Qty}
+                                onChange={(e) => {
+                                  const nextQty = Math.min(
+                                    item.volume,
+                                    Math.max(0, Math.round(Number(e.target.value) || 0))
+                                  );
+                                  handleUpdateItemSchedule(item.id, {
+                                    mode: 'split',
+                                    tahap1Month: t1Month,
+                                    tahap2Month: t2Month,
+                                    tahap1Qty: nextQty,
+                                  });
+                                }}
+                                className="w-14 rounded border border-slate-300 px-1.5 py-1 text-center font-mono tabular-nums font-bold"
+                              />
+                              <span className="text-slate-400">|</span>
+                              <select
+                                aria-label={`Bulan Tahap 2 split ${item.uraian}`}
+                                disabled={readOnly}
+                                value={t2Month}
+                                onChange={(e) =>
+                                  handleUpdateItemSchedule(item.id, {
+                                    mode: 'split',
+                                    tahap1Month: t1Month,
+                                    tahap2Month: Number(e.target.value),
+                                    tahap1Qty: t1Qty,
+                                  })
+                                }
+                                className="rounded border border-slate-300 bg-white px-1.5 py-1 text-xs"
+                              >
+                                {ARKAS_MONTHS.filter((m) => m.tahap === 2).map((m) => (
+                                  <option key={m.index} value={m.index}>
+                                    T2: {m.short}
+                                  </option>
+                                ))}
+                              </select>
+                              <span className="font-mono font-semibold text-emerald-800">
+                                {item.volume - t1Qty} {item.satuan}
+                              </span>
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-3 py-2.5 text-right font-mono tabular-nums align-top text-[11px]">
+                          <div className="text-sky-900 font-semibold">
+                            T1: {formatRupiah(entry.tahap1Total)}
+                          </div>
+                          <div className="text-emerald-800">
+                            T2: {formatRupiah(entry.tahap2Total)}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
 
         {arkasViewMode === 'print' ? (
           renderKertasKerjaArkasPrintSheet()
