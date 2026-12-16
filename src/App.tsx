@@ -35,7 +35,7 @@ import {
 const MODULE_LABELS: Record<ModuleId, string> = {
   dashboard: 'Dashboard & Kalender Indikatif',
   master: 'Data Master & Kalkulator RKAS',
-  documents: 'Generator 5 Dokumen Rapat & RKAS',
+  documents: 'Generator 6 Dokumen Rapat, RKAS & ARKAS',
   'ai-assistant': 'Asisten AI Perumus & Validasi Juknis',
   audit: 'Verifikasi Mandiri & Audit Pengawas',
   settings: 'Pengaturan Sekolah & Backup Data',
@@ -96,7 +96,7 @@ export const App: React.FC = () => {
       applyImportedState(imported);
       setImportBanner({
         type: 'success',
-        message: `Impor "${file.name}" berhasil (${imported.school.namaSekolah}, ${imported.participants.length} peserta, ${imported.rkasItems.length} kegiatan RKAS). Modul 2 & 5 Dokumen Modul 3 telah disinkronkan.`,
+        message: `Impor "${file.name}" berhasil (${imported.school.namaSekolah}, ${imported.participants.length} peserta, ${imported.rkasItems.length} kegiatan RKAS). Modul 2 & 6 Dokumen Modul 3 telah disinkronkan.`,
       });
     } catch (err) {
       setImportBanner({
@@ -231,7 +231,7 @@ export const App: React.FC = () => {
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F3A60] px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
             >
               <FileText className="w-3.5 h-3.5" />
-              5 Dokumen Cetak
+              6 Dokumen Cetak
             </button>
           </div>
         </header>
@@ -250,7 +250,7 @@ export const App: React.FC = () => {
                     Mode Viewer Sekolah Aktif (Pengawas Pembina / Komite YWAM)
                   </p>
                   <p className="text-sky-800 text-xs mt-0.5">
-                    Anda sedang meninjau persiapan RKAS 2027. Fitur modifikasi data master dan reset dinonaktifkan, namun seluruh pratinjau dan ekspor 5 dokumen (PDF, Word, Excel) tetap dapat diakses penuh.
+                    Anda sedang meninjau persiapan RKAS 2027. Fitur modifikasi data master dan reset dinonaktifkan, namun seluruh pratinjau dan ekspor 6 dokumen (PDF, Word, Excel) tetap dapat diakses penuh.
                   </p>
                 </div>
               </div>

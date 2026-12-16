@@ -464,6 +464,14 @@ export function computeDocumentStatuses(state: AppState): DocumentStatusInfo[] {
         ? 'Sinkron & Siap Cetak'
         : 'Draf';
 
+  // 6. Kertas Kerja Bulanan ARKAS 4.3.0 (Januari–Desember)
+  const arkasWorksheetStatus =
+    state.rkasItems.length === 0
+      ? 'Belum Dibuat'
+      : !hasCriticalErrors && rkasSummary.selisihAnggaran === 0
+        ? 'Sinkron & Siap Cetak'
+        : 'Draf';
+
   return [
     {
       id: 'undangan',
@@ -523,6 +531,20 @@ export function computeDocumentStatuses(state: AppState): DocumentStatusInfo[] {
               rkasSummary.totalBelanjaRkas
             )}) · Tahap 1 & 2 berimbang`
           : `Sisa belum terpetakan ${formatRupiah(rkasSummary.selisihAnggaran)}`,
+    },
+    {
+      id: 'kertas-kerja-arkas',
+      title: '6. Kertas Kerja Bulanan ARKAS',
+      pic: 'Operator ARKAS & Bendahara BOSP',
+      status: arkasWorksheetStatus,
+      detail:
+        rkasSummary.selisihAnggaran === 0
+          ? `Terpetakan 12 bulan (Jan–Des) untuk input ARKAS 4.3.0 (${formatRupiah(
+              rkasSummary.totalBelanjaRkas
+            )})`
+          : `Selesaikan pemetaan pagu (${formatRupiah(
+              rkasSummary.selisihAnggaran
+            )} belum terpetakan)`,
     },
   ];
 }
@@ -650,7 +672,7 @@ export function computeAuditReadiness(state: AppState): {
     {
       id: 'chk-arsip-fisik',
       label:
-        'Bundel cetak 5 dokumen resmi & Draf RKAS BOSP 2027 siap untuk verifikasi Pengawas / ARKAS 4',
+        'Bundel cetak 6 dokumen resmi, Draf RKAS BOSP 2027 & Kertas Kerja Bulanan ARKAS siap untuk verifikasi Pengawas / ARKAS 4',
       description: 'Konfirmasi kelengkapan berkas cetak dan pengesahan Komite & Yayasan.',
       passed: state.manualChecklist.arsipFisikDisiapkan,
       isAuto: false,

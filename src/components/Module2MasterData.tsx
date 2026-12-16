@@ -286,7 +286,7 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
       <div className="flex flex-col gap-4 border-b border-slate-200 pb-5">
         <div>
           <p className="text-xs font-medium text-[#065F46]">
-            Single Source of Truth · Otomatis Menyinkronkan 5 Dokumen Rapat & Draf RKAS 2027
+            Single Source of Truth · Otomatis Menyinkronkan 6 Dokumen Rapat, Draf RKAS 2027 &amp; Kertas Kerja ARKAS
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1 text-balance">
             Data Master Rapat, Impor Rapor 2026 & Kalkulator RKAS

@@ -22,6 +22,10 @@ import type { ISectionOptions } from 'docx';
 import { BOSP_COMPONENTS, SNP_STANDARDS } from '../constants/bosp';
 import { AppState, DocumentTabId } from '../types';
 import {
+  ARKAS_MONTHS,
+  buildArkasMonthlyWorksheet,
+} from './arkasWorksheet';
+import {
   computeRkasSummary,
   formatRupiah,
   formatTanggalIndonesia,
@@ -2158,6 +2162,524 @@ function buildRkasDraftLandscapeChildren(
 }
 
 // ============================================================================
+// DOKUMEN 6: KERTAS KERJA BULANAN ARKAS 4.3.0 (A4 LANDSCAPE)
+// ============================================================================
+function buildKertasKerjaArkasLandscapeChildren(
+  state: AppState,
+  logoPng?: Uint8Array
+): Array<Paragraph | Table> {
+  const arkas = buildArkasMonthlyWorksheet(state);
+  const tanggalRapat = formatTanggalIndonesia(state.meeting.hariTanggalRapat);
+
+  // Meta grid: [2600, 5025, 2600, 5025] = 15250 DXA
+  const metaCols = [2600, 5025, 2600, 5025];
+  const metaTable = fixedTable(
+    metaCols,
+    [
+      new TableRow({
+        cantSplit: true,
+        children: [
+          dxaCell(p('Satuan Pendidikan', { size: SMALL_SIZE, bold: true, spaceAfter: 0 }), {
+            widthDxa: metaCols[0],
+            margins: { top: 35, bottom: 35, left: 60, right: 60 },
+          }),
+          dxaCell(
+            p(`: ${state.school.namaSekolah} (NPSN ${state.school.npsn})`, {
+              size: SMALL_SIZE,
+              spaceAfter: 0,
+            }),
+            { widthDxa: metaCols[1], margins: { top: 35, bottom: 35, left: 60, right: 60 } }
+          ),
+          dxaCell(p('Pagu Dana BOSP Reguler', { size: SMALL_SIZE, bold: true, spaceAfter: 0 }), {
+            widthDxa: metaCols[2],
+            margins: { top: 35, bottom: 35, left: 60, right: 60 },
+          }),
+          dxaCell(
+            p(
+              `: ${formatRupiah(arkas.totalPagu)} (Sudah Dianggarkan: ${formatRupiah(
+                arkas.totalSudahDianggarkan
+              )})`,
+              { size: SMALL_SIZE, bold: true, spaceAfter: 0 }
+            ),
+            { widthDxa: metaCols[3], margins: { top: 35, bottom: 35, left: 60, right: 60 } }
+          ),
+        ],
+      }),
+      new TableRow({
+        cantSplit: true,
+        children: [
+          dxaCell(p('Penyaluran Tahap 1 (Jan–Jun)', { size: SMALL_SIZE, bold: true, spaceAfter: 0 }), {
+            widthDxa: metaCols[0],
+            margins: { top: 35, bottom: 35, left: 60, right: 60 },
+          }),
+          dxaCell(
+            p(
+              `: ${formatRupiah(arkas.tahap1Total)} (Batas Maks 50%: ${formatRupiah(
+                arkas.tahap1Cap
+              )})`,
+              { size: SMALL_SIZE, spaceAfter: 0 }
+            ),
+            { widthDxa: metaCols[1], margins: { top: 35, bottom: 35, left: 60, right: 60 } }
+          ),
+          dxaCell(p('Penyaluran Tahap 2 (Jul–Des)', { size: SMALL_SIZE, bold: true, spaceAfter: 0 }), {
+            widthDxa: metaCols[2],
+            margins: { top: 35, bottom: 35, left: 60, right: 60 },
+          }),
+          dxaCell(
+            p(
+              `: ${formatRupiah(arkas.tahap2Total)} (Belum Dianggarkan: ${formatRupiah(
+                arkas.totalBelumDianggarkan
+              )})`,
+              { size: SMALL_SIZE, spaceAfter: 0 }
+            ),
+            { widthDxa: metaCols[3], margins: { top: 35, bottom: 35, left: 60, right: 60 } }
+          ),
+        ],
+      }),
+    ],
+    { bordered: true }
+  );
+
+  // Recap 12 Bulan: [2000, 1500, 1600, 3450, 3700, 3000] = 15250 DXA
+  const monthSummaryCols = [2000, 1500, 1600, 3450, 3700, 3000];
+  const monthSummaryRows: TableRow[] = [
+    new TableRow({
+      tableHeader: true,
+      cantSplit: true,
+      children: [
+        dxaCell(p('Bulan', { bold: true, size: TINY_SIZE, spaceAfter: 0 }), {
+          widthDxa: monthSummaryCols[0],
+          shading: 'F1F5F9',
+          verticalAlign: VerticalAlignTable.CENTER,
+        }),
+        dxaCell(p('Tahap', { bold: true, size: TINY_SIZE, align: AlignmentType.CENTER, spaceAfter: 0 }), {
+          widthDxa: monthSummaryCols[1],
+          shading: 'F1F5F9',
+          verticalAlign: VerticalAlignTable.CENTER,
+        }),
+        dxaCell(p('Item Entri', { bold: true, size: TINY_SIZE, align: AlignmentType.CENTER, spaceAfter: 0 }), {
+          widthDxa: monthSummaryCols[2],
+          shading: 'F1F5F9',
+          verticalAlign: VerticalAlignTable.CENTER,
+        }),
+        dxaCell(p('Total Belanja Bulan', { bold: true, size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
+          widthDxa: monthSummaryCols[3],
+          shading: 'F1F5F9',
+          verticalAlign: VerticalAlignTable.CENTER,
+        }),
+        dxaCell(p('Akumulasi s.d. Bulan', { bold: true, size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
+          widthDxa: monthSummaryCols[4],
+          shading: 'F1F5F9',
+          verticalAlign: VerticalAlignTable.CENTER,
+        }),
+        dxaCell(p('Porsi Pagu (%)', { bold: true, size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
+          widthDxa: monthSummaryCols[5],
+          shading: 'F1F5F9',
+          verticalAlign: VerticalAlignTable.CENTER,
+        }),
+      ],
+    }),
+  ];
+
+  for (const m of ARKAS_MONTHS) {
+    const mRows = arkas.byMonth[m.index] ?? [];
+    const mTotal = arkas.monthTotals[m.index - 1];
+    const mCum = arkas.cumulativeTotals[m.index - 1];
+    const pct = arkas.totalDanaTersedia > 0 ? (mTotal / arkas.totalDanaTersedia) * 100 : 0;
+
+    monthSummaryRows.push(
+      new TableRow({
+        cantSplit: true,
+        children: [
+          dxaCell(p(m.name, { bold: true, size: TINY_SIZE, spaceAfter: 0 }), {
+            widthDxa: monthSummaryCols[0],
+          }),
+          dxaCell(p(`Tahap ${m.tahap}`, { size: TINY_SIZE, align: AlignmentType.CENTER, spaceAfter: 0 }), {
+            widthDxa: monthSummaryCols[1],
+          }),
+          dxaCell(p(String(mRows.length), { size: TINY_SIZE, align: AlignmentType.CENTER, spaceAfter: 0 }), {
+            widthDxa: monthSummaryCols[2],
+          }),
+          dxaCell(p(formatRupiah(mTotal), { size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
+            widthDxa: monthSummaryCols[3],
+          }),
+          dxaCell(p(formatRupiah(mCum), { size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
+            widthDxa: monthSummaryCols[4],
+          }),
+          dxaCell(p(`${pct.toFixed(1)}%`, { size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
+            widthDxa: monthSummaryCols[5],
+          }),
+        ],
+      })
+    );
+  }
+
+  monthSummaryRows.push(
+    new TableRow({
+      cantSplit: true,
+      children: [
+        dxaCell(
+          p('TOTAL PENYALURAN 12 BULAN (TAHAP 1 + TAHAP 2)', {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          {
+            widthDxa: monthSummaryCols[0] + monthSummaryCols[1] + monthSummaryCols[2],
+            columnSpan: 3,
+            shading: 'ECFDF5',
+          }
+        ),
+        dxaCell(
+          p(formatRupiah(arkas.totalSudahDianggarkan), {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: monthSummaryCols[3], shading: 'ECFDF5' }
+        ),
+        dxaCell(
+          p(formatRupiah(arkas.cumulativeTotals[11] ?? 0), {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: monthSummaryCols[4], shading: 'ECFDF5' }
+        ),
+        dxaCell(
+          p('100.0%', {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: monthSummaryCols[5], shading: 'ECFDF5' }
+        ),
+      ],
+    })
+  );
+
+  // Detail Tabel ARKAS 4.3.0 per Bulan: 9 kolom = 15250 DXA
+  // [500, 2200, 2500, 2650, 2900, 600, 900, 1450, 1550] = 15250
+  const arkasCols = [500, 2200, 2500, 2650, 2900, 600, 900, 1450, 1550];
+  const arkasDetailRows: TableRow[] = [
+    new TableRow({
+      tableHeader: true,
+      cantSplit: true,
+      children: [
+        'No',
+        'Program Kegiatan',
+        'Kegiatan',
+        'Rekening Belanja',
+        'Uraian',
+        'Jml',
+        'Satuan',
+        'Harga Satuan',
+        'Total',
+      ].map((headerText, idx) =>
+        dxaCell(
+          p(headerText, {
+            bold: true,
+            size: TINY_SIZE,
+            align:
+              idx === 0 || idx === 5
+                ? AlignmentType.CENTER
+                : idx >= 7
+                  ? AlignmentType.RIGHT
+                  : AlignmentType.LEFT,
+            spaceAfter: 0,
+          }),
+          {
+            widthDxa: arkasCols[idx],
+            shading: 'F1F5F9',
+            verticalAlign: VerticalAlignTable.CENTER,
+            margins: { top: 45, bottom: 45, left: 50, right: 50 },
+          }
+        )
+      ),
+    }),
+  ];
+
+  for (const month of ARKAS_MONTHS) {
+    const mRows = arkas.byMonth[month.index] ?? [];
+    if (mRows.length === 0) continue;
+
+    arkasDetailRows.push(
+      new TableRow({
+        cantSplit: true,
+        children: [
+          dxaCell(
+            p(
+              `BULAN ${month.name.toUpperCase()} 2027 · TAHAP ${month.tahap} (${mRows.length} kegiatan · Subtotal ${formatRupiah(
+                arkas.monthTotals[month.index - 1]
+              )})`,
+              {
+                bold: true,
+                size: TINY_SIZE,
+                color: '0F3A60',
+                spaceAfter: 0,
+              }
+            ),
+            {
+              widthDxa: LANDSCAPE_CONTENT_WIDTH_DXA,
+              columnSpan: 9,
+              shading: month.tahap === 1 ? 'EFF6FF' : 'ECFDF5',
+              margins: { top: 45, bottom: 45, left: 60, right: 60 },
+            }
+          ),
+        ],
+      })
+    );
+
+    mRows.forEach((row, idx) => {
+      arkasDetailRows.push(
+        new TableRow({
+          cantSplit: true,
+          children: [
+            dxaCell(p(String(idx + 1), { size: TINY_SIZE, align: AlignmentType.CENTER, spaceAfter: 0 }), {
+              widthDxa: arkasCols[0],
+            }),
+            dxaCell(p(row.programKegiatan, { size: TINY_SIZE, spaceAfter: 0 }), {
+              widthDxa: arkasCols[1],
+            }),
+            dxaCell(p(row.kegiatan, { size: TINY_SIZE, spaceAfter: 0 }), {
+              widthDxa: arkasCols[2],
+            }),
+            dxaCell(p(row.rekeningBelanja, { size: TINY_SIZE, spaceAfter: 0 }), {
+              widthDxa: arkasCols[3],
+            }),
+            dxaCell(p(row.uraian, { size: TINY_SIZE, spaceAfter: 0 }), {
+              widthDxa: arkasCols[4],
+            }),
+            dxaCell(p(String(row.jumlah), { size: TINY_SIZE, align: AlignmentType.CENTER, spaceAfter: 0 }), {
+              widthDxa: arkasCols[5],
+            }),
+            dxaCell(p(row.satuan, { size: TINY_SIZE, spaceAfter: 0 }), {
+              widthDxa: arkasCols[6],
+            }),
+            dxaCell(
+              p(formatRupiah(row.hargaSatuan), { size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }),
+              { widthDxa: arkasCols[7] }
+            ),
+            dxaCell(
+              p(formatRupiah(row.total), { bold: true, size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }),
+              { widthDxa: arkasCols[8] }
+            ),
+          ],
+        })
+      );
+    });
+
+    arkasDetailRows.push(
+      new TableRow({
+        cantSplit: true,
+        children: [
+          dxaCell(
+            p(`Subtotal Bulan ${month.name} 2027`, {
+              bold: true,
+              size: TINY_SIZE,
+              align: AlignmentType.RIGHT,
+              spaceAfter: 0,
+            }),
+            {
+              widthDxa: LANDSCAPE_CONTENT_WIDTH_DXA - arkasCols[8],
+              columnSpan: 8,
+              shading: 'F8FAFC',
+            }
+          ),
+          dxaCell(
+            p(formatRupiah(arkas.monthTotals[month.index - 1]), {
+              bold: true,
+              size: TINY_SIZE,
+              align: AlignmentType.RIGHT,
+              spaceAfter: 0,
+            }),
+            { widthDxa: arkasCols[8], shading: 'F8FAFC' }
+          ),
+        ],
+      })
+    );
+  }
+
+  arkasDetailRows.push(
+    new TableRow({
+      cantSplit: true,
+      children: [
+        dxaCell(
+          p(`TOTAL KERTAS KERJA BULANAN ARKAS TA 2027 (JANUARI–DESEMBER)`, {
+            bold: true,
+            size: SMALL_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          {
+            widthDxa: LANDSCAPE_CONTENT_WIDTH_DXA - arkasCols[8],
+            columnSpan: 8,
+            shading: 'ECFDF5',
+          }
+        ),
+        dxaCell(
+          p(formatRupiah(arkas.totalSudahDianggarkan), {
+            bold: true,
+            size: SMALL_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: arkasCols[8], shading: 'ECFDF5' }
+        ),
+      ],
+    })
+  );
+
+  // 4-party signature table: [3812, 3813, 3812, 3813] = 15250 DXA
+  const sigCols = [3812, 3813, 3812, 3813];
+  const sigTable = fixedTable(sigCols, [
+    new TableRow({
+      cantSplit: true,
+      children: [
+        dxaCell(
+          [
+            p('Mengetahui,', { align: AlignmentType.CENTER, size: SMALL_SIZE, spaceAfter: 10 }),
+            p('Pengurus Yayasan Waqaf Al Muhajirien Jakapermai (YWAM)', {
+              align: AlignmentType.CENTER,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            p('( ......................................... )', {
+              bold: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceBefore: 850,
+              spaceAfter: 10,
+            }),
+            p('Pembina / Pengurus Yayasan', {
+              size: TINY_SIZE,
+              align: AlignmentType.CENTER,
+              spaceAfter: 0,
+            }),
+          ],
+          { widthDxa: sigCols[0], margins: { top: 20, bottom: 20, left: 40, right: 40 } }
+        ),
+        dxaCell(
+          [
+            p('Menyetujui,', { align: AlignmentType.CENTER, size: SMALL_SIZE, spaceAfter: 10 }),
+            p('Ketua Komite Sekolah', {
+              align: AlignmentType.CENTER,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            p(state.school.ketuaKomite, {
+              bold: true,
+              underline: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceBefore: 850,
+              spaceAfter: 10,
+            }),
+            p('Perwakilan Orang Tua / Masyarakat', {
+              size: TINY_SIZE,
+              align: AlignmentType.CENTER,
+              spaceAfter: 0,
+            }),
+          ],
+          { widthDxa: sigCols[1], margins: { top: 20, bottom: 20, left: 40, right: 40 } }
+        ),
+        dxaCell(
+          [
+            p('Menetapkan,', { align: AlignmentType.CENTER, size: SMALL_SIZE, spaceAfter: 10 }),
+            p('Kepala Sekolah / Penanggung Jawab BOSP', {
+              align: AlignmentType.CENTER,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            p(state.school.kepalaSekolah, {
+              bold: true,
+              underline: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceBefore: 850,
+              spaceAfter: 10,
+            }),
+            p(state.school.nipKepalaSekolah, {
+              size: TINY_SIZE,
+              align: AlignmentType.CENTER,
+              spaceAfter: 0,
+            }),
+          ],
+          { widthDxa: sigCols[2], margins: { top: 20, bottom: 20, left: 40, right: 40 } }
+        ),
+        dxaCell(
+          [
+            p(`Bekasi, ${tanggalRapat}`, {
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceAfter: 10,
+            }),
+            p('Bendahara BOSP / Operator ARKAS', {
+              align: AlignmentType.CENTER,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            p(state.school.bendaharaBosp, {
+              bold: true,
+              underline: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceBefore: 850,
+              spaceAfter: 10,
+            }),
+            p('Penginput Aplikasi ARKAS 4.3.0', {
+              size: TINY_SIZE,
+              align: AlignmentType.CENTER,
+              spaceAfter: 0,
+            }),
+          ],
+          { widthDxa: sigCols[3], margins: { top: 20, bottom: 20, left: 40, right: 40 } }
+        ),
+      ],
+    }),
+  ]);
+
+  return [
+    ...buildKopSurat(state, logoPng, LANDSCAPE_CONTENT_WIDTH_DXA),
+    p(
+      `KERTAS KERJA BULANAN RKAS BOSP REGULER TA 2027 — PANDUAN PENGISIAN ARKAS 4.3.0`,
+      {
+        align: AlignmentType.CENTER,
+        bold: true,
+        size: 24,
+        spaceAfter: 80,
+      }
+    ),
+    metaTable,
+    p('', { size: TINY_SIZE, spaceAfter: 80, line: 140 }),
+    p('A. Rekapitulasi Rencana Penyaluran & Serapan Dana per Bulan (Januari–Desember 2027):', {
+      bold: true,
+      size: SMALL_SIZE,
+      spaceAfter: 35,
+      keepNext: true,
+    }),
+    fixedTable(monthSummaryCols, monthSummaryRows, { bordered: true }),
+    p('', { size: TINY_SIZE, spaceAfter: 90, line: 140 }),
+    p(
+      'B. Rincian Kertas Kerja Bulanan ARKAS 4.3.0 (Program Kegiatan, Kegiatan, Rekening Belanja, Uraian, Jumlah & Harga):',
+      {
+        bold: true,
+        size: SMALL_SIZE,
+        spaceAfter: 35,
+        keepNext: true,
+      }
+    ),
+    fixedTable(arkasCols, arkasDetailRows, { bordered: true }),
+    p('', { size: TINY_SIZE, spaceAfter: 120, line: 160 }),
+    sigTable,
+  ];
+}
+
+// ============================================================================
 // BUILDER SECTION A4 & DOCUMENT FACTORY (TESTABLE DI NODE & BROWSER)
 // ============================================================================
 function createA4Section(
@@ -2239,8 +2761,20 @@ export function buildSingleWordDocument(
     });
   }
 
+  if (tab === 'kertas-kerja-arkas') {
+    return new Document({
+      styles: DEFAULT_DOC_STYLES,
+      sections: [
+        createA4LandscapeSection(
+          buildKertasKerjaArkasLandscapeChildren(state, logoPng),
+          false
+        ),
+      ],
+    });
+  }
+
   const childrenMap: Record<
-    Exclude<DocumentTabId, 'rkas-2027'>,
+    Exclude<DocumentTabId, 'rkas-2027' | 'kertas-kerja-arkas'>,
     Array<Paragraph | Table>
   > = {
     undangan: buildUndanganChildren(state, logoPng),
@@ -2292,6 +2826,7 @@ export async function exportSingleDocumentWord(
     notulen: '03-Notulen-Rapat-RKAS-2027.docx',
     'berita-acara': '04-Berita-Acara-Penetapan-RKAS-2027.docx',
     'rkas-2027': '05-Draf-RKAS-BOSP-2027-Penerima-Perdana.docx',
+    'kertas-kerja-arkas': '06-Kertas-Kerja-Bulanan-ARKAS-2027.docx',
   };
 
   const logoPng = await renderSchoolCrestPng();

@@ -46,7 +46,7 @@ export const Module5AuditChecklist: React.FC<Module5AuditChecklistProps> = ({
             Checklist Verifikasi Mandiri & Kesiapan Audit
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Validasi kesiapan Penerima BOSP Perdana TA 2027, konsistensi antar-dokumen (Undangan, Daftar Hadir, Notulen, Berita Acara, Draf RKAS), dan pemisahan tugas BOSP.
+            Validasi kesiapan Penerima BOSP Perdana TA 2027, konsistensi antar-dokumen (Undangan, Daftar Hadir, Notulen, Berita Acara, Draf RKAS &amp; Kertas Kerja Bulanan ARKAS), dan pemisahan tugas BOSP.
           </p>
         </div>
       </div>
@@ -256,9 +256,9 @@ export const Module5AuditChecklist: React.FC<Module5AuditChecklistProps> = ({
               className="mt-1 h-4 w-4 rounded accent-[#065F46]"
             />
             <span>
-              <strong>Bundel Arsip Pengawas:</strong> Kelima dokumen cetak
-              (Undangan, Daftar Hadir, Notulen, Berita Acara, Draf RKAS BOSP 2027)
-              beserta stempel sekolah, Komite & YWAM siap diarsipkan.
+              <strong>Bundel Arsip Pengawas:</strong> Keenam dokumen cetak
+              (Undangan, Daftar Hadir, Notulen, Berita Acara, Draf RKAS BOSP 2027,
+              &amp; Kertas Kerja Bulanan ARKAS 4.3.0) beserta stempel sekolah, Komite &amp; YWAM siap diarsipkan.
             </span>
           </label>
         </div>

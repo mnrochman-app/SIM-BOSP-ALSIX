@@ -97,7 +97,7 @@ export const Module1Dashboard: React.FC<Module1DashboardProps> = ({
             Dashboard & Kalender Indikatif RKAS 2027
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Pemantauan kesiapan Penerima BOSP Perdana TA 2027, 5 dokumen penetapan & draf RKAS, dan kalender kerja sebelum Januari 2027.
+            Pemantauan kesiapan Penerima BOSP Perdana TA 2027, 6 dokumen penetapan, draf RKAS &amp; Kertas Kerja Bulanan ARKAS 4.3.0, serta kalender kerja sebelum Januari 2027.
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
@@ -235,24 +235,33 @@ export const Module1Dashboard: React.FC<Module1DashboardProps> = ({
         </div>
       </section>
 
-      {/* Progres Kesiapan 5 Dokumen Rapat & Draf RKAS Penetapan */}
+      {/* Progres Kesiapan 6 Dokumen Rapat, Draf RKAS & Kertas Kerja ARKAS */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-lg font-bold text-slate-900">
-              Progres Kesiapan 5 Dokumen Penetapan & Draf RKAS
+              Progres Kesiapan 6 Dokumen Penetapan, Draf RKAS &amp; Kertas Kerja ARKAS
             </h2>
             <p className="text-sm text-slate-600">
               Semua dokumen tersinkronisasi otomatis dari Data Master (Modul 2) dan dapat langsung dicetak, diunduh sebagai Word (.docx), atau Excel ARKAS (.xlsx).
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onOpenDocument('rkas-2027')}
-            className="text-sm font-medium text-[#065F46] hover:underline whitespace-nowrap shrink-0"
-          >
-            Buka Draf RKAS 2027
-          </button>
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenDocument('rkas-2027')}
+              className="text-sm font-medium text-[#065F46] hover:underline whitespace-nowrap"
+            >
+              Buka Draf RKAS 2027
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenDocument('kertas-kerja-arkas')}
+              className="text-sm font-medium text-[#0F3A60] hover:underline whitespace-nowrap"
+            >
+              Buka Kertas Kerja ARKAS
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">

@@ -11,6 +11,8 @@ test('buildRkasXlsxWorkbook builds Kertas Kerja RKAS 2027 and Rekap 12 Komponen 
   assert.deepEqual(wb.SheetNames, [
     'Kertas Kerja RKAS 2027',
     'Rekap 12 Komponen & 8 SNP',
+    'Kertas Kerja Bulanan ARKAS',
+    'Matriks Penyaluran 12 Bulan',
   ]);
 
   const sheet1 = XLSX.utils.sheet_to_json<unknown[]>(
@@ -40,4 +42,29 @@ test('buildRkasXlsxWorkbook builds Kertas Kerja RKAS 2027 and Rekap 12 Komponen 
   assert.ok(compTotalRow);
   assert.equal(compTotalRow[2], 250480000);
   assert.equal(Number(compTotalRow[3]) + Number(compTotalRow[4]), 250480000);
+
+  const sheet3 = XLSX.utils.sheet_to_json<unknown[]>(
+    wb.Sheets['Kertas Kerja Bulanan ARKAS'],
+    { header: 1, defval: '' }
+  );
+  const arkasGrandTotalRow = sheet3.find(
+    (row) => Array.isArray(row) && row[6] === 'TOTAL KESELURUHAN PENYALURAN 12 BULAN'
+  );
+  assert.ok(arkasGrandTotalRow, 'Expected grand total row on Kertas Kerja Bulanan ARKAS');
+  assert.equal(arkasGrandTotalRow[10], 250480000);
+
+  const sheet4 = XLSX.utils.sheet_to_json<unknown[]>(
+    wb.Sheets['Matriks Penyaluran 12 Bulan'],
+    { header: 1, defval: '' }
+  );
+  const matrixTotalRow = sheet4.find(
+    (row) => Array.isArray(row) && row[2] === 'TOTAL PENYALURAN PER BULAN (RP)'
+  );
+  assert.ok(matrixTotalRow, 'Expected monthly matrix total row');
+  const t1Sum = Number(matrixTotalRow[15]);
+  const t2Sum = Number(matrixTotalRow[16]);
+  const totalMatrix = Number(matrixTotalRow[17]);
+  assert.ok(t1Sum <= 125240000, `Tahap 1 ${t1Sum} must stay <= 50% cap 125240000`);
+  assert.equal(t1Sum + t2Sum, 250480000);
+  assert.equal(totalMatrix, 250480000);
 });

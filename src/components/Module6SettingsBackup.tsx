@@ -118,7 +118,7 @@ export const Module6SettingsBackup: React.FC<Module6SettingsBackupProps> = ({
                 onClick={() => onNavigateModule('documents')}
                 className="rounded-lg bg-[#065F46] px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-900 whitespace-nowrap"
               >
-                Lihat 5 Dokumen (Modul 3)
+                Lihat 6 Dokumen (Modul 3)
               </button>
             </div>
           )}

@@ -57,7 +57,9 @@ const SAMPLE_CREST_PNG = Uint8Array.from(
   )
 );
 
-const PORTRAIT_TABS: Array<Exclude<DocumentTabId, 'rkas-2027'>> = [
+const PORTRAIT_TABS: Array<
+  Exclude<DocumentTabId, 'rkas-2027' | 'kertas-kerja-arkas'>
+> = [
   'undangan',
   'daftar-hadir',
   'notulen',
@@ -154,6 +156,46 @@ test('docx export (rkas-2027) uses A4 Landscape, double-line Kop Surat, fixed DX
   assert.match(xml, /Ketua Komite Sekolah/);
   assert.match(xml, /Kepala Sekolah/);
   assert.match(xml, /Bendahara BOSP/);
+});
+
+test('docx export (kertas-kerja-arkas) uses A4 Landscape, double-line Kop Surat, fixed DXA grids, and 12 monthly ARKAS 4.3.0 entries', async () => {
+  const state = createDefaultAppState();
+  const doc = buildSingleWordDocument(state, 'kertas-kerja-arkas', SAMPLE_CREST_PNG);
+  const buffer = await Packer.toBuffer(doc);
+  const xml = extractZipEntry(buffer, 'word/document.xml');
+
+  assert.match(
+    xml,
+    new RegExp(
+      `<w:pgSz[^>]*w:w="${A4_LANDSCAPE_WIDTH_DXA}"[^>]*w:h="${A4_LANDSCAPE_HEIGHT_DXA}"[^>]*w:orient="landscape"`
+    ),
+    'Missing A4 Landscape page size and orientation on kertas-kerja-arkas'
+  );
+
+  assert.match(xml, /<w:bottom[^>]*w:val="double"/);
+  assert.match(xml, /<w:tblLayout w:type="fixed"\/>/);
+  assert.equal(xml.includes('w:type="pct"'), false);
+
+  const grids = [...xml.matchAll(/<w:tblGrid>(.*?)<\/w:tblGrid>/gs)];
+  assert.ok(grids.length >= 4, 'Expected Kop, Meta, Monthly Summary, ARKAS Detail, and Signature tables');
+  for (const grid of grids) {
+    const colWidths = [...grid[1].matchAll(/<w:gridCol w:w="(\d+)"\/>/g)].map(
+      (m) => Number(m[1])
+    );
+    const sum = colWidths.reduce((a, b) => a + b, 0);
+    assert.equal(
+      sum,
+      LANDSCAPE_CONTENT_WIDTH_DXA,
+      `Landscape table grid width sum ${sum} != ${LANDSCAPE_CONTENT_WIDTH_DXA}`
+    );
+  }
+
+  assert.match(xml, /KERTAS KERJA BULANAN RKAS BOSP REGULER TA 2027/);
+  assert.match(xml, /ARKAS 4\.3\.0/);
+  assert.match(xml, /Rekening Belanja/);
+  assert.match(xml, /JANUARI 2027/);
+  assert.match(xml, /DESEMBER 2027/);
+  assert.match(xml, /250\.480\.000/);
 });
 
 test('daftar-hadir docx uses alternating zig-zag signature alignment without leading spaces', async () => {

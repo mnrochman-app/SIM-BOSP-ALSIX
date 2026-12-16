@@ -47,8 +47,8 @@ const NAV_ITEMS: Array<{
   },
   {
     id: 'documents',
-    label: 'Generator 5 Dokumen',
-    sublabel: 'A4, Word, Excel & PDF',
+    label: 'Generator 6 Dokumen',
+    sublabel: 'A4, Word, Excel & ARKAS 4',
     icon: FileText,
   },
   {

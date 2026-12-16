@@ -158,7 +158,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ school, onLogin }) => {
                     )}
                   </div>
                   <p className="text-xs text-slate-300 leading-snug">
-                    Pengawas Dinas, Komite Sekolah &amp; Yayasan. Akses tinjauan berkas, cek audit kesiapan, dan cetak/ekspor 5 dokumen.
+                    Pengawas Dinas, Komite Sekolah &amp; Yayasan. Akses tinjauan berkas, cek audit kesiapan, dan cetak/ekspor 6 dokumen.
                   </p>
                 </button>
               </div>

@@ -23,7 +23,8 @@ export type DocumentTabId =
   | 'daftar-hadir'
   | 'notulen'
   | 'berita-acara'
-  | 'rkas-2027';
+  | 'rkas-2027'
+  | 'kertas-kerja-arkas';
 
 export type IndikatorPBD =
   | 'Literasi'

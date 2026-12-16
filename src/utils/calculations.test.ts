@@ -100,11 +100,12 @@ test('invitation date chronology validation requires invitation before meeting',
   assert.equal(isInvitationDateValid('2026-12-20', '2026-12-18'), false);
 });
 
-test('document statuses compute Sinkron & Siap Cetak for all 5 documents on valid default state', () => {
+test('document statuses compute Sinkron & Siap Cetak for all 6 documents on valid default state', () => {
   const state = createDefaultAppState();
   const statuses = computeDocumentStatuses(state);
-  assert.equal(statuses.length, 5);
+  assert.equal(statuses.length, 6);
   assert.equal(statuses[4].id, 'rkas-2027');
+  assert.equal(statuses[5].id, 'kertas-kerja-arkas');
   for (const s of statuses) {
     assert.equal(s.status, 'Sinkron & Siap Cetak');
   }

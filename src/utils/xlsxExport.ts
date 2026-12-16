@@ -2,6 +2,10 @@ import * as XLSX from 'xlsx';
 import { BOSP_COMPONENTS, SNP_STANDARDS } from '../constants/bosp';
 import { AppState } from '../types';
 import {
+  ARKAS_MONTHS,
+  buildArkasMonthlyWorksheet,
+} from './arkasWorksheet';
+import {
   computeRkasSummary,
   formatTanggalIndonesia,
   getItemStageSplit,
@@ -301,6 +305,232 @@ export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
     { wch: 12 },
   ];
   XLSX.utils.book_append_sheet(wb, ws2, 'Rekap 12 Komponen & 8 SNP');
+
+  // Sheet 3: Kertas Kerja Bulanan ARKAS 4.3.0 (Januari - Desember)
+  const arkas = buildArkasMonthlyWorksheet(state);
+  const sheet3Rows: Array<Array<string | number>> = [
+    ['KERTAS KERJA BULANAN ARKAS 4.3.0 — BOSP REGULER TA 2027'],
+    [
+      state.school.namaSekolah,
+      '',
+      '',
+      'Pagu Dana BOSP Reguler:',
+      arkas.totalPagu,
+      '',
+      'Sudah Dianggarkan:',
+      arkas.totalSudahDianggarkan,
+      '',
+      'Belum Dianggarkan:',
+      arkas.totalBelumDianggarkan,
+    ],
+    [
+      'Penyaluran Tahap 1 (Jan–Jun):',
+      arkas.tahap1Total,
+      `Batas Maks 50%: Rp ${arkas.tahap1Cap.toLocaleString('id-ID')}`,
+      'Penyaluran Tahap 2 (Jul–Des):',
+      arkas.tahap2Total,
+      '',
+      'Status Kepatuhan Tahap 1:',
+      arkas.isTahap1Compliant ? 'PATUH (<= 50%)' : 'MELEBIHI 50%',
+    ],
+    [],
+    [
+      'Bulan',
+      'Tahap',
+      'No',
+      'Program Kegiatan',
+      'Kegiatan',
+      'Rekening Belanja',
+      'Uraian',
+      'Jumlah',
+      'Satuan',
+      'Harga Satuan (Rp)',
+      'Total (Rp)',
+      'Indikator PBD',
+      'Kode SNP',
+    ],
+  ];
+
+  for (const month of ARKAS_MONTHS) {
+    const monthRows = arkas.byMonth[month.index] ?? [];
+    if (monthRows.length === 0) continue;
+
+    monthRows.forEach((row, idx) => {
+      sheet3Rows.push([
+        month.name,
+        `Tahap ${month.tahap}`,
+        idx + 1,
+        row.programKegiatan,
+        row.kegiatan,
+        row.rekeningBelanja,
+        row.uraian,
+        row.jumlah,
+        row.satuan,
+        row.hargaSatuan,
+        row.total,
+        row.indikatorPBD,
+        row.snpCode,
+      ]);
+    });
+
+    sheet3Rows.push([
+      month.name,
+      `Tahap ${month.tahap}`,
+      '',
+      '',
+      '',
+      '',
+      `SUBTOTAL BULAN ${month.name.toUpperCase()}`,
+      '',
+      '',
+      '',
+      arkas.monthTotals[month.index - 1],
+      '',
+      '',
+    ]);
+  }
+
+  sheet3Rows.push([]);
+  sheet3Rows.push([
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    'TOTAL PENYALURAN TAHAP 1 (JAN–JUN)',
+    '',
+    '',
+    '',
+    arkas.tahap1Total,
+    '',
+    '',
+  ]);
+  sheet3Rows.push([
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    'TOTAL PENYALURAN TAHAP 2 (JUL–DES)',
+    '',
+    '',
+    '',
+    arkas.tahap2Total,
+    '',
+    '',
+  ]);
+  sheet3Rows.push([
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    'TOTAL KESELURUHAN PENYALURAN 12 BULAN',
+    '',
+    '',
+    '',
+    arkas.totalSudahDianggarkan,
+    '',
+    '',
+  ]);
+
+  const ws3 = XLSX.utils.aoa_to_sheet(sheet3Rows);
+  ws3['!cols'] = [
+    { wch: 13 },
+    { wch: 10 },
+    { wch: 6 },
+    { wch: 38 },
+    { wch: 42 },
+    { wch: 46 },
+    { wch: 46 },
+    { wch: 9 },
+    { wch: 12 },
+    { wch: 17 },
+    { wch: 18 },
+    { wch: 22 },
+    { wch: 10 },
+  ];
+  XLSX.utils.book_append_sheet(wb, ws3, 'Kertas Kerja Bulanan ARKAS');
+
+  // Sheet 4: Matriks Penyaluran 12 Bulan (26 Kegiatan x Jan-Des)
+  const sheet4Rows: Array<Array<string | number>> = [
+    ['MATRIKS DISTRIBUSI PENYALURAN BULANAN ARKAS 4.3.0 — TA 2027'],
+    [
+      'No',
+      'Rekening Belanja',
+      'Uraian Kegiatan / Belanja',
+      ...ARKAS_MONTHS.map((m) => m.short),
+      'Tahap 1 (Jan–Jun)',
+      'Tahap 2 (Jul–Des)',
+      'Total Anggaran (Rp)',
+    ],
+  ];
+
+  arkas.itemMatrix.forEach((entry, idx) => {
+    sheet4Rows.push([
+      idx + 1,
+      entry.mapping.rekeningBelanja,
+      `${entry.item.program} — ${entry.item.uraian}`,
+      ...entry.monthlyAmounts,
+      entry.tahap1Total,
+      entry.tahap2Total,
+      entry.grandTotal,
+    ]);
+  });
+
+  sheet4Rows.push([
+    '',
+    '',
+    'TOTAL PENYALURAN PER BULAN (RP)',
+    ...arkas.monthTotals,
+    arkas.tahap1Total,
+    arkas.tahap2Total,
+    arkas.totalSudahDianggarkan,
+  ]);
+  sheet4Rows.push([
+    '',
+    '',
+    'AKUMULASI SERAPAN S/D BULAN (RP)',
+    ...arkas.cumulativeTotals,
+    arkas.tahap1Total,
+    arkas.tahap1Total + arkas.tahap2Total,
+    arkas.totalSudahDianggarkan,
+  ]);
+  sheet4Rows.push([
+    '',
+    '',
+    'BATAS MAKSIMAL TAHAP 1 (50% PAGU)',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    '',
+    arkas.tahap1Cap,
+    arkas.totalDanaTersedia - arkas.tahap1Cap,
+    arkas.totalDanaTersedia,
+  ]);
+
+  const ws4 = XLSX.utils.aoa_to_sheet(sheet4Rows);
+  ws4['!cols'] = [
+    { wch: 5 },
+    { wch: 42 },
+    { wch: 44 },
+    ...ARKAS_MONTHS.map(() => ({ wch: 14 })),
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 18 },
+  ];
+  XLSX.utils.book_append_sheet(wb, ws4, 'Matriks Penyaluran 12 Bulan');
 
   return wb;
 }
