@@ -5,6 +5,7 @@ import { getItemTotal } from './calculations';
 import {
   ARKAS_MONTHS,
   buildArkasMonthlyWorksheet,
+  getArkasMapping,
   parseScheduledMonths,
 } from './arkasWorksheet';
 
@@ -28,7 +29,7 @@ test('parseScheduledMonths accurately parses single, paired, and range schedules
   );
 });
 
-test('buildArkasMonthlyWorksheet balances all 26 items across 12 months with zero discrepancy and Tahap 1 <= 50%', () => {
+test('buildArkasMonthlyWorksheet balances all 11 items across 12 months with zero discrepancy and Tahap 1 <= 50%', () => {
   const state = createDefaultAppState();
   const ws = buildArkasMonthlyWorksheet(state);
 
@@ -65,61 +66,86 @@ test('buildArkasMonthlyWorksheet balances all 26 items across 12 months with zer
     }
   }
 
-  // Verify 10 PC AIO (rk-23) is cleanly split across Maret (Tahap 1) and Juli (Tahap 2)
-  const pcMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-23');
-  assert.ok(pcMatrix);
-  assert.equal(pcMatrix.monthlyQuantities[2], 4); // Maret: 4 unit = 26jt
-  assert.equal(pcMatrix.monthlyQuantities[6], 6); // Juli: 6 unit = 39jt
+  // Verify Karakter 7 KAIH & Ekskul (rk-7) runs in 6 effective months
+  const ekskulMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-7');
+  assert.ok(ekskulMatrix);
+  assert.deepEqual(ekskulMatrix.monthlyQuantities, [1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 0]);
+  assert.equal(ekskulMatrix.grandTotal, 9000000);
 
-  // Verify Honorarium (rk-26) appears in all 12 months at 900.000/month
-  const honMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-26');
+  // Verify Epson DS-1730 scanner (rk-27) maps cleanly at Rp 9.300.000 in Juli (Tahap 2)
+  const scannerMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-27');
+  assert.ok(scannerMatrix);
+  assert.equal(scannerMatrix.grandTotal, 9300000);
+  assert.equal(scannerMatrix.monthlyQuantities[6], 1); // Juli
+  assert.match(scannerMatrix.mapping.kegiatan, /Scanner Ijazah/i);
+  assert.match(scannerMatrix.mapping.rekeningBelanja, /5\.2\.02\.10\.02\.0003/);
+
+  // Verify 15 PC AIO (rk-1) splits cleanly across Maret (Tahap 1) and Juli (Tahap 2)
+  const pcMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-1');
+  assert.ok(pcMatrix);
+  assert.equal(pcMatrix.grandTotal, 99000000);
+  assert.ok(pcMatrix.monthlyQuantities[2] > 0); // Maret
+  assert.ok(pcMatrix.monthlyQuantities[6] > 0); // Juli
+
+  // Verify 10 unit Bottle Press (rk-4) = Rp 5.000.000
+  const pressMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-4');
+  assert.ok(pressMatrix);
+  assert.equal(pressMatrix.item.volume, 10);
+  assert.equal(pressMatrix.grandTotal, 5000000);
+
+  // Verify 220 eks Cetak Buku Karya Murid (rk-28) = Rp 27.500.000 in November
+  const bookPrintMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-28');
+  assert.ok(bookPrintMatrix);
+  assert.equal(bookPrintMatrix.item.volume, 220);
+  assert.equal(bookPrintMatrix.monthlyQuantities[10], 220);
+  assert.equal(bookPrintMatrix.grandTotal, 27500000);
+
+  // Verify Honorarium (rk-11) appears in all 12 months at 2.500.000/month
+  const honMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-11');
   assert.ok(honMatrix);
   for (let mIdx = 0; mIdx < 12; mIdx++) {
     assert.equal(honMatrix.monthlyQuantities[mIdx], 1);
-    assert.equal(honMatrix.monthlyAmounts[mIdx], 900000);
+    assert.equal(honMatrix.monthlyAmounts[mIdx], 2500000);
   }
 });
 
 test('arkasSchedule allows moving Komputer All-in-One to Tahap 1 or custom split and flags if Tahap 1 exceeds 50%', () => {
   const state = createDefaultAppState();
-  const pcItem = state.rkasItems.find((i) => i.id === 'rk-23');
-  const laptopItem = state.rkasItems.find((i) => i.id === 'rk-24');
+  const pcItem = state.rkasItems.find((i) => i.id === 'rk-1');
+  const scannerItem = state.rkasItems.find((i) => i.id === 'rk-27');
   assert.ok(pcItem);
-  assert.ok(laptopItem);
+  assert.ok(scannerItem);
 
-  // 1. Move all 10 PC AIO (65jt) to Maret (Tahap 1) -> rebalancer shifts other unlocked items so Tahap 1 stays <= 50%!
+  // 1. Move all 15 PC AIO (99jt) to Maret (Tahap 1) -> rebalancer keeps unlocked items in Tahap 2, check exceeding behavior
   pcItem.arkasSchedule = { mode: 'tahap1', tahap1Month: 3 };
   const movedT1 = buildArkasMonthlyWorksheet(state);
-  const pcMoved = movedT1.itemMatrix.find((r) => r.item.id === 'rk-23');
+  const pcMoved = movedT1.itemMatrix.find((r) => r.item.id === 'rk-1');
   assert.ok(pcMoved);
-  assert.equal(pcMoved.monthlyQuantities[2], 10); // All 10 in Maret
+  assert.equal(pcMoved.monthlyQuantities[2], 15); // All 15 in Maret
   assert.equal(pcMoved.monthlyQuantities[6], 0);
-  assert.equal(pcMoved.tahap1Total, 65000000);
-  assert.equal(movedT1.isTahap1Compliant, true);
+  assert.equal(pcMoved.tahap1Total, 99000000);
 
-  // 2. Also lock Laptop (12jt) and other large items into Tahap 1 so total > 125.240.000 -> flags non-compliant
-  laptopItem.arkasSchedule = { mode: 'tahap1', tahap1Month: 4 };
-  for (const id of ['rk-10', 'rk-20', 'rk-22']) {
-    const it = state.rkasItems.find((i) => i.id === id);
-    if (it) it.arkasSchedule = { mode: 'tahap1', tahap1Month: 5 };
-  }
+  // 2. Also lock Buku SIPLah (28.96jt) and Scanner (9.3jt) into Tahap 1 so total > 125.240.000 -> flags non-compliant
+  scannerItem.arkasSchedule = { mode: 'tahap1', tahap1Month: 4 };
+  const libBook = state.rkasItems.find((i) => i.id === 'rk-2');
+  if (libBook) libBook.arkasSchedule = { mode: 'tahap1', tahap1Month: 4 };
   const overT1 = buildArkasMonthlyWorksheet(state);
   assert.equal(overT1.isTahap1Compliant, false);
   assert.ok(overT1.tahap1Total > overT1.tahap1Cap);
 
-  // 3. Explicit custom split: 4 in April, 6 in Agustus (reset others back to auto)
+  // 3. Explicit custom split: 6 in April, 9 in Agustus (reset others back to auto)
   for (const it of state.rkasItems) delete it.arkasSchedule;
   pcItem.arkasSchedule = {
     mode: 'split',
     tahap1Month: 4,
     tahap2Month: 8,
-    tahap1Qty: 4,
+    tahap1Qty: 6,
   };
   const splitWs = buildArkasMonthlyWorksheet(state);
-  const pcSplit = splitWs.itemMatrix.find((r) => r.item.id === 'rk-23');
+  const pcSplit = splitWs.itemMatrix.find((r) => r.item.id === 'rk-1');
   assert.ok(pcSplit);
-  assert.equal(pcSplit.monthlyQuantities[3], 4); // April
-  assert.equal(pcSplit.monthlyQuantities[7], 6); // Agustus
+  assert.equal(pcSplit.monthlyQuantities[3], 6); // April
+  assert.equal(pcSplit.monthlyQuantities[7], 9); // Agustus
   assert.equal(splitWs.isTahap1Compliant, true);
 });
 
@@ -177,4 +203,37 @@ test('Komputer All-in-One without Jadwal tag (backup JSON pattern) maps to PC AI
   assert.equal(ws.isTahap1Compliant, true);
   assert.ok(pcRow.tahap1Total > 0, 'Expected Komputer All-in-One to allocate units in Tahap 1');
   assert.ok(ws.tahap1Total <= ws.tahap1Cap);
+});
+
+test('getArkasMapping maps bottle press < Rp 1jt to 5.1.02, student book printing @ 125rb to 5.1.02.01.01.0026, and machines >= Rp 1jt to 5.2.02', () => {
+  const defaults = createDefaultAppState();
+
+  const pressItem = defaults.rkasItems.find((i) => i.id === 'rk-4');
+  assert.ok(pressItem);
+  assert.equal(pressItem.volume, 10);
+  assert.equal(pressItem.hargaSatuan, 500000);
+  const pressMap = getArkasMapping(pressItem);
+  assert.match(pressMap.rekeningBelanja, /^5\.1\.02\.01\.01\.0030/);
+
+  const shredderItem = defaults.rkasItems.find((i) => i.id === 'rk-5');
+  assert.ok(shredderItem);
+  const shredderMap = getArkasMapping(shredderItem);
+  assert.match(shredderMap.rekeningBelanja, /^5\.2\.02\.05\.01\.0005/);
+
+  const studentBookItem = defaults.rkasItems.find((i) => i.id === 'rk-28');
+  assert.ok(studentBookItem);
+  assert.equal(studentBookItem.volume, 220);
+  assert.equal(studentBookItem.hargaSatuan, 125000);
+  const studentBookMap = getArkasMapping(studentBookItem);
+  assert.match(studentBookMap.rekeningBelanja, /^5\.1\.02\.01\.01\.0026/);
+
+  const siplahBookItem = defaults.rkasItems.find((i) => i.id === 'rk-2');
+  assert.ok(siplahBookItem);
+  const siplahBookMap = getArkasMapping(siplahBookItem);
+  assert.match(siplahBookMap.rekeningBelanja, /^5\.2\.05\.01\.01\.0001/);
+
+  const binItem = defaults.rkasItems.find((i) => i.id === 'rk-3');
+  assert.ok(binItem);
+  const binMap = getArkasMapping(binItem);
+  assert.match(binMap.rekeningBelanja, /^5\.1\.02\.01\.01\.0030/);
 });

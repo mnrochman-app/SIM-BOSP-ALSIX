@@ -31,6 +31,11 @@ import {
   formatTanggalIndonesia,
   getItemStageSplit,
 } from './calculations';
+import {
+  computeRkjmProjection,
+  computeRktMatrix,
+  resolveStrategicPlan,
+} from './strategicPlan';
 
 // ============================================================================
 // KONSTANTA KERTAS A4 & GEOMETRI TABEL (DXA / TWIPS)
@@ -2680,6 +2685,1258 @@ function buildKertasKerjaArkasLandscapeChildren(
 }
 
 // ============================================================================
+// DOKUMEN 7: RENCANA KERJA TAHUNAN (RKT) TA 2027 (A4 PORTRAIT, 9922 DXA)
+// ============================================================================
+function buildRktPortraitChildren(
+  state: AppState,
+  logoPng?: Uint8Array
+): Array<Paragraph | Table> {
+  const plan = resolveStrategicPlan(state);
+  const rkt = computeRktMatrix(state);
+  const summary = computeRkasSummary(state);
+  const tanggalRkt = formatTanggalIndonesia(plan.tanggalPenetapanRkt);
+
+  // BAB I: Rapor Pendidikan [750, 2100, 850, 950, 5272] = 9922 DXA
+  const raporCols = [750, 2100, 850, 950, 5272];
+  const raporRows: TableRow[] = [
+    new TableRow({
+      tableHeader: true,
+      cantSplit: true,
+      children: [
+        dxaCell(p('Kode', { bold: true, size: TINY_SIZE, spaceAfter: 0 }), {
+          widthDxa: raporCols[0],
+          borders: true,
+          shading: 'F1F5F9',
+        }),
+        dxaCell(
+          p('Indikator Mutu', { bold: true, size: TINY_SIZE, spaceAfter: 0 }),
+          { widthDxa: raporCols[1], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Skor', {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.CENTER,
+            spaceAfter: 0,
+          }),
+          { widthDxa: raporCols[2], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Label', {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.CENTER,
+            spaceAfter: 0,
+          }),
+          { widthDxa: raporCols[3], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Prioritas Tindak Lanjut RKT 2027', {
+            bold: true,
+            size: TINY_SIZE,
+            spaceAfter: 0,
+          }),
+          { widthDxa: raporCols[4], borders: true, shading: 'F1F5F9' }
+        ),
+      ],
+    }),
+    ...state.raporPendidikan.map(
+      (rp) =>
+        new TableRow({
+          cantSplit: true,
+          children: [
+            dxaCell(p(rp.kode, { bold: true, size: TINY_SIZE, spaceAfter: 0 }), {
+              widthDxa: raporCols[0],
+              borders: true,
+            }),
+            dxaCell(
+              p(rp.indikator, { bold: true, size: TINY_SIZE, spaceAfter: 0 }),
+              { widthDxa: raporCols[1], borders: true }
+            ),
+            dxaCell(
+              p(String(rp.skor2026), {
+                size: TINY_SIZE,
+                align: AlignmentType.CENTER,
+                spaceAfter: 0,
+              }),
+              { widthDxa: raporCols[2], borders: true }
+            ),
+            dxaCell(
+              p(rp.capaianLabel, {
+                size: TINY_SIZE,
+                align: AlignmentType.CENTER,
+                spaceAfter: 0,
+              }),
+              { widthDxa: raporCols[3], borders: true }
+            ),
+            dxaCell(p(rp.prioritasPBD, { size: TINY_SIZE, spaceAfter: 0 }), {
+              widthDxa: raporCols[4],
+              borders: true,
+            }),
+          ],
+        })
+    ),
+  ];
+
+  // BAB II: Visi & Misi/Tujuan [9922] and [4961, 4961]
+  const visiBox = fixedTable(
+    [CONTENT_WIDTH_DXA],
+    [
+      new TableRow({
+        cantSplit: true,
+        children: [
+          dxaCell(
+            [
+              p('Visi Satuan Pendidikan:', {
+                bold: true,
+                size: SMALL_SIZE,
+                spaceAfter: 25,
+              }),
+              p(`"${plan.visiSekolah}"`, {
+                italic: true,
+                size: SMALL_SIZE,
+                spaceAfter: 35,
+              }),
+              p(
+                [
+                  textRun('Slogan: ', { bold: true, size: TINY_SIZE }),
+                  textRun(plan.sloganSekolah, { size: TINY_SIZE }),
+                  textRun(' · Tagline: ', { bold: true, size: TINY_SIZE }),
+                  textRun(plan.taglineSekolah, { size: TINY_SIZE }),
+                ],
+                { spaceAfter: 0 }
+              ),
+            ],
+            {
+              widthDxa: CONTENT_WIDTH_DXA,
+              borders: true,
+              shading: 'F8FAFC',
+            }
+          ),
+        ],
+      }),
+    ],
+    { bordered: true }
+  );
+
+  const misiTujuanTable = fixedTable(
+    [4961, 4961],
+    [
+      new TableRow({
+        tableHeader: true,
+        cantSplit: true,
+        children: [
+          dxaCell(
+            p('Misi Sekolah (Pilar Operasional KSP)', {
+              bold: true,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            { widthDxa: 4961, borders: true, shading: 'F1F5F9' }
+          ),
+          dxaCell(
+            p('Tujuan Jangka Pendek (RKT TA 2027)', {
+              bold: true,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            { widthDxa: 4961, borders: true, shading: 'F1F5F9' }
+          ),
+        ],
+      }),
+      new TableRow({
+        cantSplit: true,
+        children: [
+          dxaCell(
+            plan.misiSekolah.map((m, idx) =>
+              p(`${idx + 1}. ${m}`, {
+                size: TINY_SIZE,
+                spaceAfter: 25,
+                line: 240,
+              })
+            ),
+            { widthDxa: 4961, borders: true }
+          ),
+          dxaCell(
+            plan.tujuanJangkaPendek.map((t, idx) =>
+              p(`${idx + 1}. ${t}`, {
+                size: TINY_SIZE,
+                spaceAfter: 25,
+                line: 240,
+              })
+            ),
+            { widthDxa: 4961, borders: true }
+          ),
+        ],
+      }),
+    ],
+    { bordered: true }
+  );
+
+  // BAB III: Matriks 8 SNP RKT 2027 [1450, 3122, 1300, 1350, 1350, 1350] = 9922 DXA
+  const rktCols = [1450, 3122, 1300, 1350, 1350, 1350];
+  const rktRows: TableRow[] = [
+    new TableRow({
+      tableHeader: true,
+      cantSplit: true,
+      children: [
+        dxaCell(
+          p('Standar (8 SNP)', { bold: true, size: TINY_SIZE, spaceAfter: 0 }),
+          { widthDxa: rktCols[0], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Target Kinerja RKT 2027 & Program Kunci', {
+            bold: true,
+            size: TINY_SIZE,
+            spaceAfter: 0,
+          }),
+          { widthDxa: rktCols[1], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Sumber Dana', { bold: true, size: TINY_SIZE, spaceAfter: 0 }),
+          { widthDxa: rktCols[2], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('BOSP 2027 (Rp)', {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: rktCols[3], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Non-BOSP (Rp)', {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: rktCols[4], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Total (Rp)', {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: rktCols[5], borders: true, shading: 'F1F5F9' }
+        ),
+      ],
+    }),
+    ...rkt.rows.map((row) => {
+      const programLines: Paragraph[] = [
+        p(row.roadmap.target2027, {
+          bold: true,
+          size: TINY_SIZE,
+          spaceAfter: 20,
+          line: 230,
+        }),
+      ];
+      if (row.bospUraianSummary.length > 0) {
+        programLines.push(
+          p(
+            `BOSP (${row.bospCount} keg): ${row.bospUraianSummary.slice(0, 3).join('; ')}${
+              row.bospUraianSummary.length > 3 ? '; dll.' : ''
+            }`,
+            { size: 16, color: '334155', spaceAfter: 15, line: 220 }
+          )
+        );
+      }
+      if (row.nonBospPrograms.length > 0) {
+        programLines.push(
+          p(
+            `Non-BOSP: ${row.nonBospPrograms.map((prog) => prog.namaProgram).join('; ')}`,
+            { size: 16, color: '334155', spaceAfter: 0, line: 220 }
+          )
+        );
+      }
+
+      const sourceLines: string[] = [];
+      if (row.bosp2027 > 0) sourceLines.push('BOSP Reguler');
+      for (const src of row.nonBospSources) sourceLines.push(src);
+      if (sourceLines.length === 0) sourceLines.push('-');
+
+      return new TableRow({
+        cantSplit: true,
+        children: [
+          dxaCell(
+            [
+              p(row.snpCode, { bold: true, size: TINY_SIZE, spaceAfter: 15 }),
+              p(row.snpName, { size: 16, spaceAfter: 0, line: 220 }),
+            ],
+            { widthDxa: rktCols[0], borders: true }
+          ),
+          dxaCell(programLines, { widthDxa: rktCols[1], borders: true }),
+          dxaCell(
+            sourceLines.map((src, idx) =>
+              p(src, {
+                size: 16,
+                spaceAfter: idx < sourceLines.length - 1 ? 15 : 0,
+              })
+            ),
+            { widthDxa: rktCols[2], borders: true }
+          ),
+          dxaCell(
+            p(formatRupiah(row.bosp2027), {
+              size: TINY_SIZE,
+              align: AlignmentType.RIGHT,
+              spaceAfter: 0,
+            }),
+            { widthDxa: rktCols[3], borders: true }
+          ),
+          dxaCell(
+            p(formatRupiah(row.nonBosp2027), {
+              size: TINY_SIZE,
+              align: AlignmentType.RIGHT,
+              spaceAfter: 0,
+            }),
+            { widthDxa: rktCols[4], borders: true }
+          ),
+          dxaCell(
+            p(formatRupiah(row.total2027), {
+              bold: true,
+              size: TINY_SIZE,
+              align: AlignmentType.RIGHT,
+              spaceAfter: 0,
+            }),
+            { widthDxa: rktCols[5], borders: true }
+          ),
+        ],
+      });
+    }),
+    new TableRow({
+      cantSplit: true,
+      children: [
+        dxaCell(
+          p(
+            `TOTAL ANGGARAN TERPADU RKT TA 2027 (${rkt.totalBospActivities} Belanja BOSP + ${rkt.totalNonBospPrograms} Program Yayasan/Jammiyah)`,
+            {
+              bold: true,
+              size: TINY_SIZE,
+              align: AlignmentType.RIGHT,
+              spaceAfter: 0,
+            }
+          ),
+          {
+            widthDxa: rktCols[0] + rktCols[1] + rktCols[2],
+            columnSpan: 3,
+            borders: true,
+            shading: 'F1F5F9',
+          }
+        ),
+        dxaCell(
+          p(formatRupiah(rkt.totalBosp2027), {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: rktCols[3], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p(formatRupiah(rkt.totalNonBosp2027), {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: rktCols[4], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p(formatRupiah(rkt.grandTotal2027), {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: rktCols[5], borders: true, shading: 'F1F5F9' }
+        ),
+      ],
+    }),
+  ];
+
+  // 3-party signature block [3307, 3308, 3307] = 9922 DXA
+  const sigCols = [3307, 3308, 3307];
+  const sigTable = fixedTable(sigCols, [
+    new TableRow({
+      cantSplit: true,
+      children: [
+        dxaCell(
+          [
+            p('Menyetujui,', {
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceAfter: 10,
+            }),
+            p('Ketua Komite / Jammiyah', {
+              bold: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceAfter: 0,
+            }),
+            p(state.school.ketuaKomite, {
+              bold: true,
+              underline: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceBefore: 850,
+              spaceAfter: 10,
+            }),
+            p('Komite SMP Islam Al Azhar 6', {
+              size: TINY_SIZE,
+              align: AlignmentType.CENTER,
+              spaceAfter: 0,
+            }),
+          ],
+          { widthDxa: sigCols[0], margins: { top: 30, bottom: 20, left: 40, right: 40 } }
+        ),
+        dxaCell(
+          [
+            p('Mengetahui / Menyetujui,', {
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceAfter: 10,
+            }),
+            p('Pengurus Yayasan (YWAM)', {
+              bold: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceAfter: 0,
+            }),
+            p(plan.namaKetuaYayasan, {
+              bold: true,
+              underline: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceBefore: 850,
+              spaceAfter: 10,
+            }),
+            p('Yayasan Waqaf Al Muhajirien', {
+              size: TINY_SIZE,
+              align: AlignmentType.CENTER,
+              spaceAfter: 0,
+            }),
+          ],
+          { widthDxa: sigCols[1], margins: { top: 30, bottom: 20, left: 40, right: 40 } }
+        ),
+        dxaCell(
+          [
+            p(`Bekasi, ${tanggalRkt}`, {
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceAfter: 10,
+            }),
+            p('Kepala Sekolah', {
+              bold: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceAfter: 0,
+            }),
+            p(state.school.kepalaSekolah, {
+              bold: true,
+              underline: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceBefore: 850,
+              spaceAfter: 10,
+            }),
+            p(state.school.nipKepalaSekolah, {
+              size: TINY_SIZE,
+              align: AlignmentType.CENTER,
+              spaceAfter: 0,
+            }),
+          ],
+          { widthDxa: sigCols[2], margins: { top: 30, bottom: 20, left: 40, right: 40 } }
+        ),
+      ],
+    }),
+  ]);
+
+  return [
+    ...buildKopSurat(state, logoPng, CONTENT_WIDTH_DXA),
+    p('RENCANA KERJA TAHUNAN (RKT) TAHUN ANGGARAN 2027', {
+      align: AlignmentType.CENTER,
+      bold: true,
+      underline: true,
+      size: 26,
+      spaceAfter: 30,
+    }),
+    p(
+      'Kurikulum Operasional Satuan Pendidikan "Generasi SIGAP" · Sinkron Rapor Pendidikan & RKAS BOSP TA 2027',
+      {
+        align: AlignmentType.CENTER,
+        bold: true,
+        size: SMALL_SIZE,
+        spaceAfter: 20,
+      }
+    ),
+    p(
+      `Nomor SK Penetapan: ${plan.nomorSkRkt} · Tanggal: ${tanggalRkt}`,
+      {
+        align: AlignmentType.CENTER,
+        size: TINY_SIZE,
+        color: '334155',
+        spaceAfter: 100,
+      }
+    ),
+    p('BAB I. PENDAHULUAN & EVALUASI RAPOR PENDIDIKAN (PBD)', {
+      bold: true,
+      size: BODY_SIZE,
+      spaceAfter: 40,
+      keepNext: true,
+    }),
+    p(
+      `Rencana Kerja Tahunan (RKT) Tahun Anggaran 2027 ${state.school.namaSekolah} disusun berbasis data Rapor Pendidikan serta selaras dengan Dokumen Kurikulum Satuan Pendidikan (KSP) Generasi SIGAP (Spiritual, Inovatif, Global Mindset, Adaptif & Kolaboratif, Peduli Lingkungan & Berprestasi). Status satuan pendidikan sebagai Penerima BOSP Pertama Kali TA 2027 (Sisa Dana 2026: Nihil / Rp 0) memisahkan secara ketat pembiayaan BOSP Reguler (Permendikdasmen No. 8 Tahun 2026) dengan pembiayaan Yayasan (YWAM) dan Jammiyah/Komite.`,
+      {
+        align: AlignmentType.JUSTIFIED,
+        size: SMALL_SIZE,
+        spaceAfter: 60,
+      }
+    ),
+    fixedTable(raporCols, raporRows, { bordered: true }),
+    p('', { size: TINY_SIZE, spaceAfter: 80, line: 140 }),
+    p('BAB II. VISI, MISI & TUJUAN JANGKA PENDEK (TAHUN 2027)', {
+      bold: true,
+      size: BODY_SIZE,
+      spaceAfter: 40,
+      keepNext: true,
+    }),
+    visiBox,
+    p('', { size: TINY_SIZE, spaceAfter: 40, line: 120 }),
+    misiTujuanTable,
+    p('', { size: TINY_SIZE, spaceAfter: 80, line: 140 }),
+    p('BAB III. MATRIKS PROGRAM KERJA & ANGGARAN RKT TA 2027 (8 SNP)', {
+      bold: true,
+      size: BODY_SIZE,
+      spaceAfter: 40,
+      keepNext: true,
+    }),
+    fixedTable(rktCols, rktRows, { bordered: true }),
+    p('', { size: TINY_SIZE, spaceAfter: 80, line: 140 }),
+    p('BAB IV. RINGKASAN PEMBIAYAAN & PEMISAHAN DANA (PERMENDIKDASMEN 8/2026)', {
+      bold: true,
+      size: BODY_SIZE,
+      spaceAfter: 40,
+      keepNext: true,
+    }),
+    p(
+      `• BOSP Reguler TA 2027: ${formatRupiah(summary.totalBelanjaRkas)} (${state.school.jumlahSiswaCutoff} siswa × ${formatRupiah(state.school.tarifSatuanSiswa)}, Sisa Dana 2026: Nihil). Penyaluran Tahap 1 (${formatRupiah(rkt.totalBospTahap1)}) dan Tahap 2 (${formatRupiah(rkt.totalBospTahap2)}).`,
+      { size: SMALL_SIZE, spaceAfter: 30, indentLeft: 240, hanging: 180 }
+    ),
+    p(
+      `• Proporsi Honorarium Non-ASN BOSP: ${summary.honorariumPercent.toFixed(2)}% (${formatRupiah(summary.honorariumTotal)}), memenuhi batas maksimal 40% untuk sekolah swasta sesuai Permendikdasmen No. 8 Tahun 2026.`,
+      { size: SMALL_SIZE, spaceAfter: 30, indentLeft: 240, hanging: 180 }
+    ),
+    p(
+      `• Dana Yayasan (YWAM), Jammiyah & Mandiri: ${formatRupiah(rkt.totalNonBosp2027)} dialokasikan terpisah untuk Kurikulum Cambridge Bilingual, Ekosistem iPad 1:1, Tunjangan Kesejahteraan GTY/PTY, Kompetisi Internasional/MUN, dan Rehabilitasi Skala Sedang-Berat (Pasal 66).`,
+      { size: SMALL_SIZE, spaceAfter: 100, indentLeft: 240, hanging: 180 }
+    ),
+    sigTable,
+  ];
+}
+
+// ============================================================================
+// DOKUMEN 8: RKJM 2027-2030 (A4 LANDSCAPE, 15250 DXA)
+// ============================================================================
+function buildRkjmLandscapeChildren(
+  state: AppState,
+  logoPng?: Uint8Array
+): Array<Paragraph | Table> {
+  const plan = resolveStrategicPlan(state);
+  const rkjm = computeRkjmProjection(state);
+  const tanggalRkt = formatTanggalIndonesia(plan.tanggalPenetapanRkt);
+
+  // Section I & II side-by-side: [6100, 9150] = 15250 DXA
+  const profilVisiTable = fixedTable(
+    [6100, 9150],
+    [
+      new TableRow({
+        tableHeader: true,
+        cantSplit: true,
+        children: [
+          dxaCell(
+            p('I. PROFIL KSP & DAYA DUKUNG SUMBER DAYA', {
+              bold: true,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            { widthDxa: 6100, borders: true, shading: 'F1F5F9' }
+          ),
+          dxaCell(
+            p(`II. VISI & TUJUAN JANGKA PANJANG 4 TAHUN (${plan.periodeRkjm})`, {
+              bold: true,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            { widthDxa: 9150, borders: true, shading: 'F1F5F9' }
+          ),
+        ],
+      }),
+      new TableRow({
+        cantSplit: true,
+        children: [
+          dxaCell(
+            [
+              p(
+                [
+                  textRun('Kurikulum: ', { bold: true, size: TINY_SIZE }),
+                  textRun(plan.profilKspRingkas.kurikulumIntegrasi, {
+                    size: TINY_SIZE,
+                  }),
+                ],
+                { spaceAfter: 25, line: 230 }
+              ),
+              p(
+                [
+                  textRun('Rombel & Siswa: ', { bold: true, size: TINY_SIZE }),
+                  textRun(
+                    `${plan.profilKspRingkas.jumlahRombel} Rombel · ${state.school.jumlahSiswaCutoff} Murid (Cut-Off TA 2027)`,
+                    { size: TINY_SIZE }
+                  ),
+                ],
+                { spaceAfter: 25, line: 230 }
+              ),
+              p(
+                [
+                  textRun('SDM GTK: ', { bold: true, size: TINY_SIZE }),
+                  textRun(
+                    `${plan.profilKspRingkas.jumlahGuruS1} Guru S1, ${plan.profilKspRingkas.jumlahGuruS2} Guru S2 (100% linier), ${plan.profilKspRingkas.jumlahTendik} Tendik/TU`,
+                    { size: TINY_SIZE }
+                  ),
+                ],
+                { spaceAfter: 25, line: 230 }
+              ),
+              p(
+                [
+                  textRun('Sarpras & Iklim: ', { bold: true, size: TINY_SIZE }),
+                  textRun(
+                    `Tanah ${plan.profilKspRingkas.luasTanahM2.toLocaleString('id-ID')} m², Bangunan ${plan.profilKspRingkas.luasBangunanM2.toLocaleString('id-ID')} m², ${plan.profilKspRingkas.rasioPerangkatDigital}, Skor Well-being ${plan.profilKspRingkas.wellbeingScore}`,
+                    { size: TINY_SIZE }
+                  ),
+                ],
+                { spaceAfter: 25, line: 230 }
+              ),
+              p(
+                [
+                  textRun('Rekam Mutu: ', { bold: true, size: TINY_SIZE }),
+                  textRun(plan.profilKspRingkas.catatanPrestasi, {
+                    size: TINY_SIZE,
+                  }),
+                ],
+                { spaceAfter: 0, line: 230 }
+              ),
+            ],
+            { widthDxa: 6100, borders: true, shading: 'F8FAFC' }
+          ),
+          dxaCell(
+            [
+              p(
+                [
+                  textRun('Visi SMPIA 6 Bekasi: ', {
+                    bold: true,
+                    size: TINY_SIZE,
+                  }),
+                  textRun(`"${plan.visiSekolah}"`, {
+                    italic: true,
+                    size: TINY_SIZE,
+                  }),
+                ],
+                { spaceAfter: 25, line: 230 }
+              ),
+              p(
+                [
+                  textRun('Visi YPI Al Azhar: ', {
+                    bold: true,
+                    size: 16,
+                    color: '334155',
+                  }),
+                  textRun(`"${plan.visiYpi}"`, {
+                    italic: true,
+                    size: 16,
+                    color: '334155',
+                  }),
+                ],
+                { spaceAfter: 35, line: 220 }
+              ),
+              ...plan.tujuanJangkaPanjang.map((t, idx) =>
+                p(`${idx + 1}. ${t}`, {
+                  size: TINY_SIZE,
+                  spaceAfter: idx < plan.tujuanJangkaPanjang.length - 1 ? 20 : 0,
+                  line: 230,
+                })
+              ),
+            ],
+            { widthDxa: 9150, borders: true }
+          ),
+        ],
+      }),
+    ],
+    { bordered: true }
+  );
+
+  // Section III: Analisis SWOT [3812, 3813, 3812, 3813] = 15250 DXA
+  const swotCols = [3812, 3813, 3812, 3813];
+  const swotTable = fixedTable(
+    swotCols,
+    [
+      new TableRow({
+        tableHeader: true,
+        cantSplit: true,
+        children: [
+          dxaCell(
+            p('Kekuatan (Strengths)', {
+              bold: true,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            { widthDxa: swotCols[0], borders: true, shading: 'F1F5F9' }
+          ),
+          dxaCell(
+            p('Kelemahan (Weaknesses)', {
+              bold: true,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            { widthDxa: swotCols[1], borders: true, shading: 'F1F5F9' }
+          ),
+          dxaCell(
+            p('Peluang (Opportunities)', {
+              bold: true,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            { widthDxa: swotCols[2], borders: true, shading: 'F1F5F9' }
+          ),
+          dxaCell(
+            p('Ancaman & Mitigasi (Threats)', {
+              bold: true,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            { widthDxa: swotCols[3], borders: true, shading: 'F1F5F9' }
+          ),
+        ],
+      }),
+      new TableRow({
+        cantSplit: true,
+        children: [
+          dxaCell(
+            plan.swot.strengths.map((s) =>
+              p(`• ${s}`, { size: 16, spaceAfter: 20, line: 220 })
+            ),
+            { widthDxa: swotCols[0], borders: true }
+          ),
+          dxaCell(
+            plan.swot.weaknesses.map((w) =>
+              p(`• ${w}`, { size: 16, spaceAfter: 20, line: 220 })
+            ),
+            { widthDxa: swotCols[1], borders: true }
+          ),
+          dxaCell(
+            plan.swot.opportunities.map((o) =>
+              p(`• ${o}`, { size: 16, spaceAfter: 20, line: 220 })
+            ),
+            { widthDxa: swotCols[2], borders: true }
+          ),
+          dxaCell(
+            plan.swot.threats.map((t) =>
+              p(`• ${t}`, { size: 16, spaceAfter: 20, line: 220 })
+            ),
+            { widthDxa: swotCols[3], borders: true }
+          ),
+        ],
+      }),
+    ],
+    { bordered: true }
+  );
+
+  // Section IV: Peta Jalan 8 SNP (2027-2030) [1950, 2350, 2750, 2750, 2750, 2700] = 15250 DXA
+  const roadmapCols = [1950, 2350, 2750, 2750, 2750, 2700];
+  const roadmapRows: TableRow[] = [
+    new TableRow({
+      tableHeader: true,
+      cantSplit: true,
+      children: [
+        dxaCell(p('SNP', { bold: true, size: TINY_SIZE, spaceAfter: 0 }), {
+          widthDxa: roadmapCols[0],
+          borders: true,
+          shading: 'F1F5F9',
+        }),
+        dxaCell(
+          p('Baseline 2026', { bold: true, size: TINY_SIZE, spaceAfter: 0 }),
+          { widthDxa: roadmapCols[1], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Target Tahun 1 (2027)', {
+            bold: true,
+            size: TINY_SIZE,
+            spaceAfter: 0,
+          }),
+          { widthDxa: roadmapCols[2], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Target Tahun 2 (2028)', {
+            bold: true,
+            size: TINY_SIZE,
+            spaceAfter: 0,
+          }),
+          { widthDxa: roadmapCols[3], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Target Tahun 3 (2029)', {
+            bold: true,
+            size: TINY_SIZE,
+            spaceAfter: 0,
+          }),
+          { widthDxa: roadmapCols[4], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Target Tahun 4 (2030)', {
+            bold: true,
+            size: TINY_SIZE,
+            spaceAfter: 0,
+          }),
+          { widthDxa: roadmapCols[5], borders: true, shading: 'F1F5F9' }
+        ),
+      ],
+    }),
+    ...rkjm.rows.map(
+      (r) =>
+        new TableRow({
+          cantSplit: true,
+          children: [
+            dxaCell(
+              p(`${r.snpCode} · ${r.snpName}`, {
+                bold: true,
+                size: 16,
+                spaceAfter: 0,
+                line: 220,
+              }),
+              { widthDxa: roadmapCols[0], borders: true }
+            ),
+            dxaCell(
+              p(r.roadmap.baseline2026, {
+                size: 16,
+                spaceAfter: 0,
+                line: 220,
+              }),
+              { widthDxa: roadmapCols[1], borders: true }
+            ),
+            dxaCell(
+              p(r.roadmap.target2027, { size: 16, spaceAfter: 0, line: 220 }),
+              { widthDxa: roadmapCols[2], borders: true }
+            ),
+            dxaCell(
+              p(r.roadmap.target2028, { size: 16, spaceAfter: 0, line: 220 }),
+              { widthDxa: roadmapCols[3], borders: true }
+            ),
+            dxaCell(
+              p(r.roadmap.target2029, { size: 16, spaceAfter: 0, line: 220 }),
+              { widthDxa: roadmapCols[4], borders: true }
+            ),
+            dxaCell(
+              p(r.roadmap.target2030, { size: 16, spaceAfter: 0, line: 220 }),
+              { widthDxa: roadmapCols[5], borders: true }
+            ),
+          ],
+        })
+    ),
+  ];
+
+  // Section V: Proyeksi Pembiayaan Terpadu 4 Tahun [3150, 1950, 1950, 1950, 1950, 2100, 2200] = 15250 DXA
+  const financeCols = [3150, 1950, 1950, 1950, 1950, 2100, 2200];
+  const financeRows: TableRow[] = [
+    new TableRow({
+      tableHeader: true,
+      cantSplit: true,
+      children: [
+        dxaCell(
+          p('Standar (8 SNP)', { bold: true, size: TINY_SIZE, spaceAfter: 0 }),
+          { widthDxa: financeCols[0], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('BOSP 2027', {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: financeCols[1], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Est. BOSP 2028', {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: financeCols[2], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Est. BOSP 2029', {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: financeCols[3], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Est. BOSP 2030', {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: financeCols[4], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Non-BOSP (4 Thn)', {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: financeCols[5], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p('Total 4 Tahun', {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: financeCols[6], borders: true, shading: 'F1F5F9' }
+        ),
+      ],
+    }),
+    ...rkjm.rows.map(
+      (r) =>
+        new TableRow({
+          cantSplit: true,
+          children: [
+            dxaCell(
+              p(`${r.snpCode} · ${r.snpName}`, {
+                bold: true,
+                size: 16,
+                spaceAfter: 0,
+              }),
+              { widthDxa: financeCols[0], borders: true }
+            ),
+            dxaCell(
+              p(formatRupiah(r.bosp2027), {
+                size: 16,
+                align: AlignmentType.RIGHT,
+                spaceAfter: 0,
+              }),
+              { widthDxa: financeCols[1], borders: true }
+            ),
+            dxaCell(
+              p(formatRupiah(r.bosp2028), {
+                size: 16,
+                align: AlignmentType.RIGHT,
+                spaceAfter: 0,
+              }),
+              { widthDxa: financeCols[2], borders: true }
+            ),
+            dxaCell(
+              p(formatRupiah(r.bosp2029), {
+                size: 16,
+                align: AlignmentType.RIGHT,
+                spaceAfter: 0,
+              }),
+              { widthDxa: financeCols[3], borders: true }
+            ),
+            dxaCell(
+              p(formatRupiah(r.bosp2030), {
+                size: 16,
+                align: AlignmentType.RIGHT,
+                spaceAfter: 0,
+              }),
+              { widthDxa: financeCols[4], borders: true }
+            ),
+            dxaCell(
+              p(formatRupiah(r.totalNonBosp4Tahun), {
+                size: 16,
+                align: AlignmentType.RIGHT,
+                spaceAfter: 0,
+              }),
+              { widthDxa: financeCols[5], borders: true }
+            ),
+            dxaCell(
+              p(formatRupiah(r.total4Tahun), {
+                bold: true,
+                size: 16,
+                align: AlignmentType.RIGHT,
+                spaceAfter: 0,
+              }),
+              { widthDxa: financeCols[6], borders: true }
+            ),
+          ],
+        })
+    ),
+    new TableRow({
+      cantSplit: true,
+      children: [
+        dxaCell(
+          p(`TOTAL PROYEKSI RKJM ${plan.periodeRkjm}`, {
+            bold: true,
+            size: TINY_SIZE,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: financeCols[0], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p(formatRupiah(rkjm.bospByYear[0]), {
+            bold: true,
+            size: 16,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: financeCols[1], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p(formatRupiah(rkjm.bospByYear[1]), {
+            bold: true,
+            size: 16,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: financeCols[2], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p(formatRupiah(rkjm.bospByYear[2]), {
+            bold: true,
+            size: 16,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: financeCols[3], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p(formatRupiah(rkjm.bospByYear[3]), {
+            bold: true,
+            size: 16,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: financeCols[4], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p(formatRupiah(rkjm.totalNonBosp4Tahun), {
+            bold: true,
+            size: 16,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: financeCols[5], borders: true, shading: 'F1F5F9' }
+        ),
+        dxaCell(
+          p(formatRupiah(rkjm.grandTotal4Tahun), {
+            bold: true,
+            size: 16,
+            align: AlignmentType.RIGHT,
+            spaceAfter: 0,
+          }),
+          { widthDxa: financeCols[6], borders: true, shading: 'F1F5F9' }
+        ),
+      ],
+    }),
+  ];
+
+  // 4-party signature table [3812, 3813, 3812, 3813] = 15250 DXA
+  const sig4Cols = [3812, 3813, 3812, 3813];
+  const sig4Table = fixedTable(sig4Cols, [
+    new TableRow({
+      cantSplit: true,
+      children: [
+        dxaCell(
+          [
+            p('Menelaah / Rekomendasi,', {
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceAfter: 10,
+            }),
+            p('Ka.Sie KP2 Dirdikdasmen YPI', {
+              bold: true,
+              align: AlignmentType.CENTER,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            p(plan.namaPenelaahYpi, {
+              bold: true,
+              underline: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceBefore: 750,
+              spaceAfter: 10,
+            }),
+            p(plan.nipPenelaahYpi, {
+              size: TINY_SIZE,
+              align: AlignmentType.CENTER,
+              spaceAfter: 0,
+            }),
+          ],
+          { widthDxa: sig4Cols[0], margins: { top: 20, bottom: 20, left: 40, right: 40 } }
+        ),
+        dxaCell(
+          [
+            p('Mengesahkan,', {
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceAfter: 10,
+            }),
+            p('Kepala Dirdikdasmen YPI Al Azhar', {
+              bold: true,
+              align: AlignmentType.CENTER,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            p(plan.namaKepalaDirdikdasmenYpi, {
+              bold: true,
+              underline: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceBefore: 750,
+              spaceAfter: 10,
+            }),
+            p(plan.nipKepalaDirdikdasmenYpi, {
+              size: TINY_SIZE,
+              align: AlignmentType.CENTER,
+              spaceAfter: 0,
+            }),
+          ],
+          { widthDxa: sig4Cols[1], margins: { top: 20, bottom: 20, left: 40, right: 40 } }
+        ),
+        dxaCell(
+          [
+            p('Menyetujui,', {
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceAfter: 10,
+            }),
+            p('Pengurus YWAM & Komite', {
+              bold: true,
+              align: AlignmentType.CENTER,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            p(plan.namaKetuaYayasan, {
+              bold: true,
+              underline: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceBefore: 750,
+              spaceAfter: 10,
+            }),
+            p(`Ketua Komite: ${state.school.ketuaKomite}`, {
+              size: TINY_SIZE,
+              align: AlignmentType.CENTER,
+              spaceAfter: 0,
+            }),
+          ],
+          { widthDxa: sig4Cols[2], margins: { top: 20, bottom: 20, left: 40, right: 40 } }
+        ),
+        dxaCell(
+          [
+            p(`Bekasi, ${tanggalRkt}`, {
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceAfter: 10,
+            }),
+            p(`Kepala ${state.school.namaSekolah}`, {
+              bold: true,
+              align: AlignmentType.CENTER,
+              size: TINY_SIZE,
+              spaceAfter: 0,
+            }),
+            p(state.school.kepalaSekolah, {
+              bold: true,
+              underline: true,
+              align: AlignmentType.CENTER,
+              size: SMALL_SIZE,
+              spaceBefore: 750,
+              spaceAfter: 10,
+            }),
+            p(state.school.nipKepalaSekolah, {
+              size: TINY_SIZE,
+              align: AlignmentType.CENTER,
+              spaceAfter: 0,
+            }),
+          ],
+          { widthDxa: sig4Cols[3], margins: { top: 20, bottom: 20, left: 40, right: 40 } }
+        ),
+      ],
+    }),
+  ]);
+
+  return [
+    ...buildKopSurat(state, logoPng, LANDSCAPE_CONTENT_WIDTH_DXA),
+    p(`RENCANA KERJA JANGKA MENENGAH (RKJM) PERIODE ${plan.periodeRkjm}`, {
+      align: AlignmentType.CENTER,
+      bold: true,
+      underline: true,
+      size: 25,
+      spaceAfter: 25,
+    }),
+    p(
+      'Peta Jalan Strategis 4 Tahun Transformasi "Generasi SIGAP" · Sinkron KSP YPI Al Azhar, YWAM, Rapor Pendidikan & BOSP',
+      {
+        align: AlignmentType.CENTER,
+        bold: true,
+        size: SMALL_SIZE,
+        spaceAfter: 20,
+      }
+    ),
+    p(
+      `Nomor SK Penetapan: ${plan.nomorSkRkjm} · Ditetapkan di Bekasi, ${tanggalRkt}`,
+      {
+        align: AlignmentType.CENTER,
+        size: TINY_SIZE,
+        color: '334155',
+        spaceAfter: 80,
+      }
+    ),
+    profilVisiTable,
+    p('', { size: TINY_SIZE, spaceAfter: 60, line: 120 }),
+    p('III. ANALISIS SWOT & KEMITRAAN STRATEGIS', {
+      bold: true,
+      size: SMALL_SIZE,
+      spaceAfter: 30,
+      keepNext: true,
+    }),
+    swotTable,
+    p('', { size: TINY_SIZE, spaceAfter: 70, line: 120 }),
+    p(
+      'IV. PETA JALAN STRATEGIS CAPAIAN 8 STANDAR NASIONAL PENDIDIKAN (2027–2030)',
+      {
+        bold: true,
+        size: SMALL_SIZE,
+        spaceAfter: 30,
+        keepNext: true,
+      }
+    ),
+    fixedTable(roadmapCols, roadmapRows, { bordered: true }),
+    p('', { size: TINY_SIZE, spaceAfter: 70, line: 120 }),
+    p(
+      'V. PROYEKSI PEMBIAYAAN TERPADU 4 TAHUN (BOSP REGULER + NON-BOSP YWAM/JAMMIYAH)',
+      {
+        bold: true,
+        size: SMALL_SIZE,
+        spaceAfter: 30,
+        keepNext: true,
+      }
+    ),
+    fixedTable(financeCols, financeRows, { bordered: true }),
+    p('', { size: TINY_SIZE, spaceAfter: 100, line: 140 }),
+    sig4Table,
+  ];
+}
+
+// ============================================================================
 // BUILDER SECTION A4 & DOCUMENT FACTORY (TESTABLE DI NODE & BROWSER)
 // ============================================================================
 function createA4Section(
@@ -2773,14 +4030,30 @@ export function buildSingleWordDocument(
     });
   }
 
+  if (tab === 'rkjm-2027-2030') {
+    return new Document({
+      styles: DEFAULT_DOC_STYLES,
+      sections: [
+        createA4LandscapeSection(
+          buildRkjmLandscapeChildren(state, logoPng),
+          false
+        ),
+      ],
+    });
+  }
+
   const childrenMap: Record<
-    Exclude<DocumentTabId, 'rkas-2027' | 'kertas-kerja-arkas'>,
+    Exclude<
+      DocumentTabId,
+      'rkas-2027' | 'kertas-kerja-arkas' | 'rkjm-2027-2030'
+    >,
     Array<Paragraph | Table>
   > = {
     undangan: buildUndanganChildren(state, logoPng),
     'daftar-hadir': buildDaftarHadirChildren(state, logoPng),
     notulen: buildNotulenChildren(state, logoPng),
     'berita-acara': buildBeritaAcaraChildren(state, logoPng),
+    'rkt-2027': buildRktPortraitChildren(state, logoPng),
   };
 
   return new Document({
@@ -2827,6 +4100,8 @@ export async function exportSingleDocumentWord(
     'berita-acara': '04-Berita-Acara-Penetapan-RKAS-2027.docx',
     'rkas-2027': '05-Draf-RKAS-BOSP-2027-Penerima-Perdana.docx',
     'kertas-kerja-arkas': '06-Kertas-Kerja-Bulanan-ARKAS-2027.docx',
+    'rkt-2027': '07-RKT-TA-2027-SMPIA6.docx',
+    'rkjm-2027-2030': '08-RKJM-2027-2030-SMPIA6.docx',
   };
 
   const logoPng = await renderSchoolCrestPng();

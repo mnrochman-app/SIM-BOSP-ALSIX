@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   Users,
 } from 'lucide-react';
+import { SWASTA_HONORARIUM_MAX_PERCENT } from '../constants/bosp';
 import {
   AppState,
   CalendarMilestone,
@@ -97,7 +98,7 @@ export const Module1Dashboard: React.FC<Module1DashboardProps> = ({
             Dashboard & Kalender Indikatif RKAS 2027
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Pemantauan kesiapan Penerima BOSP Perdana TA 2027, 6 dokumen penetapan, draf RKAS &amp; Kertas Kerja Bulanan ARKAS 4.3.0, serta kalender kerja sebelum Januari 2027.
+            Pemantauan kesiapan Penerima BOSP Perdana TA 2027, 8 dokumen resmi (Rapat, RKAS, ARKAS 4.3.0, RKT 2027 &amp; RKJM 2027–2030), serta kalender kerja sebelum Januari 2027.
           </p>
         </div>
         <div className="flex items-center gap-3 shrink-0">
@@ -164,7 +165,7 @@ export const Module1Dashboard: React.FC<Module1DashboardProps> = ({
             </p>
             <p
               className={`font-mono tabular-nums text-xl font-bold mt-2 ${
-                summary.honorariumPercent > 50
+                summary.honorariumPercent > SWASTA_HONORARIUM_MAX_PERCENT
                   ? 'text-red-700'
                   : 'text-slate-900'
               }`}
@@ -172,7 +173,7 @@ export const Module1Dashboard: React.FC<Module1DashboardProps> = ({
               {summary.honorariumPercent.toFixed(1)}%
             </p>
             <p className="text-xs text-slate-500 mt-2">
-              Batas maksimal Juknis swasta 50% ·{' '}
+              Batas maksimal Juknis swasta {SWASTA_HONORARIUM_MAX_PERCENT}% ·{' '}
               {criticalCount > 0
                 ? `${criticalCount} peringatan kritis`
                 : 'Memenuhi Juknis'}
@@ -235,31 +236,45 @@ export const Module1Dashboard: React.FC<Module1DashboardProps> = ({
         </div>
       </section>
 
-      {/* Progres Kesiapan 6 Dokumen Rapat, Draf RKAS & Kertas Kerja ARKAS */}
+      {/* Progres Kesiapan 8 Dokumen Rapat, RKAS, ARKAS, RKT & RKJM */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-lg font-bold text-slate-900">
-              Progres Kesiapan 6 Dokumen Penetapan, Draf RKAS &amp; Kertas Kerja ARKAS
+              Progres Kesiapan 8 Dokumen Resmi (Rapat, RKAS, ARKAS 4, RKT 2027 &amp; RKJM 2027–2030)
             </h2>
             <p className="text-sm text-slate-600">
-              Semua dokumen tersinkronisasi otomatis dari Data Master (Modul 2) dan dapat langsung dicetak, diunduh sebagai Word (.docx), atau Excel ARKAS (.xlsx).
+              Semua dokumen tersinkronisasi otomatis dari Data Master (Modul 2) dan dapat langsung dicetak, diunduh sebagai Word (.docx), atau Excel ARKAS/RKT/RKJM (.xlsx).
             </p>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => onOpenDocument('rkas-2027')}
               className="text-sm font-medium text-[#065F46] hover:underline whitespace-nowrap"
             >
-              Buka Draf RKAS 2027
+              Draf RKAS 2027
             </button>
             <button
               type="button"
               onClick={() => onOpenDocument('kertas-kerja-arkas')}
               className="text-sm font-medium text-[#0F3A60] hover:underline whitespace-nowrap"
             >
-              Buka Kertas Kerja ARKAS
+              Kertas Kerja ARKAS
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenDocument('rkt-2027')}
+              className="text-sm font-medium text-[#065F46] hover:underline whitespace-nowrap"
+            >
+              RKT 2027
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenDocument('rkjm-2027-2030')}
+              className="text-sm font-medium text-[#0F3A60] hover:underline whitespace-nowrap"
+            >
+              RKJM 2027–2030
             </button>
           </div>
         </div>

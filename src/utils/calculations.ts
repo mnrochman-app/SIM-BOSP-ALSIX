@@ -1,6 +1,8 @@
 import {
   BOSP_COMPONENTS,
+  BUKU_MIN_PERCENT,
   INDIKATOR_PBD_LIST,
+  PEMELIHARAAN_MAX_PERCENT,
   PROHIBITED_JUKNIS_KEYWORDS,
   SNP_STANDARDS,
   SWASTA_HONORARIUM_MAX_PERCENT,
@@ -14,6 +16,11 @@ import {
   RkasItem,
   ValidationAlert,
 } from '../types';
+import {
+  computeRkjmProjection,
+  computeRktMatrix,
+  validateStrategicPlanReadiness,
+} from './strategicPlan';
 
 export interface PerdanaChecklistItem {
   key: keyof ChecklistManualConfirmation;
@@ -31,6 +38,8 @@ export interface RkasSummary {
   honorariumPercent: number;
   bukuTotal: number;
   bukuPercent: number;
+  pemeliharaanTotal: number;
+  pemeliharaanPercent: number;
   sarprasAsesmenTotal: number;
   operasionalTotal: number;
   componentBreakdown: Array<{
@@ -120,6 +129,29 @@ export function getItemStageSplit(
   return { total, tahap1, tahap2 };
 }
 
+export function isStudentBookPrintingItem(
+  item: Pick<RkasItem, 'program' | 'uraian'>
+): boolean {
+  const text = `${item.program} ${item.uraian}`.toLowerCase();
+  return (
+    text.includes('karya murid') ||
+    text.includes('karya tulis') ||
+    text.includes('antologi') ||
+    text.includes('workshop menulis') ||
+    (text.includes('cetak buku') &&
+      !text.includes('siplah') &&
+      !text.includes('perpustakaan')) ||
+    (text.includes('pencetakan') && text.includes('buku'))
+  );
+}
+
+export function isBottlePressItem(
+  item: Pick<RkasItem, 'program' | 'uraian'>
+): boolean {
+  const text = `${item.program} ${item.uraian}`.toLowerCase();
+  return text.includes('pengepres') || text.includes('bottle press');
+}
+
 export function isStaffBendahara(state: AppState, staffId: string): boolean {
   const staff = state.staff.find((s) => s.id === staffId);
   if (!staff) return false;
@@ -140,6 +172,7 @@ export function computeRkasSummary(state: AppState): RkasSummary {
   let totalBelanjaRkas = 0;
   let honorariumTotal = 0;
   let bukuTotal = 0;
+  let pemeliharaanTotal = 0;
   let sarprasAsesmenTotal = 0;
   let operasionalTotal = 0;
 
@@ -151,9 +184,16 @@ export function computeRkasSummary(state: AppState): RkasSummary {
     const subtotal = getItemTotal(item);
     totalBelanjaRkas += subtotal;
 
+    if (item.komponenBOSPId === 8) {
+      pemeliharaanTotal += subtotal;
+    }
+
     if (item.kategoriBelanja === 'Honorarium Non-ASN' || item.komponenBOSPId === 12) {
       honorariumTotal += subtotal;
-    } else if (item.kategoriBelanja === 'Buku Teks/Nonteks' || item.komponenBOSPId === 2) {
+    } else if (
+      !isStudentBookPrintingItem(item) &&
+      (item.kategoriBelanja === 'Buku Teks/Nonteks' || item.komponenBOSPId === 2)
+    ) {
       bukuTotal += subtotal;
     } else if (
       item.kategoriBelanja === 'Pemeliharaan Sarpras & Asesmen' ||
@@ -182,6 +222,8 @@ export function computeRkasSummary(state: AppState): RkasSummary {
     totalPaguReguler > 0 ? (honorariumTotal / totalPaguReguler) * 100 : 0;
   const bukuPercent =
     totalPaguReguler > 0 ? (bukuTotal / totalPaguReguler) * 100 : 0;
+  const pemeliharaanPercent =
+    totalPaguReguler > 0 ? (pemeliharaanTotal / totalPaguReguler) * 100 : 0;
 
   const componentBreakdown = BOSP_COMPONENTS.map((comp) => {
     const total = compTotals.get(comp.id) ?? 0;
@@ -220,6 +262,8 @@ export function computeRkasSummary(state: AppState): RkasSummary {
     honorariumPercent,
     bukuTotal,
     bukuPercent,
+    pemeliharaanTotal,
+    pemeliharaanPercent,
     sarprasAsesmenTotal,
     operasionalTotal,
     componentBreakdown,
@@ -256,6 +300,41 @@ export function getPerdanaChecklistItems(
       detail:
         'Dibuktikan melalui Undangan, Daftar Hadir, Notulen, Berita Acara, dan Draf RKAS TA 2027.',
     },
+    {
+      key: 'akunSiplahArkasCoretaxAktif',
+      label:
+        'Akun SIPLah Kemendikdasmen, ARKAS 4.3.0, dan Coretax/NPWP Sekolah sudah aktif serta terverifikasi.',
+      detail:
+        'Wajib untuk pengadaan barang/jasa lewat mitra resmi SIPLah (PMK 58) dan penerbitan kode billing PPh/PPN pajak belanja.',
+    },
+    {
+      key: 'cmsGiroSpesimenAktif',
+      label:
+        'Aktivasi CMS / Internet Banking Rekening Giro BOSP dan spesimen tanda tangan ganda (Kepala Sekolah + Bendahara) telah tuntas.',
+      detail:
+        'Memungkinkan pembayaran non-tunai langsung dari rekening sekolah sebelum pencairan BOSP Tahap 1.',
+    },
+    {
+      key: 'baPemisahanDanaYwam',
+      label:
+        'Berita Acara pemisahan sumber dana BOSP Reguler vs Yayasan (YWAM) & Jammiyah (anti-double funding) telah ditandatangani.',
+      detail:
+        'Menegaskan pos non-BOSP terpisah pembukuan, kuitansi, dan rekeningnya dari pagu BOSP Reguler TA 2027.',
+    },
+    {
+      key: 'labelKibStempelMeteraiSiap',
+      label:
+        'Perlengkapan administrasi BOSP siap: stiker label inventaris KIB B/E, cap perpustakaan, stempel ber-NPSN, ordner SPJ, dan stok meterai Rp 10.000.',
+      detail:
+        'Untuk penandaan aset modal (PC AIO, Scanner DS-1730, Alat Pengepres Botol), buku SIPLah, serta kuitansi bernilai di atas Rp 5 juta.',
+    },
+    {
+      key: 'papanTransparansiLabTkaSiap',
+      label:
+        'Papan Transparansi Publik BOSP (RKAS/K7) terpasang dan kesiapan teknis Lab Komputer TKA/ANBK telah dicek.',
+      detail:
+        'Meliputi papan informasi publik sekolah serta pengecekan kestabilan daya listrik/UPS, jaringan LAN, dan tata ruang Lab.',
+    },
   ];
 }
 
@@ -280,44 +359,95 @@ export function validateRkasCompliance(state: AppState): ValidationAlert[] {
     });
   }
 
-  // 2. Honorarium limit for Private School (max 50% of Pagu BOSP Reguler)
+  // 2. Honorarium limit for Private School (max 40% of Pagu BOSP Reguler per Permendikdasmen 8/2026)
   if (summary.honorariumPercent > SWASTA_HONORARIUM_MAX_PERCENT) {
     alerts.push({
       id: 'honorarium-over',
       severity: 'error',
-      title: 'Honorarium Non-ASN Melebihi Batas Maksimal Juknis (50%)',
+      title: `Honorarium Non-ASN Melebihi Batas Maksimal Juknis (${SWASTA_HONORARIUM_MAX_PERCENT}%)`,
       message: `Total honorarium Non-ASN saat ini ${summary.honorariumPercent.toFixed(
-        1
+        2
       )}% (${formatRupiah(
         summary.honorariumTotal
-      )}) dari pagu BOSP Reguler. Sesuai Juknis BOSP terbaru untuk sekolah swasta, maksimal 50%.`,
+      )}) dari pagu BOSP Reguler. Sesuai Permendikdasmen No. 8 Tahun 2026 untuk sekolah swasta, maksimal ${SWASTA_HONORARIUM_MAX_PERCENT}%.`,
       targetModule: 'master',
     });
-  } else if (summary.honorariumPercent > 45) {
+  } else if (summary.honorariumPercent > 35) {
     alerts.push({
       id: 'honorarium-near',
       severity: 'warning',
-      title: 'Proporsi Honorarium Non-ASN Mendekati Batas 50%',
+      title: `Proporsi Honorarium Non-ASN Mendekati Batas ${SWASTA_HONORARIUM_MAX_PERCENT}%`,
       message: `Alokasi honorarium berada di angka ${summary.honorariumPercent.toFixed(
-        1
+        2
       )}%. Pastikan seluruh penerima tercatat di Dapodik dan memiliki SK Yayasan.`,
       targetModule: 'master',
     });
   }
 
-  // 3. Mandatory Book / Library allocation
+  // 3. Mandatory Book / Library allocation (min 10% per Permendikdasmen 8/2026)
+  const minBukuRupiah = Math.ceil((summary.totalPaguReguler * BUKU_MIN_PERCENT) / 100);
   if (summary.bukuTotal <= 0) {
     alerts.push({
       id: 'buku-missing',
-      severity: 'warning',
-      title: 'Belum Ada Alokasi Buku Teks / Nonteks (Komponen 2)',
-      message:
-        'Juknis BOSP mewajibkan penyediaan buku teks/nonteks untuk mendukung literasi dan pengembangan perpustakaan sekolah.',
+      severity: 'error',
+      title: `Belum Ada Alokasi Buku Perpustakaan (Wajib Minimal ${BUKU_MIN_PERCENT}%)`,
+      message: `Permendikdasmen No. 8 Tahun 2026 mewajibkan alokasi pengembangan perpustakaan/buku paling sedikit ${BUKU_MIN_PERCENT}% dari pagu reguler (${formatRupiah(
+        minBukuRupiah
+      )}).`,
+      targetModule: 'master',
+    });
+  } else if (summary.totalPaguReguler > 0 && summary.bukuPercent < BUKU_MIN_PERCENT) {
+    const kekurangan = Math.max(0, minBukuRupiah - summary.bukuTotal);
+    alerts.push({
+      id: 'buku-under-10',
+      severity: 'error',
+      title: `Alokasi Buku (K-02) di Bawah Batas Wajib Minimal ${BUKU_MIN_PERCENT}%`,
+      message: `Alokasi buku saat ini ${summary.bukuPercent.toFixed(
+        2
+      )}% (${formatRupiah(summary.bukuTotal)}), kurang ${formatRupiah(
+        kekurangan
+      )} dari batas wajib minimal ${BUKU_MIN_PERCENT}% (${formatRupiah(
+        minBukuRupiah
+      )}) sesuai Permendikdasmen No. 8 Tahun 2026.`,
       targetModule: 'master',
     });
   }
 
-  // 4. Maintenance & Assessment allocation
+  // 4. Maintenance Sarpras (K-08 max 20% per Permendikdasmen 8/2026) & Assessment check
+  const maxPemeliharaanRupiah = Math.floor(
+    (summary.totalPaguReguler * PEMELIHARAAN_MAX_PERCENT) / 100
+  );
+  if (
+    summary.totalPaguReguler > 0 &&
+    summary.pemeliharaanPercent > PEMELIHARAAN_MAX_PERCENT
+  ) {
+    alerts.push({
+      id: 'pemeliharaan-over-20',
+      severity: 'error',
+      title: `Pemeliharaan Sarpras (K-08) Melebihi Batas Maksimal ${PEMELIHARAAN_MAX_PERCENT}%`,
+      message: `Total Komponen 8 saat ini ${summary.pemeliharaanPercent.toFixed(
+        2
+      )}% (${formatRupiah(summary.pemeliharaanTotal)}), melampaui batas maksimal ${PEMELIHARAAN_MAX_PERCENT}% (${formatRupiah(
+        maxPemeliharaanRupiah
+      )}) sesuai Permendikdasmen No. 8 Tahun 2026.`,
+      targetModule: 'master',
+    });
+  } else if (summary.pemeliharaanPercent > 19) {
+    alerts.push({
+      id: 'pemeliharaan-near-20',
+      severity: 'info',
+      title: `Porsi Pemeliharaan Sarpras (K-08) ${summary.pemeliharaanPercent.toFixed(
+        2
+      )}% Mendekati Plafon ${PEMELIHARAAN_MAX_PERCENT}%`,
+      message: `Saat ini ${formatRupiah(
+        summary.pemeliharaanTotal
+      )} dari batas maksimal ${formatRupiah(
+        maxPemeliharaanRupiah
+      )}. Pastikan seluruh rincian merupakan pemeliharaan ringan non-struktural.`,
+      targetModule: 'master',
+    });
+  }
+
   if (summary.sarprasAsesmenTotal <= 0) {
     alerts.push({
       id: 'sarpras-missing',
@@ -354,7 +484,7 @@ export function validateRkasCompliance(state: AppState): ValidationAlert[] {
     });
   }
 
-  // 6. Prohibited keywords check
+  // 6. Prohibited keywords & ARKAS component alignment check
   for (const item of state.rkasItems) {
     const combined = `${item.program} ${item.uraian} ${item.catatan}`.toLowerCase();
     for (const rule of PROHIBITED_JUKNIS_KEYWORDS) {
@@ -367,6 +497,24 @@ export function validateRkasCompliance(state: AppState): ValidationAlert[] {
           targetModule: 'master',
         });
       }
+    }
+
+    const progUraian = `${item.program} ${item.uraian}`.toLowerCase();
+    const isMultimediaHardware =
+      progUraian.includes('komputer all-in-one') ||
+      progUraian.includes('pc all-in-one') ||
+      progUraian.includes('pc aio') ||
+      progUraian.includes('laptop') ||
+      progUraian.includes('printer') ||
+      (progUraian.includes('scanner') && !progUraian.includes('digitalisasi scanner'));
+    if (isMultimediaHardware && item.komponenBOSPId !== 9) {
+      alerts.push({
+        id: `multimedia-component-${item.id}`,
+        severity: 'warning',
+        title: `Saran Penyesuaian Komponen BOSP ke K-09 ("${item.program}")`,
+        message: `Pengadaan perangkat keras TIK/Multimedia (PC/Laptop/Printer/Scanner) sebaiknya dikelompokkan pada Komponen K-09 (Penyediaan Alat Multimedia Pembelajaran) agar selaras dengan kode aktivitas ARKAS 4.`,
+        targetModule: 'master',
+      });
     }
   }
 
@@ -472,6 +620,29 @@ export function computeDocumentStatuses(state: AppState): DocumentStatusInfo[] {
         ? 'Sinkron & Siap Cetak'
         : 'Draf';
 
+  // 7. RKT TA 2027 & 8. RKJM 2027-2030 (Kurikulum Generasi SIGAP)
+  const strategicReadiness = validateStrategicPlanReadiness(state);
+  const rktMatrix = computeRktMatrix(state);
+  const rkjmProjection = computeRkjmProjection(state);
+
+  const rktStatus =
+    state.rkasItems.length === 0
+      ? 'Belum Dibuat'
+      : strategicReadiness.isReady &&
+          !hasCriticalErrors &&
+          rkasSummary.selisihAnggaran === 0
+        ? 'Sinkron & Siap Cetak'
+        : 'Draf';
+
+  const rkjmStatus =
+    strategicReadiness.roadmapSnpCount === 0
+      ? 'Belum Dibuat'
+      : strategicReadiness.isReady &&
+          !hasCriticalErrors &&
+          rkasSummary.selisihAnggaran === 0
+        ? 'Sinkron & Siap Cetak'
+        : 'Draf';
+
   return [
     {
       id: 'undangan',
@@ -546,6 +717,24 @@ export function computeDocumentStatuses(state: AppState): DocumentStatusInfo[] {
               rkasSummary.selisihAnggaran
             )} belum terpetakan)`,
     },
+    {
+      id: 'rkt-2027',
+      title: '7. RKT TA 2027 (SIGAP)',
+      pic: 'Kepala Sekolah & Tim Pengembang',
+      status: rktStatus,
+      detail: `8 SNP · BOSP ${formatRupiah(
+        rktMatrix.totalBosp2027
+      )} + Non-BOSP ${formatRupiah(rktMatrix.totalNonBosp2027)}`,
+    },
+    {
+      id: 'rkjm-2027-2030',
+      title: '8. RKJM 2027–2030',
+      pic: 'Kepala Sekolah, YWAM & YPI',
+      status: rkjmStatus,
+      detail: `4 Tahun (8 SNP + ${strategicReadiness.nonBospProgramCount} program YWAM) · Total ${formatRupiah(
+        rkjmProjection.grandTotal4Tahun
+      )}`,
+    },
   ];
 }
 
@@ -592,7 +781,9 @@ export function computeAuditReadiness(state: AppState): {
 
   const juknisCompliant =
     !alerts.some((a) => a.severity === 'error') &&
-    summary.bukuTotal > 0 &&
+    summary.honorariumPercent <= SWASTA_HONORARIUM_MAX_PERCENT &&
+    summary.bukuPercent >= BUKU_MIN_PERCENT &&
+    summary.pemeliharaanPercent <= PEMELIHARAAN_MAX_PERCENT &&
     state.sisaDana2026.sudahDibahasDalamRapat;
 
   const checks: AuditCheckItem[] = [
@@ -657,10 +848,14 @@ export function computeAuditReadiness(state: AppState): {
     {
       id: 'chk-juknis',
       label:
-        'Kepatuhan Juknis BOSP (Honorarium <= 50%, Buku Tersedia, Bebas Larangan & Status Perdana / Sisa Dana Dibahas)',
+        'Kepatuhan Juknis BOSP 8/2026 (Honorarium <= 40%, Buku >= 10%, Pemeliharaan <= 20%, Bebas Larangan & Sisa Dana Dibahas)',
       description: `Honorarium Non-ASN: ${summary.honorariumPercent.toFixed(
-        1
-      )}% · Buku: ${formatRupiah(summary.bukuTotal)} · Status Sisa 2026: ${
+        2
+      )}% · Buku (K-02): ${summary.bukuPercent.toFixed(2)}% (${formatRupiah(
+        summary.bukuTotal
+      )}) · Pemeliharaan (K-08): ${summary.pemeliharaanPercent.toFixed(
+        2
+      )}% · Sisa 2026: ${
         summary.totalSisaDana2026 === 0
           ? 'Nihil / Rp 0 (Perdana)'
           : formatRupiah(summary.totalSisaDana2026)
@@ -672,8 +867,8 @@ export function computeAuditReadiness(state: AppState): {
     {
       id: 'chk-arsip-fisik',
       label:
-        'Bundel cetak 6 dokumen resmi, Draf RKAS BOSP 2027 & Kertas Kerja Bulanan ARKAS siap untuk verifikasi Pengawas / ARKAS 4',
-      description: 'Konfirmasi kelengkapan berkas cetak dan pengesahan Komite & Yayasan.',
+        'Bundel cetak 8 dokumen resmi (Rapat, RKAS, ARKAS 4, RKT 2027 & RKJM 2027–2030) siap untuk verifikasi Pengawas & Yayasan',
+      description: 'Konfirmasi kelengkapan berkas cetak dan pengesahan Komite, YWAM & YPI Al Azhar.',
       passed: state.manualChecklist.arsipFisikDisiapkan,
       isAuto: false,
       fixModule: 'documents',

@@ -33,7 +33,7 @@ export const PRESET_ACCOUNTS: Record<UserRole, PredefinedAccount> = {
     institution: 'Dinas Pendidikan & Komite YWAM',
     avatarLetter: 'V',
     description:
-      'Akses monitoring, verifikasi kesiapan audit, serta pratinjau dan ekspor 6 dokumen resmi (PDF, Word, Excel).',
+      'Akses monitoring, verifikasi kesiapan audit, serta pratinjau dan ekspor 8 dokumen resmi (PDF, Word, Excel).',
     defaultPasswordHint: 'viewer2027',
   },
 };

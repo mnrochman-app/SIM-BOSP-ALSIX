@@ -3,6 +3,9 @@ import {
   AlertTriangle,
   Bot,
   Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Download,
   FileArchive,
@@ -10,9 +13,12 @@ import {
   Printer,
   RotateCcw,
   Search,
+  ShieldCheck,
   SlidersHorizontal,
+  XCircle,
 } from 'lucide-react';
 import { BOSP_COMPONENTS, SNP_STANDARDS } from '../constants/bosp';
+import { createDefaultAppState } from '../data/defaultData';
 import {
   AppState,
   ArkasScheduleConfig,
@@ -26,18 +32,28 @@ import {
   buildArkasMonthlyWorksheet,
 } from '../utils/arkasWorksheet';
 import {
+  applyAuditBottlePressAndBookAdjustment,
+  hasEpsonScannerItem,
+  needsBottlePressOrBookAuditFix,
+} from '../utils/rkasUpdates';
+import {
   computeDocumentStatuses,
   computeRkasSummary,
   formatRupiah,
   formatTanggalIndonesia,
   getItemStageSplit,
 } from '../utils/calculations';
+import { evaluateJuknisCompliance } from '../utils/juknisAudit';
 import {
   exportBundleDocumentsWord,
   exportSingleDocumentWord,
 } from '../utils/docxExport';
 import { exportRkasArkasXlsx } from '../utils/xlsxExport';
 import { SchoolCrest } from './SchoolCrest';
+import {
+  Rkjm20272030Document,
+  Rkt2027Document,
+} from './StrategicDocumentsView';
 
 interface Module3DocumentsProps {
   state: AppState;
@@ -68,6 +84,16 @@ const DOC_TABS: Array<{ id: DocumentTabId; label: string; pj: string }> = [
     label: '6. Kertas Kerja ARKAS',
     pj: 'Operator ARKAS & Bendahara',
   },
+  {
+    id: 'rkt-2027',
+    label: '7. RKT 2027',
+    pj: 'Kepala Sekolah & Tim Pengembang',
+  },
+  {
+    id: 'rkjm-2027-2030',
+    label: '8. RKJM 2027–2030',
+    pj: 'Kepala Sekolah, YWAM & YPI',
+  },
 ];
 
 export const Module3Documents: React.FC<Module3DocumentsProps> = ({
@@ -84,13 +110,15 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
   const [exportError, setExportError] = useState<string | null>(null);
   const [editingAgendaId, setEditingAgendaId] = useState<string | null>(null);
   const [arkasViewMode, setArkasViewMode] = useState<'simulator' | 'print'>('simulator');
-  const [selectedArkasMonth, setSelectedArkasMonth] = useState<number | 'all'>(1);
+  const [selectedArkasMonth, setSelectedArkasMonth] = useState<number | 'all'>('all');
   const [arkasSearch, setArkasSearch] = useState('');
   const [copiedRowKey, setCopiedRowKey] = useState<string | null>(null);
   const [showArkasScheduleSettings, setShowArkasScheduleSettings] = useState(false);
+  const [showJuknisAuditDrawer, setShowJuknisAuditDrawer] = useState(false);
 
   const summary = computeRkasSummary(state);
   const arkas = buildArkasMonthlyWorksheet(state);
+  const juknisReport = evaluateJuknisCompliance(state);
   const docStatuses = computeDocumentStatuses(state);
   const activeStatus = docStatuses.find((d) => d.id === activeTab);
 
@@ -1434,6 +1462,34 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
                 )}
               </button>
             )}
+
+            <button
+              type="button"
+              aria-expanded={showJuknisAuditDrawer}
+              onClick={() => setShowJuknisAuditDrawer((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                !juknisReport.overallCompliant
+                  ? 'border-red-300 bg-red-50 text-red-800 hover:bg-red-100'
+                  : juknisReport.warnCount > 0
+                    ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                    : showJuknisAuditDrawer
+                      ? 'border-emerald-700 bg-emerald-50 text-emerald-900'
+                      : 'border-emerald-300 bg-emerald-50/70 text-emerald-800 hover:bg-emerald-100'
+              }`}
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>
+                Uji Kepatuhan Juknis 8/2026:{' '}
+                {juknisReport.overallCompliant
+                  ? `${juknisReport.passCount}/${juknisReport.totalChecks} Patuh`
+                  : `${juknisReport.failCount} Tidak Patuh`}
+              </span>
+              {showJuknisAuditDrawer ? (
+                <ChevronUp className="w-3.5 h-3.5" />
+              ) : (
+                <ChevronDown className="w-3.5 h-3.5" />
+              )}
+            </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -1451,6 +1507,111 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
             </span>
           </div>
         </div>
+
+        {/* Collapsible Juknis 8/2026 Audit Drawer */}
+        {showJuknisAuditDrawer && (
+          <section
+            aria-label="Hasil Uji Kepatuhan Juknis Permendikdasmen 8/2026"
+            className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden"
+          >
+            <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="font-display text-sm font-bold text-slate-900">
+                  Hasil Uji Kepatuhan RKAS &amp; Kertas Kerja ARKAS 4.3.0 ({juknisReport.regulasi})
+                </h3>
+                <p className="text-[11px] text-slate-600">
+                  {juknisReport.passCount} Patuh · {juknisReport.warnCount} Perlu Atensi · {juknisReport.failCount} Tidak Patuh
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {userRole === 'admin' &&
+                  onUpdateRkasItems &&
+                  needsBottlePressOrBookAuditFix(
+                    state.rkasItems,
+                    state.school.paguBospReguler
+                  ) && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onUpdateRkasItems(
+                          applyAuditBottlePressAndBookAdjustment(
+                            state.rkasItems,
+                            state.school.paguBospReguler
+                          )
+                        )
+                      }
+                      className="rounded-md bg-[#065F46] px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-900 whitespace-nowrap"
+                    >
+                      Sesuaikan Audit (Pengepres 500rb &amp; Buku 125rb)
+                    </button>
+                  )}
+                <button
+                  type="button"
+                  onClick={() => setShowJuknisAuditDrawer(false)}
+                  className="self-start sm:self-center rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Tutup Uji Kepatuhan
+                </button>
+              </div>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs border-collapse">
+                <thead className="bg-slate-50/70 border-b border-slate-200 text-slate-600">
+                  <tr>
+                    <th className="px-4 py-2 text-left font-semibold min-w-[200px]">Aspek &amp; Pasal</th>
+                    <th className="px-4 py-2 text-left font-semibold min-w-[165px]">Nilai Aktual</th>
+                    <th className="px-4 py-2 text-left font-semibold min-w-[165px]">Ambang Batas</th>
+                    <th className="px-4 py-2 text-center font-semibold w-28">Status</th>
+                    <th className="px-4 py-2 text-left font-semibold min-w-[220px]">Catatan Audit</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {juknisReport.checks.map((chk) => (
+                    <tr key={chk.id} className="hover:bg-slate-50/60">
+                      <td className="px-4 py-2.5 align-top">
+                        <p className="font-semibold text-slate-900">{chk.aspek}</p>
+                        <p className="text-[11px] text-slate-500">{chk.pasal}</p>
+                      </td>
+                      <td className="px-4 py-2.5 align-top font-mono tabular-nums text-slate-800">
+                        {chk.nilaiAktual}
+                      </td>
+                      <td className="px-4 py-2.5 align-top text-slate-700">
+                        {chk.ambangBatas}
+                      </td>
+                      <td className="px-4 py-2.5 align-top text-center">
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold whitespace-nowrap ${
+                            chk.status === 'pass'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : chk.status === 'warn'
+                                ? 'bg-amber-50 text-amber-800 border-amber-200'
+                                : 'bg-red-50 text-red-800 border-red-200'
+                          }`}
+                        >
+                          {chk.status === 'pass' ? (
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          ) : chk.status === 'warn' ? (
+                            <AlertTriangle className="w-3.5 h-3.5" />
+                          ) : (
+                            <XCircle className="w-3.5 h-3.5" />
+                          )}
+                          {chk.status === 'pass'
+                            ? 'Patuh'
+                            : chk.status === 'warn'
+                              ? 'Perlu Atensi'
+                              : 'Tidak Patuh'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-2.5 align-top text-slate-600 leading-relaxed">
+                        {chk.catatan}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
 
         {/* Tahap 1 Compliance Warning Banner if user forces >50% into Tahap 1 */}
         {!arkas.isTahap1Compliant && (
@@ -2110,7 +2271,11 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
   };
 
   const isLandscapeDocument =
-    activeTab === 'rkas-2027' || activeTab === 'kertas-kerja-arkas';
+    activeTab === 'rkas-2027' ||
+    activeTab === 'kertas-kerja-arkas' ||
+    activeTab === 'rkjm-2027-2030';
+  const isStrategicDocument =
+    activeTab === 'rkt-2027' || activeTab === 'rkjm-2027-2030';
 
   return (
     <div className="space-y-6">
@@ -2122,15 +2287,15 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
               Tata Naskah Dinas Pendidikan · Format Kertas A4 Portrait &amp; Landscape Sinkron
             </p>
             <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1 text-balance">
-              Generator 6 Dokumen Rapat, Draf RKAS &amp; Kertas Kerja ARKAS
+              Generator 8 Dokumen Rapat, RKAS, ARKAS, RKT 2027 &amp; RKJM 2027–2030
             </h1>
             <p className="text-sm text-slate-600 mt-1">
-              Pratinjau langsung siap cetak PDF maupun unduh berkas Word (.docx) dan Excel Kertas Kerja ARKAS (.xlsx).
+              Pratinjau langsung siap cetak PDF maupun unduh berkas Word (.docx) dan Excel RKAS/ARKAS/RKT/RKJM (.xlsx).
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {isLandscapeDocument ? (
+            {isLandscapeDocument || isStrategicDocument ? (
               <>
                 <button
                   type="button"
@@ -2138,7 +2303,9 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
                   className="inline-flex items-center gap-2 rounded-lg bg-[#065F46] px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-900 whitespace-nowrap"
                 >
                   <Printer className="w-4 h-4" />
-                  Cetak / Simpan PDF (A4 Landscape)
+                  {isLandscapeDocument
+                    ? 'Cetak / Simpan PDF (A4 Landscape)'
+                    : 'Cetak / Simpan PDF (A4 Portrait)'}
                 </button>
                 <button
                   type="button"
@@ -2155,7 +2322,9 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
                   className="inline-flex items-center gap-2 rounded-lg bg-[#0F3A60] px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap"
                 >
                   <FileSpreadsheet className="w-4 h-4" />
-                  Unduh Excel Kertas Kerja ARKAS (.xlsx)
+                  {isStrategicDocument
+                    ? 'Unduh Excel RKAS, RKT & RKJM (.xlsx)'
+                    : 'Unduh Excel Kertas Kerja ARKAS (.xlsx)'}
                 </button>
               </>
             ) : (
@@ -2205,11 +2374,11 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
           </div>
         )}
 
-        {/* 6 Document Tabs */}
+        {/* 8 Document Tabs */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div
             role="tablist"
-            aria-label="Pilih Dokumen Resmi RKAS"
+            aria-label="Pilih Dokumen Resmi RKAS, RKT & RKJM"
             className="flex flex-wrap items-center gap-1 rounded-lg bg-slate-200/75 p-1"
           >
             {DOC_TABS.map((t) => (
@@ -2253,6 +2422,35 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
         </div>
       </div>
 
+      {(activeTab === 'rkas-2027' || activeTab === 'kertas-kerja-arkas') &&
+        !hasEpsonScannerItem(state.rkasItems) &&
+        onUpdateRkasItems &&
+        userRole === 'admin' && (
+          <div
+            role="status"
+            className="no-print rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold">
+                  Data RKAS tersimpan di browser masih versi lama (belum memuat Scanner Ijazah Epson DS-1730)
+                </p>
+                <p className="text-amber-900 mt-0.5">
+                  Klik tombol di samping untuk langsung memuat 27 rincian resmi terbaru dengan pengadaan Mesin Scanner Ijazah Epson DS-1730 (Rp 9.300.000) dan penghapusan honor ekskul pada bulan tidak efektif belajar.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onUpdateRkasItems(createDefaultAppState().rkasItems)}
+              className="shrink-0 rounded-lg bg-[#065F46] px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-900 whitespace-nowrap"
+            >
+              Muat Pembaruan Epson DS-1730
+            </button>
+          </div>
+        )}
+
       {/* Screen Preview */}
       <div className="no-print overflow-x-auto pb-8">
         {activeTab === 'undangan' && renderUndangan()}
@@ -2261,6 +2459,8 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
         {activeTab === 'berita-acara' && renderBeritaAcara()}
         {activeTab === 'rkas-2027' && renderRkas2027()}
         {activeTab === 'kertas-kerja-arkas' && renderKertasKerjaArkasScreen()}
+        {activeTab === 'rkt-2027' && <Rkt2027Document state={state} />}
+        {activeTab === 'rkjm-2027-2030' && <Rkjm20272030Document state={state} />}
       </div>
 
       {/* Print Container */}
@@ -2283,6 +2483,8 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
             {activeTab === 'berita-acara' && renderBeritaAcara()}
             {activeTab === 'rkas-2027' && renderRkas2027()}
             {activeTab === 'kertas-kerja-arkas' && renderKertasKerjaArkasPrintSheet()}
+            {activeTab === 'rkt-2027' && <Rkt2027Document state={state} />}
+            {activeTab === 'rkjm-2027-2030' && <Rkjm20272030Document state={state} />}
           </>
         )}
       </div>

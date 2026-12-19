@@ -3,6 +3,7 @@ import {
   Bot,
   CalendarDays,
   CheckSquare,
+  ClipboardList,
   FileSpreadsheet,
   FileText,
   LogOut,
@@ -47,8 +48,8 @@ const NAV_ITEMS: Array<{
   },
   {
     id: 'documents',
-    label: 'Generator 6 Dokumen',
-    sublabel: 'A4, Word, Excel & ARKAS 4',
+    label: 'Generator 8 Dokumen',
+    sublabel: 'A4, Word, Excel, RKT & RKJM',
     icon: FileText,
   },
   {
@@ -62,6 +63,12 @@ const NAV_ITEMS: Array<{
     label: 'Verifikasi & Audit',
     sublabel: 'Checklist Pengawas',
     icon: CheckSquare,
+  },
+  {
+    id: 'reporting',
+    label: 'Pelaporan Realisasi',
+    sublabel: 'BKU, K7, SPTJM & SPJ',
+    icon: ClipboardList,
   },
   {
     id: 'settings',

@@ -16,6 +16,7 @@ export type ModuleId =
   | 'documents'
   | 'ai-assistant'
   | 'audit'
+  | 'reporting'
   | 'settings';
 
 export type DocumentTabId =
@@ -24,7 +25,9 @@ export type DocumentTabId =
   | 'notulen'
   | 'berita-acara'
   | 'rkas-2027'
-  | 'kertas-kerja-arkas';
+  | 'kertas-kerja-arkas'
+  | 'rkt-2027'
+  | 'rkjm-2027-2030';
 
 export type IndikatorPBD =
   | 'Literasi'
@@ -64,6 +67,8 @@ export interface SchoolProfile {
   jumlahSiswaCutoff: number;
   tarifSatuanSiswa: number;
   paguBospReguler: number;
+  perwakilanYwam?: string;
+  jabatanPerwakilanYwam?: string;
 }
 
 export interface StaffMember {
@@ -167,6 +172,133 @@ export interface ChecklistManualConfirmation {
   rekeningGiroAktif: boolean;
   skTimBospTerbit: boolean;
   rapatPerdanaYwamTerlaksana: boolean;
+  akunSiplahArkasCoretaxAktif: boolean;
+  cmsGiroSpesimenAktif: boolean;
+  baPemisahanDanaYwam: boolean;
+  labelKibStempelMeteraiSiap: boolean;
+  papanTransparansiLabTkaSiap: boolean;
+}
+
+export interface SwotAnalysis {
+  strengths: string[];
+  weaknesses: string[];
+  opportunities: string[];
+  threats: string[];
+}
+
+export interface RkjmSnpRoadmapItem {
+  snpCode: string;
+  snpName: string;
+  baseline2026: string;
+  target2027: string;
+  target2028: string;
+  target2029: string;
+  target2030: string;
+  penanggungJawab: string;
+  proyeksiBosp2028: number;
+  proyeksiBosp2029: number;
+  proyeksiBosp2030: number;
+}
+
+export interface NonBospProgramItem {
+  id: string;
+  namaProgram: string;
+  snpCode: string;
+  sumberDana:
+    | 'YWAM (Yayasan)'
+    | 'Jammiyah / Komite'
+    | 'Partisipasi Orang Tua / Mandiri';
+  sasaran: string;
+  anggaran2027: number;
+  anggaran2028: number;
+  anggaran2029: number;
+  anggaran2030: number;
+  alasanNonBosp: string;
+}
+
+export interface StrategicPlanProfile {
+  nomorSkRkt: string;
+  nomorSkRkjm: string;
+  tanggalPenetapanRkt: string;
+  periodeRkjm: string;
+  namaPengawasPembina: string;
+  nipPengawasPembina: string;
+  namaPenelaahYpi: string;
+  nipPenelaahYpi: string;
+  namaKepalaDirdikdasmenYpi: string;
+  nipKepalaDirdikdasmenYpi: string;
+  namaKetuaYayasan: string;
+  visiYpi: string;
+  misiYpi: string[];
+  visiSekolah: string;
+  sloganSekolah: string;
+  taglineSekolah: string;
+  maknaSigap: Array<{
+    huruf: string;
+    dimensi: string;
+    deskripsi: string;
+  }>;
+  misiSekolah: string[];
+  tujuanJangkaPendek: string[];
+  tujuanJangkaPanjang: string[];
+  profilKspRingkas: {
+    kurikulumIntegrasi: string;
+    jumlahRombel: number;
+    jumlahGuruS1: number;
+    jumlahGuruS2: number;
+    jumlahTendik: number;
+    luasTanahM2: number;
+    luasBangunanM2: number;
+    wellbeingScore: number;
+    rasioPerangkatDigital: string;
+    catatanPrestasi: string;
+  };
+  swot: SwotAnalysis;
+  kemitraanStrategis: Array<{
+    mitra: string;
+    peran: string;
+  }>;
+  roadmapSnp: RkjmSnpRoadmapItem[];
+  nonBospPrograms: NonBospProgramItem[];
+}
+
+export type RealisasiTaxStatus =
+  | 'Lunas Setor (NTPN)'
+  | 'Wajib Setor'
+  | 'Bebas Pajak / SIPLah PMK 58';
+
+export interface RealisasiEntry {
+  id: string;
+  rkasItemId?: string;
+  komponenBOSPId: number;
+  snpCode: string;
+  kodeRekening: string;
+  tanggal: string; // YYYY-MM-DD
+  bulan: number; // 1..12
+  tahap: 1 | 2;
+  uraian: string;
+  rekanan: string;
+  nomorBukti: string;
+  jumlahRealisasi: number;
+  ppnDipungut: number;
+  pphDipungut: number;
+  statusPajak: RealisasiTaxStatus;
+  ntpn?: string;
+  kelengkapanSpj: boolean;
+  status: 'terealisasi' | 'proses';
+}
+
+export interface RealisasiReportState {
+  nomorSptjmTahap1: string;
+  nomorSptjmTahap2: string;
+  tanggalSptjmTahap1: string;
+  tanggalSptjmTahap2: string;
+  danaDiterimaTahap1: number;
+  danaDiterimaTahap2: number;
+  bungaJasaGiroBerjalan: number;
+  pajakJasaGiroSetor: number;
+  entries: RealisasiEntry[];
+  checklistDoneIds: string[];
 }
 
 export interface AppState {
@@ -180,6 +312,8 @@ export interface AppState {
   notulenAgendas: NotulenAgenda[];
   calendarMilestones: CalendarMilestone[];
   manualChecklist: ChecklistManualConfirmation;
+  strategicPlan?: StrategicPlanProfile;
+  realisasiReport?: RealisasiReportState;
   lastUpdated: string;
 }
 

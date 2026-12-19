@@ -7,6 +7,7 @@ import { Module3Documents } from './components/Module3Documents';
 import { Module4AiAssistant } from './components/Module4AiAssistant';
 import { Module5AuditChecklist } from './components/Module5AuditChecklist';
 import { Module6SettingsBackup } from './components/Module6SettingsBackup';
+import { Module7Reporting } from './components/Module7Reporting';
 import { Sidebar } from './components/Sidebar';
 import {
   AppState,
@@ -35,9 +36,10 @@ import {
 const MODULE_LABELS: Record<ModuleId, string> = {
   dashboard: 'Dashboard & Kalender Indikatif',
   master: 'Data Master & Kalkulator RKAS',
-  documents: 'Generator 6 Dokumen Rapat, RKAS & ARKAS',
+  documents: 'Generator 8 Dokumen Rapat, RKAS, ARKAS, RKT & RKJM',
   'ai-assistant': 'Asisten AI Perumus & Validasi Juknis',
   audit: 'Verifikasi Mandiri & Audit Pengawas',
+  reporting: 'Pelaporan Realisasi BOSP, K7 & SPTJM',
   settings: 'Pengaturan Sekolah & Backup Data',
 };
 
@@ -96,7 +98,7 @@ export const App: React.FC = () => {
       applyImportedState(imported);
       setImportBanner({
         type: 'success',
-        message: `Impor "${file.name}" berhasil (${imported.school.namaSekolah}, ${imported.participants.length} peserta, ${imported.rkasItems.length} kegiatan RKAS). Modul 2 & 6 Dokumen Modul 3 telah disinkronkan.`,
+        message: `Impor "${file.name}" berhasil (${imported.school.namaSekolah}, ${imported.participants.length} peserta, ${imported.rkasItems.length} kegiatan RKAS). Modul 2 & 8 Dokumen Modul 3 telah disinkronkan.`,
       });
     } catch (err) {
       setImportBanner({
@@ -231,7 +233,7 @@ export const App: React.FC = () => {
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F3A60] px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 whitespace-nowrap shrink-0"
             >
               <FileText className="w-3.5 h-3.5" />
-              6 Dokumen Cetak
+              8 Dokumen Cetak
             </button>
           </div>
         </header>
@@ -250,7 +252,7 @@ export const App: React.FC = () => {
                     Mode Viewer Sekolah Aktif (Pengawas Pembina / Komite YWAM)
                   </p>
                   <p className="text-sky-800 text-xs mt-0.5">
-                    Anda sedang meninjau persiapan RKAS 2027. Fitur modifikasi data master dan reset dinonaktifkan, namun seluruh pratinjau dan ekspor 6 dokumen (PDF, Word, Excel) tetap dapat diakses penuh.
+                    Anda sedang meninjau persiapan RKAS 2027, RKT &amp; RKJM. Fitur modifikasi data master dan reset dinonaktifkan, namun seluruh pratinjau dan ekspor 8 dokumen (PDF, Word, Excel) tetap dapat diakses penuh.
                   </p>
                 </div>
               </div>
@@ -377,6 +379,9 @@ export const App: React.FC = () => {
               onUpdateRkasItems={(rkasItems) =>
                 updateState((prev) => ({ ...prev, rkasItems }))
               }
+              onUpdateStrategicPlan={(strategicPlan) =>
+                updateState((prev) => ({ ...prev, strategicPlan }))
+              }
               onOpenAiForRkas={(draftIdea) => {
                 setAiMode('rkas');
                 setAiRkasIdea(draftIdea);
@@ -432,6 +437,10 @@ export const App: React.FC = () => {
           {activeModule === 'audit' && (
             <Module5AuditChecklist
               state={state}
+              userRole={session.role}
+              onUpdateRkasItems={(rkasItems) =>
+                updateState((prev) => ({ ...prev, rkasItems }))
+              }
               onUpdateManualChecklist={(patch) =>
                 updateState((prev) => ({
                   ...prev,
@@ -439,6 +448,16 @@ export const App: React.FC = () => {
                 }))
               }
               onNavigateModule={setActiveModule}
+            />
+          )}
+
+          {activeModule === 'reporting' && (
+            <Module7Reporting
+              state={state}
+              userRole={session.role}
+              onUpdateRealisasi={(realisasiReport) =>
+                updateState((prev) => ({ ...prev, realisasiReport }))
+              }
             />
           )}
 

@@ -17,8 +17,10 @@ import {
 } from 'lucide-react';
 import {
   BOSP_COMPONENTS,
+  BUKU_MIN_PERCENT,
   KATEGORI_BELANJA_LIST,
   SNP_STANDARDS,
+  SWASTA_HONORARIUM_MAX_PERCENT,
 } from '../constants/bosp';
 import {
   AppState,
@@ -29,6 +31,7 @@ import {
   RaporPendidikanIndicator,
   RkasItem,
   SisaDanaBOSP2026,
+  StrategicPlanProfile,
   UnsurPeserta,
   UserRole,
 } from '../types';
@@ -43,6 +46,7 @@ import {
 import { parseRaporWorkbook } from '../utils/raporImport';
 import { validateImportedJson } from '../utils/storage';
 import { createDefaultAppState } from '../data/defaultData';
+import { StrategicPlanEditor } from './StrategicPlanEditor';
 
 interface Module2MasterDataProps {
   state: AppState;
@@ -54,10 +58,11 @@ interface Module2MasterDataProps {
   onUpdateSisaDana: (patch: Partial<SisaDanaBOSP2026>) => void;
   onUpdateSchoolBudget: (siswa: number, tarif: number, pagu: number) => void;
   onUpdateRkasItems: (items: RkasItem[]) => void;
+  onUpdateStrategicPlan: (plan: StrategicPlanProfile) => void;
   onOpenAiForRkas: (draftIdea: string) => void;
 }
 
-type MasterSubTab = 'rapat' | 'rapor-sisa' | 'rkas';
+type MasterSubTab = 'rapat' | 'rapor-sisa' | 'rkas' | 'strategi';
 
 const UNSUR_OPTIONS: UnsurPeserta[] = [
   'Kepala Sekolah',
@@ -78,6 +83,7 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
   onUpdateSisaDana,
   onUpdateSchoolBudget,
   onUpdateRkasItems,
+  onUpdateStrategicPlan,
   onOpenAiForRkas,
 }) => {
   const [activeTab, setActiveTab] = useState<MasterSubTab>('rapat');
@@ -275,8 +281,7 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
     onUpdateRkasItems(defaults.rkasItems);
     setUploadStatus({
       type: 'success',
-      message:
-        '26 rincian usulan belanja resmi dari Draf RKAS 2027 (Revisi v6) berhasil diterapkan dan disinkronkan ke seluruh dokumen.',
+      message: `${defaults.rkasItems.length} rincian usulan belanja resmi Draf RKAS 2027 (termasuk Mesin Scanner Ijazah Epson DS-1730 & penyesuaian bulan efektif ekskul) berhasil diterapkan.`,
     });
   };
 
@@ -286,7 +291,7 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
       <div className="flex flex-col gap-4 border-b border-slate-200 pb-5">
         <div>
           <p className="text-xs font-medium text-[#065F46]">
-            Single Source of Truth · Otomatis Menyinkronkan 6 Dokumen Rapat, Draf RKAS 2027 &amp; Kertas Kerja ARKAS
+            Single Source of Truth · Otomatis Menyinkronkan 8 Dokumen Rapat, RKAS, ARKAS, RKT 2027 &amp; RKJM 2027–2030
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1 text-balance">
             Data Master Rapat, Impor Rapor 2026 & Kalkulator RKAS
@@ -476,6 +481,19 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
             }`}
           >
             3. Kalkulator RKAS ({state.rkasItems.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'strategi'}
+            onClick={() => setActiveTab('strategi')}
+            className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors whitespace-nowrap ${
+              activeTab === 'strategi'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            4. Visi, Misi &amp; Strategi RKT/RKJM
           </button>
         </div>
       </div>
@@ -1246,7 +1264,7 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
               </p>
               <p
                 className={`font-mono tabular-nums text-base font-bold mt-1 ${
-                  summary.honorariumPercent > 50
+                  summary.honorariumPercent > SWASTA_HONORARIUM_MAX_PERCENT
                     ? 'text-red-700'
                     : 'text-[#0F3A60]'
                 }`}
@@ -1254,7 +1272,7 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
                 {summary.honorariumPercent.toFixed(1)}%
               </p>
               <p className="text-[11px] text-slate-500 mt-1">
-                Maks 50% Juknis · {formatRupiah(summary.honorariumTotal)}
+                Maks {SWASTA_HONORARIUM_MAX_PERCENT}% Swasta · {formatRupiah(summary.honorariumTotal)}
               </p>
             </div>
 
@@ -1262,11 +1280,17 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
               <p className="text-xs font-medium text-slate-500">
                 Porsi Buku Perpustakaan
               </p>
-              <p className="font-mono tabular-nums text-base font-bold text-[#0F3A60] mt-1">
+              <p
+                className={`font-mono tabular-nums text-base font-bold mt-1 ${
+                  summary.totalPaguReguler > 0 && summary.bukuPercent < BUKU_MIN_PERCENT
+                    ? 'text-red-700'
+                    : 'text-[#0F3A60]'
+                }`}
+              >
                 {summary.bukuPercent.toFixed(1)}%
               </p>
               <p className="text-[11px] text-slate-500 mt-1">
-                Komponen K-02 · {formatRupiah(summary.bukuTotal)}
+                Min {BUKU_MIN_PERCENT}% Juknis · {formatRupiah(summary.bukuTotal)}
               </p>
             </div>
           </div>
@@ -1532,11 +1556,11 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
                   <button
                     type="button"
                     onClick={handleReloadOfficialPdfRkas}
-                    title="Muat ulang 26 rincian belanja resmi dari Draf RKAS 2027 (Revisi v6 PDF)"
+                    title="Muat ulang 27 rincian belanja resmi Draf RKAS 2027"
                     className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 whitespace-nowrap"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5" />
-                    Muat 26 Rincian Resmi PDF
+                    Muat 27 Rincian Resmi RKAS
                   </button>
                 )}
                 <span className="text-xs text-emerald-700 font-medium flex items-center gap-1">
@@ -1770,6 +1794,20 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
             </div>
           </section>
         </div>
+      )}
+
+      {activeTab === 'strategi' && (
+        <StrategicPlanEditor
+          state={state}
+          userRole={userRole}
+          onUpdateStrategicPlan={onUpdateStrategicPlan}
+          onNotify={(message) =>
+            setUploadStatus({
+              type: 'success',
+              message,
+            })
+          }
+        />
       )}
     </div>
   );

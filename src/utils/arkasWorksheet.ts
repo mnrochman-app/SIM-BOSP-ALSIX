@@ -1,6 +1,15 @@
-import { BOSP_COMPONENTS, SNP_STANDARDS } from '../constants/bosp';
+import {
+  BOSP_COMPONENTS,
+  KAPITALISASI_PERALATAN_MIN_RP,
+  SNP_STANDARDS,
+} from '../constants/bosp';
 import { AppState, IndikatorPBD, RkasItem } from '../types';
-import { computeRkasSummary, getItemTotal } from './calculations';
+import {
+  computeRkasSummary,
+  getItemTotal,
+  isBottlePressItem,
+  isStudentBookPrintingItem,
+} from './calculations';
 
 export interface ArkasMonthMeta {
   index: number; // 1..12
@@ -138,10 +147,11 @@ export function getArkasMapping(item: RkasItem): ArkasMappingInfo {
         '5.1.02.01.01.0026 Belanja Alat/Bahan untuk Kegiatan Kantor-Bahan Cetak';
       break;
     case 2:
-      if (text.includes('antologi') || text.includes('pencetakan') || text.includes('minat baca')) {
-        kegiatan = '02.02.02. Penguatan Minat Baca & Literasi Sekolah';
+      if (isStudentBookPrintingItem(item) || text.includes('minat baca')) {
+        kegiatan =
+          '02.02.02. Penguatan Minat Baca, Workshop Menulis & Cetak Buku Karya Murid';
         rekeningBelanja =
-          '5.1.02.01.01.0026 Belanja Alat/Bahan untuk Kegiatan Kantor-Bahan Cetak';
+          '5.1.02.01.01.0026 Belanja Alat/Bahan untuk Kegiatan Kantor-Bahan Cetak (Cetak Buku Karya Murid)';
       } else {
         kegiatan = '02.02.01. Pengembangan Perpustakaan & Penyediaan Buku Teks/Nonteks';
         rekeningBelanja =
@@ -149,7 +159,12 @@ export function getArkasMapping(item: RkasItem): ArkasMappingInfo {
       }
       break;
     case 3:
-      if (text.includes('pramuka') || text.includes('ekstrakurikuler')) {
+      if (isStudentBookPrintingItem(item)) {
+        kegiatan =
+          '03.03.16. Program Literasi, Workshop Menulis & Cetak Buku Hasil Karya Murid';
+        rekeningBelanja =
+          '5.1.02.01.01.0026 Belanja Alat/Bahan untuk Kegiatan Kantor-Bahan Cetak (Cetak Buku Karya Murid)';
+      } else if (text.includes('pramuka') || text.includes('ekstrakurikuler')) {
         kegiatan = '03.03.07. Pelaksanaan Ekstrakurikuler Kepramukaan';
         rekeningBelanja =
           '5.1.02.02.01.0003 Belanja Jasa Tenaga Pendidikan / Pembina Ekstrakurikuler';
@@ -169,10 +184,13 @@ export function getArkasMapping(item: RkasItem): ArkasMappingInfo {
         kegiatan = '03.03.22. Pelatihan & Simulasi Kesiapsiagaan Tanggap Bencana';
         rekeningBelanja =
           '5.1.02.02.01.0003 Honorarium Narasumber / Praktisi & Bahan Simulasi';
-      } else if (text.includes('proyek') || text.includes('botol') || text.includes('lingkungan')) {
+      } else if (text.includes('proyek') || text.includes('botol') || text.includes('lingkungan') || isBottlePressItem(item)) {
         kegiatan = '03.03.25. Pembelajaran Berbasis Proyek Lingkungan';
         rekeningBelanja =
-          '5.1.02.01.01.0012 Belanja Bahan-Bahan / Peralatan Praktik Proyek';
+          (isBottlePressItem(item) || text.includes('mesin')) &&
+          item.hargaSatuan >= KAPITALISASI_PERALATAN_MIN_RP
+            ? '5.2.02.05.01.0005 Belanja Modal Alat Pengolahan Sampah / Mesin Proyek Lingkungan'
+            : '5.1.02.01.01.0012 Belanja Bahan-Bahan / Peralatan Praktik Proyek (< Rp 1 Juta)';
       } else {
         kegiatan = `03.03.01. ${item.program}`;
       }
@@ -187,6 +205,10 @@ export function getArkasMapping(item: RkasItem): ArkasMappingInfo {
         kegiatan = '05.09.01. Pengadaan PC All-in-One Lab Komputer & Asesmen AKM/TKA';
         rekeningBelanja =
           '5.2.02.10.01.0002 Belanja Modal Personal Computer (PC All-in-One)';
+      } else if (text.includes('scanner') || text.includes('ds-1730') || text.includes('adf')) {
+        kegiatan = '05.09.04. Penyediaan Mesin Scanner Ijazah & Dokumen (ADF)';
+        rekeningBelanja =
+          '5.2.02.10.02.0003 Belanja Modal Peralatan Personal Computer (Scanner Dokumen/Ijazah)';
       } else if (text.includes('atk') || text.includes('perkantoran') || text.includes('ijazah')) {
         kegiatan = '07.05.03. Operasional Administrasi Rutin & Pengelolaan Ijazah/TKA';
         rekeningBelanja =
@@ -230,10 +252,23 @@ export function getArkasMapping(item: RkasItem): ArkasMappingInfo {
         kegiatan = '05.08.02. Perbaikan Meubelair & Penggantian Meja/Kursi Rusak';
         rekeningBelanja =
           '5.1.02.03.02.0117 Belanja Pemeliharaan Alat Rumah Tangga-Meubelair';
-      } else if (text.includes('sampah') || text.includes('uks') || text.includes('kebersihan')) {
-        kegiatan = '05.08.03. Penyediaan Sarana Kebersihan, Bak Sampah Terpilah & UKS';
+      } else if (
+        (isBottlePressItem(item) || text.includes('mesin')) &&
+        item.hargaSatuan >= KAPITALISASI_PERALATAN_MIN_RP
+      ) {
+        kegiatan = '05.08.03. Penyediaan Peralatan Pengolahan Sampah Sekolah (Modal)';
         rekeningBelanja =
-          '5.1.02.01.01.0030 Belanja Alat/Bahan untuk Kegiatan Kantor-Alat Kebersihan & UKS';
+          '5.2.02.05.01.0005 Belanja Modal Peralatan dan Mesin Pengolahan Sampah';
+      } else if (
+        isBottlePressItem(item) ||
+        text.includes('botol') ||
+        text.includes('sampah') ||
+        text.includes('uks') ||
+        text.includes('kebersihan')
+      ) {
+        kegiatan = '05.08.03. Penyediaan Sarana Kebersihan, Bak Sampah Terpilah, Alat Proyek & UKS';
+        rekeningBelanja =
+          '5.1.02.01.01.0030 Belanja Alat/Bahan untuk Kegiatan Kantor-Alat Kebersihan & UKS (< Rp 1 Juta)';
       } else if (text.includes('apar') || text.includes('keselamatan') || text.includes('aksesibilitas')) {
         kegiatan = '05.08.04. Peralatan Keselamatan Bencana & Aksesibilitas PDBK';
         rekeningBelanja =
@@ -245,10 +280,14 @@ export function getArkasMapping(item: RkasItem): ArkasMappingInfo {
       }
       break;
     case 9:
-      if (text.includes('printer') || text.includes('scanner') || text.includes('adf')) {
-        kegiatan = '05.09.03. Penyediaan Perangkat Printer & Scanner Dokumen (ADF)';
+      if (text.includes('scanner') || text.includes('adf') || text.includes('ds-1730')) {
+        kegiatan = '05.09.04. Penyediaan Mesin Scanner Ijazah & Dokumen (ADF)';
         rekeningBelanja =
-          '5.2.02.10.02.0003 Belanja Modal Peralatan Personal Computer (Printer/Scanner)';
+          '5.2.02.10.02.0003 Belanja Modal Peralatan Personal Computer (Scanner Dokumen/Ijazah)';
+      } else if (text.includes('printer')) {
+        kegiatan = '05.09.03. Penyediaan Perangkat Printer Operasional Sekolah';
+        rekeningBelanja =
+          '5.2.02.10.02.0003 Belanja Modal Peralatan Personal Computer (Printer)';
       } else if (text.includes('laptop')) {
         kegiatan = '05.09.02. Penyediaan Laptop Produksi Media Digital & Proctor Asesmen';
         rekeningBelanja =

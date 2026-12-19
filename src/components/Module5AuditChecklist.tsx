@@ -4,30 +4,50 @@ import {
   ArrowRight,
   CheckCircle2,
   ClipboardCheck,
+  ShieldCheck,
   XCircle,
 } from 'lucide-react';
 import {
   AppState,
   ChecklistManualConfirmation,
   ModuleId,
+  RkasItem,
+  UserRole,
 } from '../types';
 import {
   computeAuditReadiness,
   getPerdanaChecklistItems,
 } from '../utils/calculations';
+import { evaluateJuknisCompliance } from '../utils/juknisAudit';
+import {
+  applyAuditBottlePressAndBookAdjustment,
+  needsBottlePressOrBookAuditFix,
+} from '../utils/rkasUpdates';
 
 interface Module5AuditChecklistProps {
   state: AppState;
+  userRole?: UserRole;
+  onUpdateRkasItems?: (items: RkasItem[]) => void;
   onUpdateManualChecklist: (patch: Partial<ChecklistManualConfirmation>) => void;
   onNavigateModule: (module: ModuleId) => void;
 }
 
 export const Module5AuditChecklist: React.FC<Module5AuditChecklistProps> = ({
   state,
+  userRole = 'admin',
+  onUpdateRkasItems,
   onUpdateManualChecklist,
   onNavigateModule,
 }) => {
   const { score, checks, syncWarnings } = computeAuditReadiness(state);
+  const juknisReport = evaluateJuknisCompliance(state);
+  const showAuditAdjustButton =
+    userRole === 'admin' &&
+    Boolean(onUpdateRkasItems) &&
+    needsBottlePressOrBookAuditFix(
+      state.rkasItems,
+      state.school.paguBospReguler
+    );
   const passedCount = checks.filter((c) => c.passed).length;
   const perdanaItems = getPerdanaChecklistItems(state);
   const perdanaCheckedCount = perdanaItems.filter(
@@ -113,6 +133,139 @@ export const Module5AuditChecklist: React.FC<Module5AuditChecklistProps> = ({
           </ul>
         </section>
       )}
+
+      {/* Uji Kepatuhan Draf RKAS & Kertas Kerja ARKAS 4.3.0 */}
+      <section
+        aria-label="Uji Kepatuhan Juknis Permendikdasmen 8/2026"
+        className="bg-white border border-slate-200 rounded-xl overflow-hidden"
+      >
+        <div className="px-6 py-4 bg-slate-50/70 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <ShieldCheck className="w-5 h-5 text-[#065F46] shrink-0 mt-0.5" />
+            <div>
+              <h2 className="font-display text-base font-bold text-slate-900">
+                Uji Kepatuhan Kertas Kerja ARKAS &amp; Draf RKAS (Permendikdasmen No. 8/2026)
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Audit otomatis 8 parameter wajib terhadap Draf RKAS (Dokumen 5) dan Kertas Kerja Bulanan ARKAS 4.3.0 (Dokumen 6).
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold ${
+                juknisReport.overallCompliant
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-red-50 text-red-800 border-red-200'
+              }`}
+            >
+              {juknisReport.overallCompliant
+                ? `Patuh Juknis (${juknisReport.passCount}/${juknisReport.totalChecks})`
+                : `${juknisReport.failCount} Tidak Patuh`}
+            </span>
+            {juknisReport.warnCount > 0 && (
+              <span className="inline-flex items-center rounded-md border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                {juknisReport.warnCount} Perlu Atensi
+              </span>
+            )}
+          </div>
+        </div>
+
+        {showAuditAdjustButton && onUpdateRkasItems && (
+          <div className="px-6 py-3 bg-amber-50 border-b border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-950">
+            <div>
+              <p className="font-bold">
+                Rekomendasi Penyesuaian Audit (Pengepres Botol ~Rp 500rb &amp; Cetak Buku Karya Murid Rp 125rb)
+              </p>
+              <p className="text-amber-900 mt-0.5">
+                Menyesuaikan harga satuan Alat Pengepres Botol ke Rp 500.000 (non-kapitalisasi 5.1.02.*), memindahkan PC All-in-One ke K-09, memastikan kuota Buku SIPLah (5.2.05) &ge; 10%, dan mengalokasikan sisa dana ke Cetak Buku Karya Murid @ Rp 125.000 (5.1.02.01.01.0026) tanpa mengubah total pagu.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                onUpdateRkasItems(
+                  applyAuditBottlePressAndBookAdjustment(
+                    state.rkasItems,
+                    state.school.paguBospReguler
+                  )
+                )
+              }
+              className="shrink-0 rounded-lg bg-[#065F46] px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-900 whitespace-nowrap"
+            >
+              Terapkan Penyesuaian Audit
+            </button>
+          </div>
+        )}
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs border-collapse">
+            <thead className="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th className="px-4 py-2.5 text-left font-semibold min-w-[210px]">
+                  Aspek &amp; Dasar Hukum
+                </th>
+                <th className="px-4 py-2.5 text-left font-semibold min-w-[180px]">
+                  Nilai Aktual
+                </th>
+                <th className="px-4 py-2.5 text-left font-semibold min-w-[170px]">
+                  Ambang Batas Juknis
+                </th>
+                <th className="px-4 py-2.5 text-center font-semibold w-28">
+                  Status
+                </th>
+                <th className="px-4 py-2.5 text-left font-semibold min-w-[240px]">
+                  Catatan Audit
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {juknisReport.checks.map((item) => (
+                <tr key={item.id} className="hover:bg-slate-50/70">
+                  <td className="px-4 py-3 align-top">
+                    <p className="font-semibold text-slate-900">{item.aspek}</p>
+                    <p className="text-[11px] text-slate-500 mt-0.5">{item.pasal}</p>
+                  </td>
+                  <td className="px-4 py-3 align-top font-mono tabular-nums text-slate-800">
+                    {item.nilaiAktual}
+                  </td>
+                  <td className="px-4 py-3 align-top text-slate-700">
+                    {item.ambangBatas}
+                  </td>
+                  <td className="px-4 py-3 align-top text-center">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-semibold whitespace-nowrap ${
+                        item.status === 'pass'
+                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          : item.status === 'warn'
+                            ? 'bg-amber-50 text-amber-800 border-amber-200'
+                            : 'bg-red-50 text-red-800 border-red-200'
+                      }`}
+                    >
+                      {item.status === 'pass' ? (
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                      ) : item.status === 'warn' ? (
+                        <AlertTriangle className="w-3.5 h-3.5" />
+                      ) : (
+                        <XCircle className="w-3.5 h-3.5" />
+                      )}
+                      {item.status === 'pass'
+                        ? 'Patuh'
+                        : item.status === 'warn'
+                          ? 'Perlu Atensi'
+                          : 'Tidak Patuh'}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 align-top text-slate-600 leading-relaxed">
+                    {item.catatan}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {/* Checklist Verifikasi */}
       <section className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">

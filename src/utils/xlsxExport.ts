@@ -10,6 +10,11 @@ import {
   formatTanggalIndonesia,
   getItemStageSplit,
 } from './calculations';
+import {
+  computeRkjmProjection,
+  computeRktMatrix,
+  resolveStrategicPlan,
+} from './strategicPlan';
 
 export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
   const wb = XLSX.utils.book_new();
@@ -531,6 +536,219 @@ export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
     { wch: 18 },
   ];
   XLSX.utils.book_append_sheet(wb, ws4, 'Matriks Penyaluran 12 Bulan');
+
+  // Sheet 5: RKT TA 2027
+  const plan = resolveStrategicPlan(state);
+  const rkt = computeRktMatrix(state);
+  const sheet5Rows: Array<Array<string | number>> = [
+    [state.school.naunganYayasan.toUpperCase()],
+    [state.school.namaSekolah.toUpperCase()],
+    [`RENCANA KERJA TAHUNAN (RKT) TAHUN ANGGARAN 2027 — KURIKULUM GENERASI SIGAP`],
+    [
+      'Nomor SK Penetapan RKT',
+      plan.nomorSkRkt,
+      '',
+      'Tanggal Penetapan',
+      formatTanggalIndonesia(plan.tanggalPenetapanRkt),
+    ],
+    ['Visi Sekolah', plan.visiSekolah],
+    ['Slogan & Tagline', `${plan.sloganSekolah} | ${plan.taglineSekolah}`],
+    [],
+    [
+      'Kode SNP',
+      'Standar Nasional Pendidikan (8 SNP)',
+      'Target Kinerja RKT 2027',
+      'Penanggung Jawab',
+      'Program BOSP Reguler',
+      'Program Non-BOSP (YWAM/Jammiyah)',
+      'Sumber Dana',
+      'BOSP 2027 (Rp)',
+      'Non-BOSP 2027 (Rp)',
+      'Total RKT 2027 (Rp)',
+    ],
+  ];
+
+  for (const row of rkt.rows) {
+    const sumberList: string[] = [];
+    if (row.bosp2027 > 0) sumberList.push('BOSP Reguler');
+    for (const s of row.nonBospSources) sumberList.push(s);
+
+    sheet5Rows.push([
+      row.snpCode,
+      row.snpName,
+      row.roadmap.target2027,
+      row.roadmap.penanggungJawab,
+      row.bospUraianSummary.join('; ') || '-',
+      row.nonBospPrograms.map((p) => p.namaProgram).join('; ') || '-',
+      sumberList.join(', ') || '-',
+      row.bosp2027,
+      row.nonBosp2027,
+      row.total2027,
+    ]);
+  }
+
+  sheet5Rows.push([
+    'TOTAL',
+    'TOTAL ANGGARAN TERPADU RKT TA 2027',
+    '',
+    '',
+    `${rkt.totalBospActivities} Kegiatan BOSP`,
+    `${rkt.totalNonBospPrograms} Program Non-BOSP`,
+    'BOSP + YWAM/Jammiyah',
+    rkt.totalBosp2027,
+    rkt.totalNonBosp2027,
+    rkt.grandTotal2027,
+  ]);
+
+  sheet5Rows.push([]);
+  sheet5Rows.push(['MISI SEKOLAH (KSP GENERASI SIGAP)']);
+  plan.misiSekolah.forEach((misi, idx) => {
+    sheet5Rows.push([idx + 1, misi]);
+  });
+  sheet5Rows.push([]);
+  sheet5Rows.push(['TUJUAN JANGKA PENDEK (RKT TA 2027)']);
+  plan.tujuanJangkaPendek.forEach((tujuan, idx) => {
+    sheet5Rows.push([idx + 1, tujuan]);
+  });
+
+  const ws5 = XLSX.utils.aoa_to_sheet(sheet5Rows);
+  ws5['!cols'] = [
+    { wch: 11 },
+    { wch: 32 },
+    { wch: 44 },
+    { wch: 24 },
+    { wch: 40 },
+    { wch: 38 },
+    { wch: 24 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 18 },
+  ];
+  XLSX.utils.book_append_sheet(wb, ws5, 'RKT TA 2027');
+
+  // Sheet 6: RKJM 2027-2030
+  const rkjm = computeRkjmProjection(state);
+  const sheet6Rows: Array<Array<string | number>> = [
+    [state.school.naunganYayasan.toUpperCase()],
+    [state.school.namaSekolah.toUpperCase()],
+    [`RENCANA KERJA JANGKA MENENGAH (RKJM) PERIODE ${plan.periodeRkjm}`],
+    [
+      'Nomor SK Penetapan RKJM',
+      plan.nomorSkRkjm,
+      '',
+      'Penelaah YPI',
+      plan.namaPenelaahYpi,
+      '',
+      'Kepala Dirdikdasmen YPI',
+      plan.namaKepalaDirdikdasmenYpi,
+    ],
+    [],
+    ['A. PETA JALAN STRATEGIS & PROYEKSI PEMBIAYAAN 8 SNP (2027–2030)'],
+    [
+      'Kode SNP',
+      'Standar Nasional Pendidikan',
+      'Baseline 2026',
+      'Target 2027',
+      'Target 2028',
+      'Target 2029',
+      'Target 2030',
+      'BOSP 2027 (Rp)',
+      'Est. BOSP 2028 (Rp)',
+      'Est. BOSP 2029 (Rp)',
+      'Est. BOSP 2030 (Rp)',
+      'Non-BOSP 4 Thn (Rp)',
+      'Total 4 Tahun (Rp)',
+    ],
+  ];
+
+  for (const r of rkjm.rows) {
+    sheet6Rows.push([
+      r.snpCode,
+      r.snpName,
+      r.roadmap.baseline2026,
+      r.roadmap.target2027,
+      r.roadmap.target2028,
+      r.roadmap.target2029,
+      r.roadmap.target2030,
+      r.bosp2027,
+      r.bosp2028,
+      r.bosp2029,
+      r.bosp2030,
+      r.totalNonBosp4Tahun,
+      r.total4Tahun,
+    ]);
+  }
+
+  sheet6Rows.push([
+    'TOTAL',
+    `TOTAL PROYEKSI RKJM ${plan.periodeRkjm}`,
+    '',
+    '',
+    '',
+    '',
+    '',
+    rkjm.bospByYear[0],
+    rkjm.bospByYear[1],
+    rkjm.bospByYear[2],
+    rkjm.bospByYear[3],
+    rkjm.totalNonBosp4Tahun,
+    rkjm.grandTotal4Tahun,
+  ]);
+
+  sheet6Rows.push([]);
+  sheet6Rows.push(['B. RINCIAN PROGRAM STRATEGIS NON-BOSP (YWAM / JAMMIYAH / MANDIRI)']);
+  sheet6Rows.push([
+    'No',
+    'Kode SNP',
+    'Nama Program Strategis Non-BOSP',
+    'Sumber Dana',
+    'Sasaran / Penerima',
+    'Anggaran 2027 (Rp)',
+    'Anggaran 2028 (Rp)',
+    'Anggaran 2029 (Rp)',
+    'Anggaran 2030 (Rp)',
+    'Total 4 Tahun (Rp)',
+    'Alasan Pemisahan Non-BOSP (Pasal 66)',
+  ]);
+
+  plan.nonBospPrograms.forEach((prog, idx) => {
+    const totalProg =
+      (prog.anggaran2027 || 0) +
+      (prog.anggaran2028 || 0) +
+      (prog.anggaran2029 || 0) +
+      (prog.anggaran2030 || 0);
+    sheet6Rows.push([
+      idx + 1,
+      prog.snpCode,
+      prog.namaProgram,
+      prog.sumberDana,
+      prog.sasaran,
+      prog.anggaran2027,
+      prog.anggaran2028,
+      prog.anggaran2029,
+      prog.anggaran2030,
+      totalProg,
+      prog.alasanNonBosp,
+    ]);
+  });
+
+  const ws6 = XLSX.utils.aoa_to_sheet(sheet6Rows);
+  ws6['!cols'] = [
+    { wch: 11 },
+    { wch: 30 },
+    { wch: 34 },
+    { wch: 34 },
+    { wch: 34 },
+    { wch: 34 },
+    { wch: 34 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 18 },
+    { wch: 20 },
+    { wch: 20 },
+  ];
+  XLSX.utils.book_append_sheet(wb, ws6, 'RKJM 2027-2030');
 
   return wb;
 }

@@ -254,3 +254,34 @@ test('rejects invalid JSON or unrecognized objects with clear Indonesian errors'
     /Format file JSON tidak dikenali/
   );
 });
+
+test('hydrates Generasi SIGAP strategicPlan when importing legacy backup JSON without strategicPlan', () => {
+  const legacyState = createDefaultAppState();
+  delete legacyState.strategicPlan;
+  const imported = parseAndNormalizeImportedJson(JSON.stringify(legacyState));
+  assert.ok(imported.strategicPlan);
+  assert.ok(imported.strategicPlan.visiSekolah.includes('Generasi SIGAP'));
+  assert.equal(imported.strategicPlan.roadmapSnp.length, 8);
+  assert.equal(imported.strategicPlan.nonBospPrograms.length, 5);
+});
+
+test('hydrates new perdana readiness checklist flags cleanly when importing legacy 7-key manualChecklist backup', () => {
+  const legacyState = createDefaultAppState();
+  const legacyJson = JSON.parse(JSON.stringify(legacyState));
+  legacyJson.manualChecklist = {
+    daftarHadirDitandatanganiFisik: true,
+    lampiranArkas4Dicek: true,
+    arsipFisikDisiapkan: false,
+    dapodikSinkronCutoff: true,
+    rekeningGiroAktif: true,
+    skTimBospTerbit: false,
+    rapatPerdanaYwamTerlaksana: false,
+  };
+  const imported = parseAndNormalizeImportedJson(JSON.stringify(legacyJson));
+  assert.equal(imported.manualChecklist.rekeningGiroAktif, true);
+  assert.equal(imported.manualChecklist.akunSiplahArkasCoretaxAktif, false);
+  assert.equal(imported.manualChecklist.cmsGiroSpesimenAktif, false);
+  assert.equal(imported.manualChecklist.baPemisahanDanaYwam, false);
+  assert.equal(imported.manualChecklist.labelKibStempelMeteraiSiap, false);
+  assert.equal(imported.manualChecklist.papanTransparansiLabTkaSiap, false);
+});

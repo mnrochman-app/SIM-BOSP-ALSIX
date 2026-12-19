@@ -43,7 +43,7 @@ export const Module6SettingsBackup: React.FC<Module6SettingsBackupProps> = ({
       onImportState(imported);
       setFeedback({
         type: 'success',
-        message: `Data "${file.name}" (${imported.school.namaSekolah}, ${imported.participants.length} peserta, ${imported.rkasItems.length} item RKAS) berhasil dimuat ke Modul 2 dan menyinkronkan 4 dokumen di Modul 3.`,
+        message: `Data "${file.name}" (${imported.school.namaSekolah}, ${imported.participants.length} peserta, ${imported.rkasItems.length} item RKAS) berhasil dimuat ke Modul 2 dan menyinkronkan 8 dokumen di Modul 3.`,
       });
     } catch (err) {
       setFeedback({
@@ -82,7 +82,7 @@ export const Module6SettingsBackup: React.FC<Module6SettingsBackupProps> = ({
             Pengaturan Profil Satuan Pendidikan & Backup Data
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Sesuaikan identitas sekolah untuk Kop Surat 4 dokumen serta kelola ekspor/impor cadangan data JSON.
+            Sesuaikan identitas sekolah untuk Kop Surat 8 dokumen serta kelola ekspor/impor cadangan data JSON.
           </p>
         </div>
       </div>
@@ -118,7 +118,7 @@ export const Module6SettingsBackup: React.FC<Module6SettingsBackupProps> = ({
                 onClick={() => onNavigateModule('documents')}
                 className="rounded-lg bg-[#065F46] px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-900 whitespace-nowrap"
               >
-                Lihat 6 Dokumen (Modul 3)
+                Lihat 8 Dokumen (Modul 3)
               </button>
             </div>
           )}
@@ -443,7 +443,7 @@ export const Module6SettingsBackup: React.FC<Module6SettingsBackupProps> = ({
             Cadangan Data (LocalStorage & Ekspor / Impor JSON)
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Mendukung file Backup JSON internal maupun skema JSON terstruktur (<span className="font-mono">profil_sekolah</span>, <span className="font-mono">data_rapat_rkas</span>, <span className="font-mono">rapor_pendidikan</span>, <span className="font-mono">pemetaan_rkas_bosp_2027</span>). Mengisi Modul 2 & memperbarui 4 dokumen di Modul 3 secara otomatis.
+            Mendukung file Backup JSON internal maupun skema JSON terstruktur (<span className="font-mono">profil_sekolah</span>, <span className="font-mono">data_rapat_rkas</span>, <span className="font-mono">rapor_pendidikan</span>, <span className="font-mono">pemetaan_rkas_bosp_2027</span>). Mengisi Modul 2 &amp; memperbarui 8 dokumen di Modul 3 secara otomatis.
           </p>
         </div>
 

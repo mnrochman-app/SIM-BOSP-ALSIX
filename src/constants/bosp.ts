@@ -127,7 +127,14 @@ export const KATEGORI_BELANJA_LIST: KategoriBelanja[] = [
   'Operasional & Pembelajaran',
 ];
 
-export const SWASTA_HONORARIUM_MAX_PERCENT = 50;
+// Permendikdasmen Nomor 8 Tahun 2026 (Petunjuk Teknis Pengelolaan Dana BOSP)
+export const SWASTA_HONORARIUM_MAX_PERCENT = 40;
+export const NEGERI_HONORARIUM_MAX_PERCENT = 20;
+export const BUKU_MIN_PERCENT = 10;
+export const PEMELIHARAAN_MAX_PERCENT = 20;
+export const TAHAP1_DISBURSEMENT_MAX_PERCENT = 50;
+export const TAHAP1_MIN_REALIZATION_PERCENT = 50;
+export const KAPITALISASI_PERALATAN_MIN_RP = 1000000;
 
 export const PROHIBITED_JUKNIS_KEYWORDS: Array<{
   keyword: string;

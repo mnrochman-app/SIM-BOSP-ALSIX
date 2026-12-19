@@ -19,9 +19,10 @@ test('default seed data sets Penerima BOSP Perdana TA 2027 (Sisa Dana 2026 Nihil
   assert.equal(summary.totalDanaTersedia, 250480000);
   assert.equal(summary.totalBelanjaRkas, 250480000);
   assert.equal(summary.selisihAnggaran, 0);
-  assert.ok(summary.honorariumPercent < 50);
+  assert.ok(summary.honorariumPercent <= 40);
   assert.ok(summary.bukuTotal > 0);
-  assert.ok(summary.bukuPercent > 0);
+  assert.ok(summary.bukuPercent >= 10);
+  assert.ok(summary.pemeliharaanPercent <= 20);
 });
 
 test('getItemStageSplit splits odd and even totals cleanly across Tahap 1 and Tahap 2', () => {
@@ -37,10 +38,10 @@ test('getItemStageSplit splits odd and even totals cleanly across Tahap 1 and Ta
   assert.equal(odd.tahap2, 500000);
 });
 
-test('getPerdanaChecklistItems returns 4 readiness items synced to manualChecklist keys', () => {
+test('getPerdanaChecklistItems returns 9 readiness items synced to manualChecklist keys', () => {
   const state = createDefaultAppState();
   const items = getPerdanaChecklistItems(state);
-  assert.equal(items.length, 4);
+  assert.equal(items.length, 9);
   assert.deepEqual(
     items.map((item) => item.key),
     [
@@ -48,6 +49,11 @@ test('getPerdanaChecklistItems returns 4 readiness items synced to manualCheckli
       'rekeningGiroAktif',
       'skTimBospTerbit',
       'rapatPerdanaYwamTerlaksana',
+      'akunSiplahArkasCoretaxAktif',
+      'cmsGiroSpesimenAktif',
+      'baPemisahanDanaYwam',
+      'labelKibStempelMeteraiSiap',
+      'papanTransparansiLabTkaSiap',
     ]
   );
   assert.ok(items[0].label.includes(String(state.school.jumlahSiswaCutoff)));
@@ -56,8 +62,8 @@ test('getPerdanaChecklistItems returns 4 readiness items synced to manualCheckli
 
 test('segregation of duties flags Bendahara assigned as Notulis', () => {
   const state = createDefaultAppState();
-  state.meeting.notulisId = 'st-2'; // Siti Rahmawati (Bendahara)
-  state.meeting.notulisNama = 'Siti Rahmawati, S.E';
+  state.meeting.notulisId = 'st-2'; // Ratna Sari (Bendahara)
+  state.meeting.notulisNama = 'Ratna Sari, S.E, M.MSi';
   const alerts = validateRkasCompliance(state);
   assert.ok(alerts.some((a) => a.id === 'segregation-notulis'));
   const audit = computeAuditReadiness(state);
@@ -65,13 +71,29 @@ test('segregation of duties flags Bendahara assigned as Notulis', () => {
   assert.equal(notulisCheck?.passed, false);
 });
 
-test('honorarium exceeding 50% triggers Juknis error alert', () => {
+test('honorarium exceeding 40% swasta cap triggers Juknis error alert', () => {
   const state = createDefaultAppState();
   const honItem = state.rkasItems.find((i) => i.komponenBOSPId === 12);
   assert.ok(honItem);
-  honItem.hargaSatuan = 12000000; // 12 * 12jt = 144jt (>50% of 250.48jt)
+  honItem.hargaSatuan = 8800000; // 12 * 8.8jt = 105.6jt (42.16% > 40% swasta limit of 250.48jt)
   const alerts = validateRkasCompliance(state);
   assert.ok(alerts.some((a) => a.id === 'honorarium-over'));
+});
+
+test('buku K-02 under 10% and pemeliharaan K-08 over 20% trigger Juknis error alerts', () => {
+  const state = createDefaultAppState();
+  state.rkasItems = state.rkasItems.map((it) => {
+    if (it.komponenBOSPId === 2) {
+      return { ...it, volume: 1, hargaSatuan: 10000000 }; // < 10%
+    }
+    if (it.id === 'rk-5') {
+      return { ...it, volume: 1, hargaSatuan: 55000000 }; // pushes K-08 > 20%
+    }
+    return it;
+  });
+  const alerts = validateRkasCompliance(state);
+  assert.ok(alerts.some((a) => a.id === 'buku-under-10'));
+  assert.ok(alerts.some((a) => a.id === 'pemeliharaan-over-20'));
 });
 
 test('prohibited Juknis keyword triggers error alert', () => {
@@ -100,12 +122,14 @@ test('invitation date chronology validation requires invitation before meeting',
   assert.equal(isInvitationDateValid('2026-12-20', '2026-12-18'), false);
 });
 
-test('document statuses compute Sinkron & Siap Cetak for all 6 documents on valid default state', () => {
+test('document statuses compute Sinkron & Siap Cetak for all 8 documents on valid default state', () => {
   const state = createDefaultAppState();
   const statuses = computeDocumentStatuses(state);
-  assert.equal(statuses.length, 6);
+  assert.equal(statuses.length, 8);
   assert.equal(statuses[4].id, 'rkas-2027');
   assert.equal(statuses[5].id, 'kertas-kerja-arkas');
+  assert.equal(statuses[6].id, 'rkt-2027');
+  assert.equal(statuses[7].id, 'rkjm-2027-2030');
   for (const s of statuses) {
     assert.equal(s.status, 'Sinkron & Siap Cetak');
   }

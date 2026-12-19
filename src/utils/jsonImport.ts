@@ -13,9 +13,12 @@ import {
   SchoolProfile,
   SisaDanaBOSP2026,
   StaffMember,
+  StrategicPlanProfile,
   UnsurPeserta,
 } from '../types';
 import { computeRkasSummary, formatRupiah } from './calculations';
+import { mergeRealisasiReport } from './realisasiReporting';
+import { mergeStrategicPlan } from './strategicPlan';
 
 type AnyRecord = Record<string, unknown>;
 
@@ -1276,6 +1279,12 @@ function importIndonesianSchema(parsed: AnyRecord): AppState {
     defaults.rkasItems
   );
 
+  const rawStrategicPlan = pickFirst(parsed, [
+    'strategicPlan',
+    'strategic_plan',
+    'rencana_strategis',
+  ]);
+
   const nextState: AppState = {
     ...defaults,
     school,
@@ -1285,6 +1294,12 @@ function importIndonesianSchema(parsed: AnyRecord): AppState {
     raporPendidikan,
     sisaDana2026,
     rkasItems,
+    strategicPlan: mergeStrategicPlan(
+      isRecord(rawStrategicPlan)
+        ? (rawStrategicPlan as Partial<StrategicPlanProfile>)
+        : undefined
+    ),
+    realisasiReport: mergeRealisasiReport(undefined, { school, sisaDana2026 }),
     lastUpdated: new Date().toISOString(),
   };
 
@@ -1348,6 +1363,11 @@ export function parseAndNormalizeImportedJson(rawText: string): AppState {
     calendarMilestones: Array.isArray(appParsed.calendarMilestones)
       ? appParsed.calendarMilestones
       : defaults.calendarMilestones,
+    strategicPlan: mergeStrategicPlan(appParsed.strategicPlan),
+    realisasiReport: mergeRealisasiReport(appParsed.realisasiReport, {
+      school: { ...defaults.school, ...appParsed.school },
+      sisaDana2026: { ...defaults.sisaDana2026, ...appParsed.sisaDana2026 },
+    }),
     lastUpdated: new Date().toISOString(),
   };
 }

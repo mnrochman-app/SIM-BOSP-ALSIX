@@ -1,8 +1,11 @@
 import { createDefaultAppState } from '../data/defaultData';
 import { AppState } from '../types';
 import { parseAndNormalizeImportedJson } from './jsonImport';
+import { upgradeCachedRkasIfLegacy } from './rkasUpdates';
+import { mergeRealisasiReport } from './realisasiReporting';
+import { mergeStrategicPlan } from './strategicPlan';
 
-const STORAGE_KEY = 'sim_bosp_alsix_2027_v2';
+const STORAGE_KEY = 'sim_bosp_alsix_2027_v4';
 
 export function loadAppState(): AppState {
   try {
@@ -13,6 +16,10 @@ export function loadAppState(): AppState {
     if (!parsed || typeof parsed !== 'object' || !parsed.school || !parsed.meeting) {
       return defaults;
     }
+    const rawItems = Array.isArray(parsed.rkasItems)
+      ? parsed.rkasItems
+      : defaults.rkasItems;
+
     return {
       ...defaults,
       ...parsed,
@@ -30,15 +37,18 @@ export function loadAppState(): AppState {
       raporPendidikan: Array.isArray(parsed.raporPendidikan)
         ? parsed.raporPendidikan
         : defaults.raporPendidikan,
-      rkasItems: Array.isArray(parsed.rkasItems)
-        ? parsed.rkasItems
-        : defaults.rkasItems,
+      rkasItems: upgradeCachedRkasIfLegacy(rawItems, defaults.rkasItems),
       notulenAgendas: Array.isArray(parsed.notulenAgendas)
         ? parsed.notulenAgendas
         : defaults.notulenAgendas,
       calendarMilestones: Array.isArray(parsed.calendarMilestones)
         ? parsed.calendarMilestones
         : defaults.calendarMilestones,
+      strategicPlan: mergeStrategicPlan(parsed.strategicPlan),
+      realisasiReport: mergeRealisasiReport(parsed.realisasiReport, {
+        school: { ...defaults.school, ...parsed.school },
+        sisaDana2026: { ...defaults.sisaDana2026, ...parsed.sisaDana2026 },
+      }),
     };
   } catch {
     return createDefaultAppState();
