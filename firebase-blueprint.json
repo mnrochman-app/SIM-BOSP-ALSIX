@@ -1,0 +1,493 @@
+{
+  "entities": {
+    "AdminRegistry": {
+      "title": "AdminRegistry",
+      "description": "Daftar UID administrator BOSP tambahan yang diberikan akses oleh admin utama.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID Firebase Auth pengguna admin."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nama tampilan admin."
+        },
+        "grantedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID admin yang memberikan hak akses."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembuatan entri admin."
+        }
+      },
+      "required": ["uid", "displayName", "grantedByUid", "createdAt"]
+    },
+    "UserPublicProfile": {
+      "title": "UserPublicProfile",
+      "description": "Profil publik non-PII pengguna yang masuk ke SIM-BOSP ALSIX.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID pengguna Firebase Auth."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nama tampilan pengguna."
+        },
+        "avatarLetter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2,
+          "description": "Inisial avatar pengguna."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembuatan profil."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan profil terakhir."
+        }
+      },
+      "required": ["uid", "displayName", "avatarLetter", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Data PII pengguna (email) yang terisolasi dan hanya dapat dibaca pemilik atau admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID pengguna Firebase Auth."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 254,
+          "description": "Alamat email Google terverifikasi."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan terakhir."
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "WorkspaceMeta": {
+      "title": "WorkspaceMeta",
+      "description": "Metadata utama ruang kerja kolaboratif SIM-BOSP ALSIX.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Nama ruang kerja sekolah."
+        },
+        "tahunAnggaran": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 12,
+          "description": "Tahun anggaran aktif (misal 2027)."
+        },
+        "npsn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "NPSN satuan pendidikan."
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID pemilik pembuat workspace."
+        },
+        "seeded": {
+          "type": "boolean",
+          "description": "Status apakah data awal 13 kegiatan RKAS sudah diunggah."
+        },
+        "revision": {
+          "type": "integer",
+          "description": "Nomor revisi monotonic workspace."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID pengguna terakhir yang memperbarui workspace."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembuatan workspace."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan workspace terakhir."
+        }
+      },
+      "required": [
+        "name",
+        "tahunAnggaran",
+        "npsn",
+        "ownerId",
+        "seeded",
+        "revision",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceMember": {
+      "title": "WorkspaceMember",
+      "description": "Keanggotaan dan peran (admin/viewer) anggota Tim BOSP pada workspace tanpa PII email.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID Firebase Auth anggota."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nama tampilan anggota."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "viewer"],
+          "description": "Peran akses workspace."
+        },
+        "addedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID admin yang menambahkan anggota."
+        },
+        "inviteKey": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]+$",
+          "description": "Hash SHA-256 opsional dari undangan yang diklaim secara atomik."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp penambahan anggota."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan peran."
+        }
+      },
+      "required": ["uid", "displayName", "role", "addedByUid", "createdAt", "updatedAt"]
+    },
+    "WorkspaceInvite": {
+      "title": "WorkspaceInvite",
+      "description": "Undangan email terhash SHA-256 agar admin dapat memberikan akses sebelum anggota pertama kali login.",
+      "type": "object",
+      "properties": {
+        "inviteKey": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]+$",
+          "description": "Hash SHA-256 lowercase dari alamat email."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 254,
+          "description": "Email Google yang diundang (hanya terbaca oleh admin atau pemilik email terverifikasi)."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Nama label undangan."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "viewer"],
+          "description": "Peran yang diberikan ketika undangan diklaim."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "claimed", "revoked"],
+          "description": "Status undangan."
+        },
+        "claimedByUid": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "description": "UID pengguna yang telah mengklaim undangan (kosong jika pending)."
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID admin pembuat undangan."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembuatan undangan."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan status."
+        }
+      },
+      "required": [
+        "inviteKey",
+        "email",
+        "displayName",
+        "role",
+        "status",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceSection": {
+      "title": "WorkspaceSection",
+      "description": "Potongan modular data perencanaan SIM-BOSP (profile, meeting, reference, rkas, strategic, realisasiMeta) dalam format Map/List native.",
+      "type": "object",
+      "properties": {
+        "sectionId": {
+          "type": "string",
+          "enum": ["profile", "meeting", "reference", "rkas", "strategic", "realisasiMeta"],
+          "description": "Identitas slice data workspace."
+        },
+        "payload": {
+          "type": "object",
+          "description": "Objek Map native Firestore berisi field data section."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID pengguna terakhir yang mengubah section ini."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembuatan section."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan terakhir."
+        }
+      },
+      "required": ["sectionId", "payload", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "RealisasiEntryDoc": {
+      "title": "RealisasiEntryDoc",
+      "description": "Transaksi realisasi BOSP & SPJ individual dalam subcollection untuk skalabilitas bebas batas ukuran dokumen.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID entri realisasi."
+        },
+        "rkasItemId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Referensi opsional ke ID kegiatan RKAS."
+        },
+        "komponenBOSPId": {
+          "type": "integer",
+          "description": "Nomor komponen BOSP (1..12)."
+        },
+        "snpCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Kode Standar Nasional Pendidikan."
+        },
+        "kodeRekening": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Kode rekening belanja ARKAS."
+        },
+        "tanggal": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 16,
+          "description": "Tanggal transaksi YYYY-MM-DD."
+        },
+        "bulan": {
+          "type": "integer",
+          "description": "Bulan transaksi (1..12)."
+        },
+        "tahap": {
+          "type": "integer",
+          "description": "Tahap penyaluran BOSP (1 atau 2)."
+        },
+        "uraian": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Uraian transaksi belanja."
+        },
+        "rekanan": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Nama penyedia / rekanan / penerima."
+        },
+        "nomorBukti": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "description": "Nomor kuitansi / BKU / invoice SIPLah."
+        },
+        "jumlahRealisasi": {
+          "type": "number",
+          "description": "Nominal belanja bruto (Rupiah)."
+        },
+        "ppnDipungut": {
+          "type": "number",
+          "description": "Nominal PPN yang dipungut."
+        },
+        "pphDipungut": {
+          "type": "number",
+          "description": "Nominal PPh yang dipungut."
+        },
+        "statusPajak": {
+          "type": "string",
+          "enum": ["Lunas Setor (NTPN)", "Wajib Setor", "Bebas Pajak / SIPLah PMK 58"],
+          "description": "Status penyetoran pajak transaksi."
+        },
+        "ntpn": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Nomor Transaksi Penerimaan Negara opsional."
+        },
+        "kelengkapanSpj": {
+          "type": "boolean",
+          "description": "Apakah bukti fisik SPJ sudah lengkap."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["terealisasi", "proses"],
+          "description": "Status pencatatan realisasi."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID pengguna pengubah terakhir."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembuatan entri."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan terakhir."
+        }
+      },
+      "required": [
+        "id",
+        "komponenBOSPId",
+        "snpCode",
+        "kodeRekening",
+        "tanggal",
+        "bulan",
+        "tahap",
+        "uraian",
+        "rekanan",
+        "nomorBukti",
+        "jumlahRealisasi",
+        "ppnDipungut",
+        "pphDipungut",
+        "statusPajak",
+        "kelengkapanSpj",
+        "status",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRegistry" },
+      "description": "Daftar UID admin BOSP yang berwenang penuh atas seluruh workspace dan manajemen anggota."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserPublicProfile" },
+      "description": "Profil publik non-PII pengguna yang pernah masuk via Google Sign-In."
+    },
+    "/users/{uid}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Data email PII pengguna terisolasi, hanya dapat diakses oleh pemilik UID atau admin."
+    },
+    "/workspaces/{workspaceId}": {
+      "schema": { "$ref": "#/entities/WorkspaceMeta" },
+      "description": "Dokumen induk ruang kerja kolaboratif SIM-BOSP ALSIX (ID default: alsix-2027)."
+    },
+    "/workspaces/{workspaceId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/WorkspaceMember" },
+      "description": "Daftar anggota dan peran akses (admin/viewer) tanpa email/PII."
+    },
+    "/workspaces/{workspaceId}/invites/{inviteKey}": {
+      "schema": { "$ref": "#/entities/WorkspaceInvite" },
+      "description": "Daftar undangan anggota berbasis hash SHA-256 email yang dikelola admin."
+    },
+    "/workspaces/{workspaceId}/sections/{sectionId}": {
+      "schema": { "$ref": "#/entities/WorkspaceSection" },
+      "description": "Slice data perencanaan RKAS/ARKAS/RKT/RKJM/Rapor/Notulen yang disinkronkan real-time."
+    },
+    "/workspaces/{workspaceId}/realisasiEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/RealisasiEntryDoc" },
+      "description": "Entri transaksi realisasi belanja dan SPJ yang berkembang sepanjang tahun anggaran."
+    }
+  }
+}

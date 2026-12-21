@@ -3,9 +3,11 @@ import {
   AlertCircle,
   ArrowRight,
   CheckCircle2,
+  Cloud,
   Eye,
   EyeOff,
   FileCheck2,
+  Loader2,
   Lock,
   Shield,
   ShieldCheck,
@@ -23,9 +25,18 @@ import { SchoolCrest } from './SchoolCrest';
 interface LoginPageProps {
   school: SchoolProfile;
   onLogin: (session: UserSession) => void;
+  onGoogleSignIn?: () => Promise<void>;
+  googleBusy?: boolean;
+  googleError?: string | null;
 }
 
-export const LoginPage: React.FC<LoginPageProps> = ({ school, onLogin }) => {
+export const LoginPage: React.FC<LoginPageProps> = ({
+  school,
+  onLogin,
+  onGoogleSignIn,
+  googleBusy = false,
+  googleError = null,
+}) => {
   const [selectedRole, setSelectedRole] = useState<UserRole>('admin');
   const [username, setUsername] = useState(PRESET_ACCOUNTS.admin.username);
   const [password, setPassword] = useState(PRESET_ACCOUNTS.admin.defaultPasswordHint);
@@ -202,9 +213,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ school, onLogin }) => {
                     Silakan masukkan kredensial atau gunakan tombol cepat untuk masuk.
                   </p>
                 </div>
-                <div className="hidden sm:block text-right">
+                <div className="hidden sm:block text-right shrink-0">
                   <span
-                    className={`inline-block px-2.5 py-1 rounded-full text-xs font-bold ${
+                    className={`inline-block px-2.5 py-1 rounded-full text-xs font-bold whitespace-nowrap ${
                       selectedRole === 'admin'
                         ? 'bg-emerald-100 text-emerald-800'
                         : 'bg-sky-100 text-sky-800'
@@ -215,13 +226,45 @@ export const LoginPage: React.FC<LoginPageProps> = ({ school, onLogin }) => {
                 </div>
               </div>
 
-              {errorMessage && (
+              {(errorMessage || googleError) && (
                 <div
                   role="alert"
                   className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-900 flex items-start gap-2.5"
                 >
                   <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
-                  <p>{errorMessage}</p>
+                  <p>{errorMessage || googleError}</p>
+                </div>
+              )}
+
+              {onGoogleSignIn && (
+                <div className="mb-5 space-y-3">
+                  <button
+                    type="button"
+                    disabled={googleBusy}
+                    onClick={() => void onGoogleSignIn()}
+                    className="w-full inline-flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl bg-[#065F46] hover:bg-emerald-900 text-white font-semibold text-sm transition-colors shadow-md disabled:opacity-60"
+                  >
+                    {googleBusy ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Cloud className="w-4 h-4" />
+                    )}
+                    <span>
+                      {googleBusy
+                        ? 'Menghubungkan ke Google...'
+                        : 'Masuk dengan Google (Sinkronisasi Cloud)'}
+                    </span>
+                  </button>
+                  <p className="text-[11px] text-slate-500 text-center">
+                    Data otomatis tersimpan di Firebase Firestore &amp; tersinkron di semua perangkat.
+                  </p>
+                  <div className="relative flex items-center py-1">
+                    <div className="flex-grow border-t border-slate-200" />
+                    <span className="shrink mx-3 text-[11px] font-medium text-slate-400">
+                      atau mode lokal (tanpa cloud)
+                    </span>
+                    <div className="flex-grow border-t border-slate-200" />
+                  </div>
                 </div>
               )}
 

@@ -1,0 +1,565 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // 1. GLOBAL SAFETY NET (DEFAULT DENY)
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // 2. CORE SECURITY PRIMITIVES
+    // =========================================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidInviteKey(key) {
+      return key is string &&
+        key.size() == 64 &&
+        key.matches('^[a-f0-9]+$');
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() >= 1 && val.size() <= maxLen;
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidEmail(val) {
+      return val is string &&
+        val.size() >= 5 &&
+        val.size() <= 254 &&
+        val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email == 'mnrochman@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function workspaceExists(workspaceId) {
+      return exists(/databases/$(database)/documents/workspaces/$(workspaceId));
+    }
+
+    function memberPath(workspaceId, uid) {
+      return /databases/$(database)/documents/workspaces/$(workspaceId)/members/$(uid);
+    }
+
+    function invitePath(workspaceId, inviteKey) {
+      return /databases/$(database)/documents/workspaces/$(workspaceId)/invites/$(inviteKey);
+    }
+
+    function isWorkspaceMember(workspaceId) {
+      return isAdmin() || (
+        isVerifiedUser() &&
+        workspaceExists(workspaceId) &&
+        exists(memberPath(workspaceId, request.auth.uid))
+      );
+    }
+
+    function isWorkspaceAdmin(workspaceId) {
+      return isAdmin() || (
+        isVerifiedUser() &&
+        workspaceExists(workspaceId) &&
+        exists(memberPath(workspaceId, request.auth.uid)) &&
+        get(memberPath(workspaceId, request.auth.uid)).data.role == 'admin'
+      );
+    }
+
+    // =========================================================================
+    // 3. VALIDATION BLUEPRINTS (ANTI-UPDATE-GAP — NO resource / diff())
+    // =========================================================================
+    function isValidAdminRegistry(data, docId) {
+      return data.keys().hasAll(['uid', 'displayName', 'grantedByUid', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'grantedByUid', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.uid == docId &&
+        isNonEmptyString(data.displayName, 120) &&
+        isValidId(data.grantedByUid) &&
+        data.grantedByUid == request.auth.uid &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserPublicProfile(data, docId) {
+      return data.keys().hasAll(['uid', 'displayName', 'avatarLetter', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'avatarLetter', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == docId &&
+        isNonEmptyString(data.displayName, 120) &&
+        isNonEmptyString(data.avatarLetter, 2) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, docId) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == docId &&
+        isValidEmail(data.email) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceMeta(data) {
+      return data.keys().hasAll([
+          'name', 'tahunAnggaran', 'npsn', 'ownerId', 'seeded',
+          'revision', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'name', 'tahunAnggaran', 'npsn', 'ownerId', 'seeded',
+          'revision', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isNonEmptyString(data.name, 160) &&
+        data.tahunAnggaran is string &&
+        data.tahunAnggaran.size() >= 4 &&
+        data.tahunAnggaran.size() <= 12 &&
+        isNonEmptyString(data.npsn, 32) &&
+        isValidId(data.ownerId) &&
+        data.seeded is bool &&
+        data.revision is int &&
+        data.revision >= 0 &&
+        isValidId(data.updatedByUid) &&
+        data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceMember(data, docId) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'addedByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'role', 'addedByUid', 'inviteKey', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == docId &&
+        isNonEmptyString(data.displayName, 120) &&
+        data.role in ['admin', 'viewer'] &&
+        isValidId(data.addedByUid) &&
+        (!('inviteKey' in data) || isValidInviteKey(data.inviteKey)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceInvite(data, docId) {
+      return data.keys().hasAll([
+          'inviteKey', 'email', 'displayName', 'role', 'status',
+          'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'inviteKey', 'email', 'displayName', 'role', 'status',
+          'claimedByUid', 'createdByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidInviteKey(data.inviteKey) &&
+        data.inviteKey == docId &&
+        isValidEmail(data.email) &&
+        isNonEmptyString(data.displayName, 120) &&
+        data.role in ['admin', 'viewer'] &&
+        data.status in ['pending', 'claimed', 'revoked'] &&
+        (!('claimedByUid' in data) || isBoundedString(data.claimedByUid, 128)) &&
+        isValidId(data.createdByUid) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSectionPayload(sectionId, payload) {
+      return payload is map &&
+        payload.size() <= 50 &&
+        (
+          (sectionId == 'rkas' &&
+            payload.keys().hasAll(['items']) &&
+            payload.keys().hasOnly(['items']) &&
+            payload.items is list &&
+            payload.items.size() <= 300 &&
+            (payload.items.size() == 0 || payload.items[0] is map)) ||
+          (sectionId == 'realisasiMeta' &&
+            payload.keys().hasOnly([
+              'nomorSptjmTahap1', 'nomorSptjmTahap2',
+              'tanggalSptjmTahap1', 'tanggalSptjmTahap2',
+              'danaDiterimaTahap1', 'danaDiterimaTahap2',
+              'bungaJasaGiroBerjalan', 'pajakJasaGiroSetor',
+              'checklistDoneIds'
+            ]) &&
+            (!('checklistDoneIds' in payload) || (
+              payload.checklistDoneIds is list &&
+              payload.checklistDoneIds.size() <= 200 &&
+              (payload.checklistDoneIds.size() == 0 || payload.checklistDoneIds[0] is string)
+            ))) ||
+          (sectionId == 'profile' &&
+            payload.keys().hasAll(['school', 'sisaDana2026', 'manualChecklist']) &&
+            payload.keys().hasOnly(['school', 'sisaDana2026', 'manualChecklist']) &&
+            payload.school is map &&
+            payload.sisaDana2026 is map &&
+            payload.manualChecklist is map) ||
+          (sectionId == 'meeting' &&
+            payload.keys().hasAll(['meeting', 'participants', 'notulenAgendas', 'calendarMilestones']) &&
+            payload.keys().hasOnly(['meeting', 'participants', 'notulenAgendas', 'calendarMilestones']) &&
+            payload.meeting is map &&
+            payload.participants is list &&
+            payload.participants.size() <= 150 &&
+            payload.notulenAgendas is list &&
+            payload.notulenAgendas.size() <= 100 &&
+            payload.calendarMilestones is list &&
+            payload.calendarMilestones.size() <= 100) ||
+          (sectionId == 'reference' &&
+            payload.keys().hasAll(['staff', 'raporPendidikan']) &&
+            payload.keys().hasOnly(['staff', 'raporPendidikan']) &&
+            payload.staff is list &&
+            payload.staff.size() <= 200 &&
+            payload.raporPendidikan is list &&
+            payload.raporPendidikan.size() <= 50) ||
+          (sectionId == 'strategic' &&
+            payload.keys().hasAll(['strategicPlan']) &&
+            payload.keys().hasOnly(['strategicPlan']) &&
+            payload.strategicPlan is map)
+        );
+    }
+
+    function isValidWorkspaceSection(data, docId) {
+      return data.keys().hasAll(['sectionId', 'payload', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['sectionId', 'payload', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        data.sectionId in ['profile', 'meeting', 'reference', 'rkas', 'strategic', 'realisasiMeta'] &&
+        data.sectionId == docId &&
+        isValidSectionPayload(docId, data.payload) &&
+        isValidId(data.updatedByUid) &&
+        data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRealisasiEntry(data, docId) {
+      return data.keys().hasAll([
+          'id', 'komponenBOSPId', 'snpCode', 'kodeRekening', 'tanggal',
+          'bulan', 'tahap', 'uraian', 'rekanan', 'nomorBukti',
+          'jumlahRealisasi', 'ppnDipungut', 'pphDipungut', 'statusPajak',
+          'kelengkapanSpj', 'status', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'rkasItemId', 'komponenBOSPId', 'snpCode', 'kodeRekening', 'tanggal',
+          'bulan', 'tahap', 'uraian', 'rekanan', 'nomorBukti',
+          'jumlahRealisasi', 'ppnDipungut', 'pphDipungut', 'statusPajak',
+          'ntpn', 'kelengkapanSpj', 'status', 'updatedByUid', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.id == docId &&
+        (!('rkasItemId' in data) || isBoundedString(data.rkasItemId, 128)) &&
+        data.komponenBOSPId is int &&
+        data.komponenBOSPId >= 1 &&
+        data.komponenBOSPId <= 12 &&
+        isNonEmptyString(data.snpCode, 32) &&
+        isNonEmptyString(data.kodeRekening, 64) &&
+        data.tanggal is string &&
+        data.tanggal.size() >= 8 &&
+        data.tanggal.size() <= 16 &&
+        data.bulan is int &&
+        data.bulan >= 1 &&
+        data.bulan <= 12 &&
+        data.tahap in [1, 2] &&
+        isNonEmptyString(data.uraian, 400) &&
+        isBoundedString(data.rekanan, 200) &&
+        isBoundedString(data.nomorBukti, 100) &&
+        data.jumlahRealisasi is number &&
+        data.jumlahRealisasi >= 0 &&
+        data.jumlahRealisasi <= 10000000000 &&
+        data.ppnDipungut is number &&
+        data.ppnDipungut >= 0 &&
+        data.ppnDipungut <= 1000000000 &&
+        data.pphDipungut is number &&
+        data.pphDipungut >= 0 &&
+        data.pphDipungut <= 1000000000 &&
+        data.statusPajak in ['Lunas Setor (NTPN)', 'Wajib Setor', 'Bebas Pajak / SIPLah PMK 58'] &&
+        (!('ntpn' in data) || isBoundedString(data.ntpn, 64)) &&
+        data.kelengkapanSpj is bool &&
+        data.status in ['terealisasi', 'proses'] &&
+        isValidId(data.updatedByUid) &&
+        data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // 4. ADMIN REGISTRY (/admins/{uid})
+    // =========================================================================
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() &&
+        isValidId(uid) &&
+        isValidAdminRegistry(incoming(), uid) &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // =========================================================================
+    // 5. USERS & ISOLATED PII (/users/{uid} & /users/{uid}/private/info)
+    // =========================================================================
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isOwner(uid) &&
+        isValidId(uid) &&
+        isValidUserPublicProfile(incoming(), uid) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isOwner(uid) &&
+        isValidId(uid) &&
+        isValidUserPublicProfile(incoming(), uid) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'avatarLetter', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(uid);
+
+      match /private/info {
+        allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+        allow list: if false;
+        allow create: if isOwner(uid) &&
+          isValidId(uid) &&
+          isValidUserPrivateInfo(incoming(), uid) &&
+          incoming().email == request.auth.token.email &&
+          incoming().updatedAt == request.time;
+        allow update: if isOwner(uid) &&
+          isValidId(uid) &&
+          isValidUserPrivateInfo(incoming(), uid) &&
+          incoming().uid == existing().uid &&
+          incoming().email == request.auth.token.email &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+        allow delete: if isAdmin() && isValidId(uid);
+      }
+    }
+
+    // =========================================================================
+    // 6. WORKSPACES (/workspaces/{workspaceId})
+    // =========================================================================
+    match /workspaces/{workspaceId} {
+      allow get: if isValidId(workspaceId) && isWorkspaceMember(workspaceId);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+        isValidId(workspaceId) &&
+        isValidWorkspaceMeta(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser() &&
+        isValidId(workspaceId) &&
+        isValidWorkspaceMeta(incoming()) &&
+        isWorkspaceAdmin(workspaceId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().revision >= existing().revision &&
+        (
+          (incoming().diff(existing()).affectedKeys().hasOnly(['name', 'tahunAnggaran', 'npsn', 'revision', 'updatedByUid', 'updatedAt'])) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'revision', 'updatedByUid', 'updatedAt'])) ||
+          (incoming().diff(existing()).affectedKeys().hasOnly(['revision', 'updatedByUid', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(workspaceId);
+
+      // -----------------------------------------------------------------------
+      // 6a. MEMBERS (/workspaces/{workspaceId}/members/{memberUid})
+      // -----------------------------------------------------------------------
+      match /members/{memberUid} {
+        allow get: if isValidId(workspaceId) &&
+          isValidId(memberUid) &&
+          (isOwner(memberUid) || isWorkspaceAdmin(workspaceId));
+
+        allow list: if isValidId(workspaceId) && isWorkspaceAdmin(workspaceId);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(workspaceId) &&
+          isValidId(memberUid) &&
+          isValidWorkspaceMember(incoming(), memberUid) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          workspaceExists(workspaceId) &&
+          (
+            (isWorkspaceAdmin(workspaceId) && incoming().addedByUid == request.auth.uid) ||
+            (isOwner(memberUid) &&
+              'inviteKey' in incoming() &&
+              isValidInviteKey(incoming().inviteKey) &&
+              exists(invitePath(workspaceId, incoming().inviteKey)) &&
+              get(invitePath(workspaceId, incoming().inviteKey)).data.status == 'pending' &&
+              get(invitePath(workspaceId, incoming().inviteKey)).data.email == request.auth.token.email &&
+              get(invitePath(workspaceId, incoming().inviteKey)).data.role == incoming().role &&
+              incoming().addedByUid == get(invitePath(workspaceId, incoming().inviteKey)).data.createdByUid &&
+              getAfter(invitePath(workspaceId, incoming().inviteKey)).data.status == 'claimed' &&
+              getAfter(invitePath(workspaceId, incoming().inviteKey)).data.claimedByUid == request.auth.uid)
+          );
+
+        allow update: if isVerifiedUser() &&
+          isValidId(workspaceId) &&
+          isValidId(memberUid) &&
+          isValidWorkspaceMember(incoming(), memberUid) &&
+          isWorkspaceAdmin(workspaceId) &&
+          incoming().uid == existing().uid &&
+          incoming().addedByUid == existing().addedByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'updatedAt']);
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(workspaceId) &&
+          isValidId(memberUid) &&
+          isWorkspaceAdmin(workspaceId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 6b. INVITES (/workspaces/{workspaceId}/invites/{inviteKey})
+      // -----------------------------------------------------------------------
+      match /invites/{inviteKey} {
+        allow get: if isValidId(workspaceId) &&
+          isValidInviteKey(inviteKey) &&
+          (
+            isAdmin() ||
+            (isVerifiedUser() && existing().email == request.auth.token.email)
+          );
+
+        allow list: if isAdmin();
+
+        allow create: if isVerifiedUser() &&
+          isValidId(workspaceId) &&
+          isValidInviteKey(inviteKey) &&
+          isValidWorkspaceInvite(incoming(), inviteKey) &&
+          isAdmin() &&
+          workspaceExists(workspaceId) &&
+          incoming().status == 'pending' &&
+          incoming().createdByUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedUser() &&
+          isValidId(workspaceId) &&
+          isValidInviteKey(inviteKey) &&
+          isValidWorkspaceInvite(incoming(), inviteKey) &&
+          incoming().inviteKey == existing().inviteKey &&
+          incoming().email == existing().email &&
+          incoming().createdByUid == existing().createdByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            // Action: Admin edits role/displayName/status
+            (isAdmin() &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'status', 'updatedAt'])) ||
+            // Action: Pending invite atomically claimed by verified matching email owner
+            (existing().status == 'pending' &&
+              existing().email == request.auth.token.email &&
+              incoming().status == 'claimed' &&
+              incoming().role == existing().role &&
+              incoming().claimedByUid == request.auth.uid &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'claimedByUid', 'updatedAt']) &&
+              getAfter(memberPath(workspaceId, request.auth.uid)).data.role == existing().role &&
+              getAfter(memberPath(workspaceId, request.auth.uid)).data.uid == request.auth.uid)
+          );
+
+        allow delete: if isAdmin() && isValidId(workspaceId) && isValidInviteKey(inviteKey);
+      }
+
+      // -----------------------------------------------------------------------
+      // 6c. SECTIONS (/workspaces/{workspaceId}/sections/{sectionId})
+      // -----------------------------------------------------------------------
+      match /sections/{sectionId} {
+        allow get: if isValidId(workspaceId) &&
+          isValidId(sectionId) &&
+          isWorkspaceMember(workspaceId);
+
+        allow list: if isValidId(workspaceId) && isWorkspaceMember(workspaceId);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(workspaceId) &&
+          isValidId(sectionId) &&
+          isValidWorkspaceSection(incoming(), sectionId) &&
+          isWorkspaceAdmin(workspaceId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedUser() &&
+          isValidId(workspaceId) &&
+          isValidId(sectionId) &&
+          isValidWorkspaceSection(incoming(), sectionId) &&
+          isWorkspaceAdmin(workspaceId) &&
+          incoming().sectionId == existing().sectionId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['payload', 'updatedByUid', 'updatedAt']);
+
+        allow delete: if isAdmin() && isValidId(workspaceId) && isValidId(sectionId);
+      }
+
+      // -----------------------------------------------------------------------
+      // 6d. REALISASI ENTRIES (/workspaces/{workspaceId}/realisasiEntries/{entryId})
+      // -----------------------------------------------------------------------
+      match /realisasiEntries/{entryId} {
+        allow get: if isValidId(workspaceId) &&
+          isValidId(entryId) &&
+          isWorkspaceMember(workspaceId);
+
+        allow list: if isValidId(workspaceId) && isWorkspaceMember(workspaceId);
+
+        allow create: if isVerifiedUser() &&
+          isValidId(workspaceId) &&
+          isValidId(entryId) &&
+          isValidRealisasiEntry(incoming(), entryId) &&
+          isWorkspaceAdmin(workspaceId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isVerifiedUser() &&
+          isValidId(workspaceId) &&
+          isValidId(entryId) &&
+          isValidRealisasiEntry(incoming(), entryId) &&
+          isWorkspaceAdmin(workspaceId) &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'rkasItemId', 'komponenBOSPId', 'snpCode', 'kodeRekening', 'tanggal',
+            'bulan', 'tahap', 'uraian', 'rekanan', 'nomorBukti',
+            'jumlahRealisasi', 'ppnDipungut', 'pphDipungut', 'statusPajak',
+            'ntpn', 'kelengkapanSpj', 'status', 'updatedByUid', 'updatedAt'
+          ]);
+
+        allow delete: if isVerifiedUser() &&
+          isValidId(workspaceId) &&
+          isValidId(entryId) &&
+          isWorkspaceAdmin(workspaceId);
+      }
+    }
+  }
+}

@@ -6,6 +6,7 @@ import { exportStateAsJson, validateImportedJson } from '../utils/storage';
 interface Module6SettingsBackupProps {
   state: AppState;
   userRole?: UserRole;
+  cloudSyncNode?: React.ReactNode;
   onUpdateSchool: (patch: Partial<SchoolProfile>) => void;
   onUpdateStaff: (staff: StaffMember[]) => void;
   onImportState: (nextState: AppState) => void;
@@ -16,6 +17,7 @@ interface Module6SettingsBackupProps {
 export const Module6SettingsBackup: React.FC<Module6SettingsBackupProps> = ({
   state,
   userRole = 'admin',
+  cloudSyncNode,
   onUpdateSchool,
   onUpdateStaff,
   onImportState,
@@ -124,6 +126,8 @@ export const Module6SettingsBackup: React.FC<Module6SettingsBackupProps> = ({
           )}
         </div>
       )}
+
+      {cloudSyncNode}
 
       {/* Profil Satuan Pendidikan */}
       <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">

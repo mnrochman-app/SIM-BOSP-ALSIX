@@ -1,5 +1,20 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, CheckCircle2, Download, Eye, FileText, LogOut, ShieldCheck, Upload, X } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Cloud,
+  CloudOff,
+  Download,
+  Eye,
+  FileText,
+  Loader2,
+  LogOut,
+  ShieldCheck,
+  Upload,
+  X,
+} from 'lucide-react';
+import { CloudSyncPanel, CloudSyncStatus } from './components/CloudSyncPanel';
 import { LoginPage } from './components/LoginPage';
 import { Module1Dashboard } from './components/Module1Dashboard';
 import { Module2MasterData } from './components/Module2MasterData';
@@ -10,9 +25,25 @@ import { Module6SettingsBackup } from './components/Module6SettingsBackup';
 import { Module7Reporting } from './components/Module7Reporting';
 import { Sidebar } from './components/Sidebar';
 import {
+  auth,
+  getQuotaUpgradeUrl,
+  googleProvider,
+  isQuotaExceededError,
+} from './firebase';
+import {
+  fetchWorkspaceMeta,
+  pushDirtyChanges,
+  resolveWorkspaceAccess,
+  seedOrOverwriteWorkspace,
+  subscribeWorkspaceCloud,
+  syncUserProfile,
+} from './services/firestoreService';
+import {
   AppState,
   DocumentTabId,
   ModuleId,
+  RealisasiEntry,
+  UserRole,
   UserSession,
 } from './types';
 import {
@@ -25,6 +56,13 @@ import {
   computeAuditReadiness,
   validateRkasCompliance,
 } from './utils/calculations';
+import {
+  assembleStateFromSections,
+  diffRealisasiEntries,
+  getDirtySectionIds,
+  SectionId,
+  splitStateIntoSections,
+} from './utils/cloudSync';
 import {
   exportStateAsJson,
   loadAppState,
@@ -60,17 +98,324 @@ export const App: React.FC = () => {
   const [aiAgendaId, setAiAgendaId] = useState<string | undefined>(undefined);
   const [aiRkasIdea, setAiRkasIdea] = useState<string | undefined>(undefined);
 
+  // Firebase Auth & Firestore real-time cloud sync state
+  const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [cloudStatus, setCloudStatus] = useState<CloudSyncStatus>('disconnected');
+  const [cloudRole, setCloudRole] = useState<UserRole | null>(null);
+  const [isGlobalAdmin, setIsGlobalAdmin] = useState(false);
+  const [cloudError, setCloudError] = useState<string | null>(null);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [googleBusy, setGoogleBusy] = useState(false);
+
+  const stateRef = useRef<AppState>(state);
+  const unsubCloudRef = useRef<(() => void) | null>(null);
+  const remoteSectionsRef = useRef<Partial<Record<SectionId, Record<string, unknown>>>>({});
+  const remoteEntriesRef = useRef<RealisasiEntry[] | undefined>(undefined);
+  const existingSectionIdsRef = useRef<Set<SectionId>>(new Set());
+  const existingEntryIdsRef = useRef<Set<string>>(new Set());
+  const workspaceExistsRef = useRef<boolean>(false);
+  const sectionFingerprintsRef = useRef<Partial<Record<SectionId, string>>>({});
+  const entryFingerprintsRef = useRef<Map<string, string>>(new Map());
+  const cloudHydratedRef = useRef<boolean>(false);
+  const saveTimerRef = useRef<number | null>(null);
+
   useEffect(() => {
+    stateRef.current = state;
     saveAppState(state);
   }, [state]);
 
+  const stopCloudSubscription = useCallback(() => {
+    if (unsubCloudRef.current) {
+      unsubCloudRef.current();
+      unsubCloudRef.current = null;
+    }
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    cloudHydratedRef.current = false;
+  }, []);
+
+  const connectWorkspaceForUser = useCallback(
+    async (user: User) => {
+      stopCloudSubscription();
+      setCloudStatus('connecting');
+      setCloudError(null);
+
+      try {
+        await syncUserProfile(user);
+        const access = await resolveWorkspaceAccess(user);
+
+        if (!access.authorized) {
+          setCloudRole(null);
+          setIsGlobalAdmin(false);
+          setCloudStatus('unauthorized');
+          setCloudError(
+            access.reason === 'unverified'
+              ? 'Email Google Anda belum terverifikasi.'
+              : 'Akun Google ini belum terdaftar sebagai anggota workspace.'
+          );
+          return;
+        }
+
+        setCloudRole(access.role);
+        setIsGlobalAdmin(access.isGlobalAdmin);
+
+        // Reflect verified cloud role into active session if missing or mismatched
+        const googleSession: UserSession = {
+          username: user.email || user.uid,
+          name: user.displayName || user.email?.split('@')[0] || 'Pengguna Google',
+          role: access.role,
+          roleLabel:
+            access.role === 'admin'
+              ? 'Admin Tim BOSP (Cloud)'
+              : 'Viewer Sekolah (Cloud)',
+          institution: stateRef.current.school.namaSekolah,
+          avatarLetter: (user.displayName || user.email || 'U')
+            .trim()
+            .charAt(0)
+            .toUpperCase(),
+          loggedInAt: new Date().toISOString(),
+        };
+        setStoredSession(googleSession);
+        setSession(googleSession);
+
+        const meta = await fetchWorkspaceMeta();
+        workspaceExistsRef.current = Boolean(meta);
+
+        if (!meta || !meta.seeded) {
+          setCloudStatus('needs-seed');
+          return;
+        }
+
+        let gotSections = false;
+        let gotEntries = false;
+
+        const applyRemoteSnapshot = () => {
+          if (!gotSections) return;
+          const assembled = assembleStateFromSections(
+            stateRef.current,
+            remoteSectionsRef.current,
+            gotEntries ? remoteEntriesRef.current : undefined
+          );
+          const { sections, realisasiEntries } = splitStateIntoSections(assembled);
+          sectionFingerprintsRef.current = getDirtySectionIds(
+            sections,
+            {}
+          ).nextFingerprints;
+          entryFingerprintsRef.current = diffRealisasiEntries(
+            realisasiEntries,
+            new Map()
+          ).nextFingerprints;
+          cloudHydratedRef.current = true;
+          setState(assembled);
+          setLastSyncedAt(new Date().toISOString());
+          setCloudStatus('synced');
+        };
+
+        unsubCloudRef.current = subscribeWorkspaceCloud({
+          onMeta: (nextMeta) => {
+            workspaceExistsRef.current = Boolean(nextMeta);
+            if (!nextMeta || !nextMeta.seeded) {
+              cloudHydratedRef.current = false;
+              setCloudStatus('needs-seed');
+            }
+          },
+          onSections: (nextSections, existingIds) => {
+            remoteSectionsRef.current = nextSections;
+            existingSectionIdsRef.current = existingIds;
+            gotSections = true;
+            applyRemoteSnapshot();
+          },
+          onRealisasiEntries: (entries, existingIds) => {
+            remoteEntriesRef.current = entries;
+            existingEntryIdsRef.current = existingIds;
+            gotEntries = true;
+            applyRemoteSnapshot();
+          },
+          onError: (err, op, path) => {
+            if (isQuotaExceededError(err)) {
+              setCloudStatus('quota-exceeded');
+              setCloudError(
+                `Kuota harian Firestore tercapai saat ${op} (${path}). Buka ${getQuotaUpgradeUrl()}`
+              );
+            } else {
+              const msg = err instanceof Error ? err.message : String(err);
+              setCloudStatus('error');
+              setCloudError(`Sinkronisasi Firestore gagal (${op} ${path}): ${msg}`);
+            }
+          },
+        });
+      } catch (err) {
+        if (isQuotaExceededError(err)) {
+          setCloudStatus('quota-exceeded');
+          setCloudError('Kuota harian Firestore telah tercapai.');
+        } else {
+          const msg = err instanceof Error ? err.message : String(err);
+          setCloudStatus('error');
+          setCloudError(msg);
+        }
+      }
+    },
+    [stopCloudSubscription]
+  );
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, (user) => {
+      setFirebaseUser(user);
+      setAuthReady(true);
+      if (user) {
+        void connectWorkspaceForUser(user);
+      } else {
+        stopCloudSubscription();
+        setCloudStatus('disconnected');
+        setCloudRole(null);
+        setIsGlobalAdmin(false);
+        setCloudError(null);
+      }
+    });
+    return () => {
+      unsub();
+      stopCloudSubscription();
+    };
+  }, [connectWorkspaceForUser, stopCloudSubscription]);
+
+  // Debounced (>= 1.5s) dirty-only writes to Firestore; skips no-ops & remote echoes
+  useEffect(() => {
+    if (
+      !authReady ||
+      !firebaseUser ||
+      cloudRole !== 'admin' ||
+      !cloudHydratedRef.current ||
+      (cloudStatus !== 'synced' && cloudStatus !== 'saving')
+    ) {
+      return;
+    }
+
+    const { sections, realisasiEntries } = splitStateIntoSections(state);
+    const sectionDiff = getDirtySectionIds(sections, sectionFingerprintsRef.current);
+    const entryDiff = diffRealisasiEntries(
+      realisasiEntries,
+      entryFingerprintsRef.current
+    );
+
+    if (
+      sectionDiff.dirty.length === 0 &&
+      entryDiff.upserts.length === 0 &&
+      entryDiff.deletes.length === 0
+    ) {
+      return;
+    }
+
+    if (saveTimerRef.current !== null) {
+      window.clearTimeout(saveTimerRef.current);
+    }
+
+    setCloudStatus('saving');
+    saveTimerRef.current = window.setTimeout(() => {
+      saveTimerRef.current = null;
+      const dirtyPayloads = sectionDiff.dirty.map((id) => ({
+        id,
+        payload: sections[id],
+      }));
+      void pushDirtyChanges(
+        firebaseUser,
+        dirtyPayloads,
+        existingSectionIdsRef.current,
+        entryDiff.upserts,
+        entryDiff.deletes,
+        existingEntryIdsRef.current
+      )
+        .then(() => {
+          sectionFingerprintsRef.current = sectionDiff.nextFingerprints;
+          entryFingerprintsRef.current = entryDiff.nextFingerprints;
+          dirtyPayloads.forEach((d) => existingSectionIdsRef.current.add(d.id));
+          entryDiff.upserts.forEach((u) => existingEntryIdsRef.current.add(u.id));
+          entryDiff.deletes.forEach((id) => existingEntryIdsRef.current.delete(id));
+          setLastSyncedAt(new Date().toISOString());
+          setCloudStatus('synced');
+          setCloudError(null);
+        })
+        .catch((err) => {
+          if (isQuotaExceededError(err)) {
+            setCloudStatus('quota-exceeded');
+            setCloudError('Kuota harian Firestore tercapai saat menyimpan perubahan.');
+          } else {
+            const msg = err instanceof Error ? err.message : String(err);
+            setCloudStatus('error');
+            setCloudError(msg);
+          }
+        });
+    }, 1500);
+  }, [state, authReady, firebaseUser, cloudRole, cloudStatus]);
+
+  const handleGoogleSignIn = async () => {
+    setGoogleBusy(true);
+    setCloudError(null);
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      if (!msg.includes('popup-closed-by-user')) {
+        setCloudError(`Gagal masuk dengan Google: ${msg}`);
+      }
+    } finally {
+      setGoogleBusy(false);
+    }
+  };
+
+  const handleGoogleSignOut = async () => {
+    stopCloudSubscription();
+    await signOut(auth);
+    setCloudStatus('disconnected');
+    setCloudRole(null);
+    setIsGlobalAdmin(false);
+    setCloudError(null);
+  };
+
+  const handleSeedOrForcePush = async () => {
+    if (!firebaseUser) return;
+    setCloudStatus('saving');
+    setCloudError(null);
+    try {
+      await seedOrOverwriteWorkspace(
+        firebaseUser,
+        stateRef.current,
+        workspaceExistsRef.current,
+        existingSectionIdsRef.current,
+        existingEntryIdsRef.current
+      );
+      workspaceExistsRef.current = true;
+      await connectWorkspaceForUser(firebaseUser);
+      setImportBanner({
+        type: 'success',
+        message: `Data (${stateRef.current.rkasItems.length} kegiatan RKAS, jadwal ARKAS, RKT, RKJM & laporan) berhasil disinkronkan ke Firebase Firestore.`,
+      });
+    } catch (err) {
+      if (isQuotaExceededError(err)) {
+        setCloudStatus('quota-exceeded');
+        setCloudError('Kuota harian Firestore tercapai saat inisialisasi data.');
+      } else {
+        setCloudStatus('error');
+        setCloudError(err instanceof Error ? err.message : String(err));
+      }
+    }
+  };
+
   const handleLogout = () => {
+    if (firebaseUser) {
+      void handleGoogleSignOut();
+    }
     removeStoredSession();
     setSession(null);
   };
 
   const handleSwitchRole = () => {
     if (!session) return;
+    if (firebaseUser && cloudRole === 'viewer') {
+      return;
+    }
     const nextRole = session.role === 'admin' ? 'viewer' : 'admin';
     const nextSession = createSessionForRole(nextRole);
     setStoredSession(nextSession);
@@ -122,6 +467,9 @@ export const App: React.FC = () => {
           setStoredSession(newSession);
           setSession(newSession);
         }}
+        onGoogleSignIn={handleGoogleSignIn}
+        googleBusy={googleBusy}
+        googleError={cloudError}
       />
     );
   }
@@ -143,19 +491,64 @@ export const App: React.FC = () => {
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Context Bar */}
         <header className="no-print bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs sm:text-sm min-w-0">
-            <span className="hidden sm:inline font-semibold text-[#0F3A60] whitespace-nowrap">
+          <div className="flex items-center gap-2 text-xs sm:text-sm min-w-0 flex-1">
+            <span className="hidden 2xl:inline font-semibold text-[#0F3A60] whitespace-nowrap shrink-0">
               {state.school.namaSekolah}
             </span>
-            <span className="hidden sm:inline text-slate-400" aria-hidden="true">
+            <span className="hidden 2xl:inline text-slate-400 shrink-0" aria-hidden="true">
               /
             </span>
-            <span className="font-semibold sm:font-normal text-[#0F3A60] sm:text-slate-600 truncate">
+            <span className="font-semibold text-[#0F3A60] truncate">
               {MODULE_LABELS[activeModule]}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Compact Cloud Sync Status Button */}
+            <button
+              type="button"
+              onClick={() => setActiveModule('settings')}
+              title="Kelola Sinkronisasi Cloud Firebase Firestore"
+              className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                cloudStatus === 'synced'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100'
+                  : cloudStatus === 'saving' || cloudStatus === 'connecting'
+                    ? 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100'
+                    : cloudStatus === 'needs-seed'
+                      ? 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
+                      : cloudStatus === 'error' ||
+                          cloudStatus === 'unauthorized' ||
+                          cloudStatus === 'quota-exceeded'
+                        ? 'bg-red-50 border-red-200 text-red-800 hover:bg-red-100'
+                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              {cloudStatus === 'saving' || cloudStatus === 'connecting' ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : cloudStatus === 'synced' || cloudStatus === 'needs-seed' ? (
+                <Cloud className="w-3.5 h-3.5" />
+              ) : (
+                <CloudOff className="w-3.5 h-3.5" />
+              )}
+              <span>
+                {cloudStatus === 'synced'
+                  ? 'Cloud Aktif'
+                  : cloudStatus === 'saving'
+                    ? 'Menyimpan...'
+                    : cloudStatus === 'connecting'
+                      ? 'Menghubungkan...'
+                      : cloudStatus === 'needs-seed'
+                        ? 'Inisialisasi Cloud'
+                        : cloudStatus === 'unauthorized'
+                          ? 'Menunggu Akses'
+                          : cloudStatus === 'quota-exceeded'
+                            ? 'Kuota Habis'
+                            : cloudStatus === 'error'
+                              ? 'Cloud Bermasalah'
+                              : 'Mode Lokal'}
+              </span>
+            </button>
+
             {/* User Session Badge & Switcher */}
             <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs">
               <div
@@ -177,18 +570,20 @@ export const App: React.FC = () => {
               >
                 {session.role === 'admin' ? 'Admin BOSP' : 'Viewer Sekolah'}
               </span>
-              <button
-                type="button"
-                onClick={handleSwitchRole}
-                title={
-                  session.role === 'admin'
-                    ? 'Beralih ke mode Viewer'
-                    : 'Beralih ke mode Admin'
-                }
-                className="text-[11px] text-slate-500 hover:text-slate-800 underline decoration-dotted ml-1"
-              >
-                Ganti Peran
-              </button>
+              {(!firebaseUser || cloudRole !== 'viewer') && (
+                <button
+                  type="button"
+                  onClick={handleSwitchRole}
+                  title={
+                    session.role === 'admin'
+                      ? 'Beralih ke mode Viewer'
+                      : 'Beralih ke mode Admin'
+                  }
+                  className="text-[11px] text-slate-500 hover:text-slate-800 underline decoration-dotted ml-1"
+                >
+                  Ganti Peran
+                </button>
+              )}
             </div>
 
             <button
@@ -256,12 +651,35 @@ export const App: React.FC = () => {
                   </p>
                 </div>
               </div>
+              {(!firebaseUser || cloudRole !== 'viewer') && (
+                <button
+                  type="button"
+                  onClick={handleSwitchRole}
+                  className="self-start sm:self-center shrink-0 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold px-3 py-1.5 text-xs transition-colors shadow-xs"
+                >
+                  Beralih ke Admin BOSP
+                </button>
+              )}
+            </div>
+          )}
+
+          {cloudStatus === 'needs-seed' && (cloudRole === 'admin' || isGlobalAdmin) && (
+            <div
+              role="status"
+              className="no-print mb-5 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-xs sm:text-sm text-emerald-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            >
+              <div className="flex items-start sm:items-center gap-2.5">
+                <Cloud className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5 sm:mt-0" />
+                <span>
+                  Firebase Firestore sudah terhubung, tetapi workspace cloud masih kosong. Klik tombol untuk mengunggah data saat ini ({state.rkasItems.length} kegiatan RKAS) ke cloud.
+                </span>
+              </div>
               <button
                 type="button"
-                onClick={handleSwitchRole}
-                className="self-start sm:self-center shrink-0 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold px-3 py-1.5 text-xs transition-colors shadow-xs"
+                onClick={() => void handleSeedOrForcePush()}
+                className="self-start sm:self-center shrink-0 rounded-lg bg-[#065F46] hover:bg-emerald-900 text-white font-semibold px-3.5 py-1.5 text-xs"
               >
-                Beralih ke Admin BOSP
+                Inisialisasi Cloud Sekarang
               </button>
             </div>
           )}
@@ -465,6 +883,24 @@ export const App: React.FC = () => {
             <Module6SettingsBackup
               state={state}
               userRole={session.role}
+              cloudSyncNode={
+                <CloudSyncPanel
+                  firebaseUser={firebaseUser}
+                  cloudStatus={cloudStatus}
+                  cloudRole={cloudRole}
+                  isGlobalAdmin={isGlobalAdmin}
+                  lastSyncedAt={lastSyncedAt}
+                  cloudError={cloudError}
+                  rkasItemCount={state.rkasItems.length}
+                  onGoogleSignIn={handleGoogleSignIn}
+                  onGoogleSignOut={handleGoogleSignOut}
+                  onSeedWorkspace={handleSeedOrForcePush}
+                  onForcePushLocal={handleSeedOrForcePush}
+                  onRetryAccess={async () => {
+                    if (firebaseUser) await connectWorkspaceForUser(firebaseUser);
+                  }}
+                />
+              }
               onUpdateSchool={(patch) =>
                 updateState((prev) => ({
                   ...prev,
