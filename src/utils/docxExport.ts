@@ -24,12 +24,12 @@ import { AppState, DocumentTabId } from '../types';
 import {
   ARKAS_MONTHS,
   buildArkasMonthlyWorksheet,
+  getArkasStageSplitMap,
 } from './arkasWorksheet';
 import {
   computeRkasSummary,
   formatRupiah,
   formatTanggalIndonesia,
-  getItemStageSplit,
 } from './calculations';
 import {
   computeRkjmProjection,
@@ -1574,6 +1574,30 @@ function buildRkasDraftLandscapeChildren(
   logoPng?: Uint8Array
 ): Array<Paragraph | Table> {
   const summary = computeRkasSummary(state);
+  const arkas = buildArkasMonthlyWorksheet(state);
+  const splitMap = getArkasStageSplitMap(arkas);
+  const compStageTotals = new Map<number, { t1: number; t2: number }>();
+  const snpStageTotals = new Map<string, { t1: number; t2: number }>();
+  for (const row of arkas.itemMatrix) {
+    const prevComp = compStageTotals.get(row.item.komponenBOSPId) ?? { t1: 0, t2: 0 };
+    compStageTotals.set(row.item.komponenBOSPId, {
+      t1: prevComp.t1 + row.tahap1Total,
+      t2: prevComp.t2 + row.tahap2Total,
+    });
+    const prevSnp = snpStageTotals.get(row.item.snpCode) ?? { t1: 0, t2: 0 };
+    snpStageTotals.set(row.item.snpCode, {
+      t1: prevSnp.t1 + row.tahap1Total,
+      t2: prevSnp.t2 + row.tahap2Total,
+    });
+  }
+  const t1PctLabel =
+    summary.totalBelanjaRkas > 0
+      ? ((arkas.tahap1Total / summary.totalBelanjaRkas) * 100).toFixed(1)
+      : '0.0';
+  const t2PctLabel =
+    summary.totalBelanjaRkas > 0
+      ? ((arkas.tahap2Total / summary.totalBelanjaRkas) * 100).toFixed(1)
+      : '0.0';
   const tanggalRapat = formatTanggalIndonesia(state.meeting.hariTanggalRapat);
   const raporByIndikator = new Map(
     state.raporPendidikan.map((r) => [r.indikator, r])
@@ -1673,12 +1697,12 @@ function buildRkasDraftLandscapeChildren(
           shading: 'F1F5F9',
           verticalAlign: VerticalAlignTable.CENTER,
         }),
-        dxaCell(p('Tahap 1 (50%)', { bold: true, size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
+        dxaCell(p('Tahap 1 (Jan–Jun)', { bold: true, size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
           widthDxa: recapCompCols[3],
           shading: 'F1F5F9',
           verticalAlign: VerticalAlignTable.CENTER,
         }),
-        dxaCell(p('Tahap 2 (50%)', { bold: true, size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
+        dxaCell(p('Tahap 2 (Jul–Des)', { bold: true, size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
           widthDxa: recapCompCols[4],
           shading: 'F1F5F9',
           verticalAlign: VerticalAlignTable.CENTER,
@@ -1693,8 +1717,9 @@ function buildRkasDraftLandscapeChildren(
   ];
 
   for (const comp of summary.componentBreakdown.filter((c) => c.total > 0)) {
-    const t1 = Math.round(comp.total / 2);
-    const t2 = comp.total - t1;
+    const st = compStageTotals.get(comp.id) ?? { t1: 0, t2: 0 };
+    const t1 = st.t1;
+    const t2 = st.t2;
     recapCompRows.push(
       new TableRow({
         cantSplit: true,
@@ -1744,12 +1769,12 @@ function buildRkasDraftLandscapeChildren(
           shading: 'F1F5F9',
           verticalAlign: VerticalAlignTable.CENTER,
         }),
-        dxaCell(p('Tahap 1 (50%)', { bold: true, size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
+        dxaCell(p('Tahap 1 (Jan–Jun)', { bold: true, size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
           widthDxa: recapCompCols[3],
           shading: 'F1F5F9',
           verticalAlign: VerticalAlignTable.CENTER,
         }),
-        dxaCell(p('Tahap 2 (50%)', { bold: true, size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
+        dxaCell(p('Tahap 2 (Jul–Des)', { bold: true, size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }), {
           widthDxa: recapCompCols[4],
           shading: 'F1F5F9',
           verticalAlign: VerticalAlignTable.CENTER,
@@ -1764,8 +1789,9 @@ function buildRkasDraftLandscapeChildren(
   ];
 
   for (const snp of summary.snpBreakdown.filter((s) => s.total > 0)) {
-    const t1 = Math.round(snp.total / 2);
-    const t2 = snp.total - t1;
+    const st = snpStageTotals.get(snp.code) ?? { t1: 0, t2: 0 };
+    const t1 = st.t1;
+    const t2 = st.t2;
     const pct =
       summary.totalBelanjaRkas > 0
         ? (snp.total / summary.totalBelanjaRkas) * 100
@@ -1812,8 +1838,8 @@ function buildRkasDraftLandscapeChildren(
         'Satuan',
         'Harga Satuan',
         'Total Anggaran',
-        'Tahap 1 (50%)',
-        'Tahap 2 (50%)',
+        `Tahap 1 (Jan–Jun ${t1PctLabel}%)`,
+        `Tahap 2 (Jul–Des ${t2PctLabel}%)`,
       ].map((headerText, idx) =>
         dxaCell(
           p(headerText, {
@@ -1874,7 +1900,10 @@ function buildRkasDraftLandscapeChildren(
 
     for (const item of items) {
       const rapor = raporByIndikator.get(item.indikatorPBD);
-      const { total, tahap1, tahap2 } = getItemStageSplit(item);
+      const sp = splitMap.get(item.id);
+      const total = sp?.total ?? Math.round(item.volume * item.hargaSatuan);
+      const tahap1 = sp?.tahap1 ?? 0;
+      const tahap2 = sp?.tahap2 ?? 0;
       compSum += total;
       compT1 += tahap1;
       compT2 += tahap2;
@@ -1919,11 +1948,21 @@ function buildRkasDraftLandscapeChildren(
               { widthDxa: detailCols[7] }
             ),
             dxaCell(
-              p(formatRupiah(tahap1), { size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }),
+              tahap1 > 0
+                ? [
+                    p(formatRupiah(tahap1), { size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 4 }),
+                    p(sp?.t1Detail ?? '', { size: 12, color: '475569', align: AlignmentType.RIGHT, spaceAfter: 0 }),
+                  ]
+                : p('—', { size: TINY_SIZE, color: '94A3B8', align: AlignmentType.RIGHT, spaceAfter: 0 }),
               { widthDxa: detailCols[8] }
             ),
             dxaCell(
-              p(formatRupiah(tahap2), { size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 0 }),
+              tahap2 > 0
+                ? [
+                    p(formatRupiah(tahap2), { size: TINY_SIZE, align: AlignmentType.RIGHT, spaceAfter: 4 }),
+                    p(sp?.t2Detail ?? '', { size: 12, color: '475569', align: AlignmentType.RIGHT, spaceAfter: 0 }),
+                  ]
+                : p('—', { size: TINY_SIZE, color: '94A3B8', align: AlignmentType.RIGHT, spaceAfter: 0 }),
               { widthDxa: detailCols[9] }
             ),
           ],

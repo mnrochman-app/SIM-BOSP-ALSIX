@@ -87,6 +87,9 @@ export function evaluateJuknisCompliance(
         (text.includes('scanner') && !text.includes('digitalisasi scanner')) ||
         text.includes('pencacah') ||
         text.includes('shredder') ||
+        text.includes('sound') ||
+        text.includes('gitar') ||
+        text.includes('matras') ||
         isBottlePressItem(row.item));
 
     if (isDurableEquipment && !row.mapping.rekeningBelanja.startsWith('5.2.02.')) {
@@ -268,18 +271,18 @@ export function evaluateJuknisCompliance(
         studentBookMisclassified.length === 0 &&
         componentMisclassified.length === 0 &&
         bundledPressWarnings.length === 0
-          ? 'Aset >= Rp 1 jt pada 5.2.02.*, Alat < Rp 1 jt & Cetak Buku Karya Murid pada 5.1.02.*, ICT K-09'
+          ? 'Aset >= Rp 1 jt pada 5.2.02.*, Alat < Rp 1 jt pada 5.1.02.*, ICT/Audio K-09'
           : `${modalMisclassified.length + overCapitalized.length + studentBookMisclassified.length} kesalahan rekening & ${
               componentMisclassified.length + bundledPressWarnings.length
             } komponen/rincian perlu penyesuaian`,
-      ambangBatas: 'Aset >= Rp 1 jt wajib 5.2.02.*; Alat < Rp 1 jt & Cetak Buku 5.1.02.*; ICT K-09',
+      ambangBatas: 'Aset >= Rp 1 jt wajib 5.2.02.*; Alat < Rp 1 jt pada 5.1.02.*; ICT K-09',
       catatan:
         modalMisclassified.length === 0 &&
         overCapitalized.length === 0 &&
         studentBookMisclassified.length === 0 &&
         componentMisclassified.length === 0 &&
         bundledPressWarnings.length === 0
-          ? 'Klasifikasi Belanja Modal Peralatan/Mesin >= Rp 1 jt (5.2.02), Buku SIPLah (5.2.05), Alat Proyek < Rp 1 jt & Cetak Buku Karya Murid (5.1.02.01.01.0026) sudah patuh.'
+          ? 'Klasifikasi Belanja Modal Peralatan/Mesin/Audio >= Rp 1 jt (5.2.02), Buku SIPLah (5.2.05), dan Alat Praktik/Olahraga/Seni < Rp 1 jt (5.1.02) sudah patuh.'
           : `Periksa item: ${[
               ...modalMisclassified,
               ...overCapitalized,

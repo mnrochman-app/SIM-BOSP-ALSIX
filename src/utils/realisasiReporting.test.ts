@@ -59,7 +59,7 @@ test('computeRealisasiSummary tracks Tahap 1 50% threshold and Belanja Operasi v
   assert.ok(k02);
   assert.equal(k02.kode, 'K-02');
   assert.ok(k02.nama.includes('Perpustakaan'));
-  assert.equal(k02.realisasiTahap1, 28960000);
+  assert.equal(k02.realisasiTahap1, 25380000);
 });
 
 test('realisasi exports build valid XLSX workbook and SPTJM DOCX document', async () => {
@@ -81,22 +81,30 @@ test('realisasi exports build valid XLSX workbook and SPTJM DOCX document', asyn
   assert.ok(buf.byteLength > 2000);
 });
 
-test('getSpjDocumentationGuide generates accurate SPJ requirements for SIPLah modal, bottle press < 1jt, and printed books', () => {
+test('getSpjDocumentationGuide generates accurate SPJ requirements for SIPLah modal, audio, arts/sports < 1jt, and honorarium', () => {
   const state = createDefaultAppState();
   const guides = state.rkasItems.map((it) => getSpjDocumentationGuide(it));
-  assert.equal(guides.length, 11);
+  assert.equal(guides.length, 13);
 
-  const pcGuide = guides.find((g) => g.itemId === 'rk-1');
+  const pcGuide = guides.find((g) => g.itemId === 'rk-sarpras-pc');
   assert.ok(pcGuide);
   assert.ok(pcGuide.kategoriSpj.includes('5.2.02'));
   assert.ok(pcGuide.dokumenWajib.some((d) => d.includes('KIB B')));
   assert.ok(pcGuide.pajakDanMeterai.includes('10.000'));
 
-  const pressGuide = guides.find((g) => g.itemId === 'rk-4');
-  assert.ok(pressGuide);
-  assert.ok(pressGuide.kategoriSpj.includes('< Rp 1 Juta'));
+  const gitarGuide = guides.find((g) => g.itemId === 'rk-sarpras-gitar');
+  assert.ok(gitarGuide);
+  assert.ok(gitarGuide.kategoriSpj.includes('< Rp 1 Jt'));
 
-  const cetakGuide = guides.find((g) => g.itemId === 'rk-28');
-  assert.ok(cetakGuide);
-  assert.ok(cetakGuide.dokumenWajib.some((d) => d.includes('220 eks')));
+  const matrasGuide = guides.find((g) => g.itemId === 'rk-sarpras-matras');
+  assert.ok(matrasGuide);
+  assert.ok(matrasGuide.kategoriSpj.includes('< Rp 1 Jt'));
+
+  const sampahGuide = guides.find((g) => g.itemId === 'rk-adiwiyata-sampah');
+  assert.ok(sampahGuide);
+  assert.ok(sampahGuide.kodeRekeningHint.startsWith('5.1.02.01.01.0030'));
+
+  const honorGuide = guides.find((g) => g.itemId === 'rk-honor-1');
+  assert.ok(honorGuide);
+  assert.ok(honorGuide.kategoriSpj.includes('Honorarium'));
 });

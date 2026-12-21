@@ -6,7 +6,8 @@ import {
   RkjmSnpRoadmapItem,
   StrategicPlanProfile,
 } from '../types';
-import { getItemStageSplit, getItemTotal } from './calculations';
+import { buildArkasMonthlyWorksheet } from './arkasWorksheet';
+import { getItemTotal } from './calculations';
 
 export interface RktSnpRow {
   snpCode: string;
@@ -210,6 +211,9 @@ export function computeRktMatrix(state: AppState): RktMatrixResult {
   let totalBospTahap2 = 0;
   let totalNonBosp2027 = 0;
 
+  const arkas = buildArkasMonthlyWorksheet(state);
+  const arkasByItem = new Map(arkas.itemMatrix.map((row) => [row.item.id, row]));
+
   const rows: RktSnpRow[] = SNP_STANDARDS.map((snp) => {
     const roadmap = roadmapMap.get(snp.code) ?? {
       snpCode: snp.code,
@@ -232,10 +236,11 @@ export function computeRktMatrix(state: AppState): RktMatrixResult {
     const bospUraianSummary: string[] = [];
 
     for (const item of snpBospItems) {
-      const split = getItemStageSplit(item);
-      bosp2027 += getItemTotal(item);
-      bospTahap1 += split.tahap1;
-      bospTahap2 += split.tahap2;
+      const arkasRow = arkasByItem.get(item.id);
+      const itemTotal = getItemTotal(item);
+      bosp2027 += itemTotal;
+      bospTahap1 += arkasRow ? arkasRow.tahap1Total : itemTotal;
+      bospTahap2 += arkasRow ? arkasRow.tahap2Total : 0;
       bospUraianSummary.push(item.program);
     }
 

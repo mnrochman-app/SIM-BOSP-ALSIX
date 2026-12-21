@@ -6,7 +6,7 @@ import { createDefaultAppState } from '../data/defaultData';
 import { upgradeCachedRkasIfLegacy } from './rkasUpdates';
 import { evaluateJuknisCompliance } from './juknisAudit';
 
-test('evaluateJuknisCompliance passes all 8 Permendikdasmen 8/2026 & ARKAS 4.3.0 checks on default 11-item state', () => {
+test('evaluateJuknisCompliance passes all 8 Permendikdasmen 8/2026 & ARKAS 4.3.0 checks on default 12-item focused state', () => {
   const state = createDefaultAppState();
   const report = evaluateJuknisCompliance(state);
 
@@ -53,7 +53,7 @@ test('evaluateJuknisCompliance audits the uploaded backup JSON and pinpoints Buk
 
 test('evaluateJuknisCompliance flags Tahap 1 disbursement cap breach when user forces > 50% into Jan–Jun', () => {
   const state = createDefaultAppState();
-  for (const id of ['rk-1', 'rk-2', 'rk-27']) {
+  for (const id of ['rk-sarpras-pc', 'rk-buku-1', 'rk-sarpras-scanner']) {
     const item = state.rkasItems.find((i) => i.id === id);
     if (item) {
       item.arkasSchedule = { mode: 'tahap1', tahap1Month: 3 };
@@ -65,24 +65,21 @@ test('evaluateJuknisCompliance flags Tahap 1 disbursement cap breach when user f
   assert.equal(report.overallCompliant, false);
 });
 
-test('evaluateJuknisCompliance warns when bottle press uses bundled Paket >= Rp 1jt and isolates Cetak Buku Karya Murid from 10% SIPLah book quota', () => {
+test('evaluateJuknisCompliance flags Buku K-02 shortfall below 10% and misplaced ICT component', () => {
   const state = createDefaultAppState();
-  // Downgrade SIPLah book slightly below 10% to prove student book printing (27.5jt) does NOT mask a library shortfall
-  const libBook = state.rkasItems.find((i) => i.id === 'rk-2');
-  const press = state.rkasItems.find((i) => i.id === 'rk-4');
+  const libBook = state.rkasItems.find((i) => i.id === 'rk-buku-1');
+  const laptop = state.rkasItems.find((i) => i.id === 'rk-sarpras-laptop');
   assert.ok(libBook);
-  assert.ok(press);
+  assert.ok(laptop);
 
   libBook.volume = 1;
   libBook.hargaSatuan = 22500000; // 22.5jt (8.98% < 10%)
-  press.volume = 1;
-  press.satuan = 'Paket';
-  press.hargaSatuan = 8500000;
+  laptop.komponenBOSPId = 5; // misplaced ICT outside K-09
 
   const report = evaluateJuknisCompliance(state);
   assert.equal(report.checks.find((c) => c.id === 'buku-min-10')?.status, 'fail');
   assert.equal(
     report.checks.find((c) => c.id === 'rekening-klasifikasi-arkas')?.status,
-    'warn'
+    'fail'
   );
 });

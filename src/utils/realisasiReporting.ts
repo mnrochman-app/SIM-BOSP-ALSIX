@@ -114,7 +114,7 @@ export const DEFAULT_PREPARATION_CHECKLIST: PreparationChecklistItem[] = [
     phaseLabel: '2. Kelengkapan Bukti Belanja (SPJ), Meterai & SIPLah',
     title: 'Invoice, BAST & Faktur Pajak PMK 58 SIPLah (Buku & Perangkat IT)',
     detail:
-      'Arsipkan e-Invoice, Berita Acara Serah Terima (BAST) digital, dan bukti transfer untuk Pengadaan Buku Perpustakaan 5.2.05 (Rp 28.960.000), PC All-in-One 15 unit, dan Scanner Epson DS-1730.',
+      'Arsipkan e-Invoice, Berita Acara Serah Terima (BAST) digital, dan bukti transfer untuk Pengadaan Buku Perpustakaan 5.2.05 (Rp 25.380.000), 15 PC All-in-One, 1 Scanner Epson DS-1730, 3 Laptop, 2 Printer HP, & 3 Sound Portable 15 inchi.',
     deadlineHint: 'Setelah barang diterima & diperiksa tim barang',
     pic: 'Tim Pengadaan / Sarpras & Operator',
   },
@@ -122,21 +122,21 @@ export const DEFAULT_PREPARATION_CHECKLIST: PreparationChecklistItem[] = [
     id: 'prep-honor-daftar-hadir',
     phase: 'bukti-spj-siplah',
     phaseLabel: '2. Kelengkapan Bukti Belanja (SPJ), Meterai & SIPLah',
-    title: 'SK Tugas, Daftar Hadir, Notulen/Laporan & Tanda Terima Honor/Workshop',
+    title: 'SK Tugas, Presensi Bulanan & Bukti Transfer Honor Tendik Non-ASN / Operator',
     detail:
-      'Lampirkan SK Kepala Sekolah, daftar hadir, foto kegiatan, dan tanda terima transfer honorarium Tendik Non-ASN (K-12), pembina ekskul 6 bulan efektif (K-03), dan Workshop PBD (K-06).',
-    deadlineHint: 'Setiap bulan / selesai kegiatan',
-    pic: 'Kepala TU & Koordinator Kegiatan',
+      'Lampirkan SK Kepala Sekolah, daftar hadir/presensi bulanan, dan bukti transfer honorarium Tendik Non-ASN & Operator ARKAS/Dapodik (K-12, 12 bulan @ Rp 2.500.000).',
+    deadlineHint: 'Setiap bulan (Jan–Des)',
+    pic: 'Kepala TU & Bendahara BOSP',
   },
   {
-    id: 'prep-cetak-buku-karya',
+    id: 'prep-alat-seni-olahraga',
     phase: 'bukti-spj-siplah',
     phaseLabel: '2. Kelengkapan Bukti Belanja (SPJ), Meterai & SIPLah',
-    title: 'SPJ Bahan Cetak 220 Eks Buku Karya Murid (5.1.02.01.01.0026)',
+    title: 'SPJ Alat Seni, Olahraga, Beladiri & Adiwiyata (5.1.02 — < Rp 1 Jt)',
     detail:
-      'Sertakan spesifikasi cetak 220 eksemplar (@ Rp 125.000), bukti serah terima hasil cetak/eksemplar sampel buku karya murid, serta dokumentasi workshop literasi.',
-    deadlineHint: 'November 2027 (Tahap 2)',
-    pic: 'Koordinator Literasi & Bendahara',
+      'Arsipkan faktur rinci, kuitansi, BAST & foto barang untuk 20 Gitar Klasik, 2 Net Voli, 2 Net Bulu Tangkis, 12 Bola Olahraga, 20 unit Matras Beladiri, & 18 set Tempat Sampah Terpilah 3 Kategori (Organik, Anorganik, B3).',
+    deadlineHint: 'Saat penerimaan Tahap 1 & Tahap 2',
+    pic: 'Wakasek Kesiswaan / Adiwiyata / PJOK & Bendahara',
   },
   {
     id: 'prep-kib-modal',
@@ -144,7 +144,7 @@ export const DEFAULT_PREPARATION_CHECKLIST: PreparationChecklistItem[] = [
     phaseLabel: '3. Pencatatan Inventaris & Aset Modal (KIB)',
     title: 'Catat Aset Tetap >= Rp 1.000.000 ke KIB B & E Sekolah (5.2.02 & 5.2.05)',
     detail:
-      'Masukkan 15 PC All-in-One, 1 Scanner Ijazah Epson DS-1730, 1 Mesin Pencacah Plastik ke KIB Peralatan/Mesin (5.2.02) dan Buku Perpustakaan ke KIB E (5.2.05) lengkap dengan label inventaris & foto barang.',
+      'Masukkan 15 PC All-in-One, 1 Scanner Epson DS-1730, 3 Laptop, 2 Printer HP, & 3 Sound Portable 15 inchi ke KIB B (5.2.02) serta Buku Perpustakaan ke KIB E (5.2.05) lengkap dengan label inventaris, serial number & foto barang.',
     deadlineHint: 'Segera setelah BAST ditandatangani',
     pic: 'Wakasek Sarpras & Pengurus Barang',
   },
@@ -152,10 +152,10 @@ export const DEFAULT_PREPARATION_CHECKLIST: PreparationChecklistItem[] = [
     id: 'prep-non-kapitalisasi',
     phase: 'aset-kib-modal',
     phaseLabel: '3. Pencatatan Inventaris & Aset Modal (KIB)',
-    title: 'Arsip Terpisah Barang Pakai Habis < Rp 1 Juta (10 Unit Pengepres Botol)',
+    title: 'Arsip Terpisah Alat Praktik & Kebersihan < Rp 1 Jt (Gitar, Net, Bola, Matras, Tempat Sampah)',
     detail:
-      'Pastikan 10 unit Alat Pengepres Botol (@ Rp 500.000) dan 18 set Tempat Sampah (@ Rp 450.000) tercatat sebagai Belanja Barang Pakai Habis (5.1.02.01.01.0030), bukan aset modal KIB.',
-    deadlineHint: 'Saat verifikasi SPJ K-08',
+      'Pastikan 20 Gitar Klasik (@ Rp 950.000), Net Voli/Bulu Tangkis, 12 Bola Olahraga, 20 Matras Beladiri (@ Rp 550.000), dan 18 set Tempat Sampah Terpilah 3 Kategori (@ Rp 450.000) tercatat pada Belanja Barang 5.1.02.*, bukan aset modal KIB.',
+    deadlineHint: 'Saat verifikasi SPJ K-03 & K-08',
     pic: 'Wakasek Sarpras & Operator ARKAS',
   },
   {
@@ -769,23 +769,50 @@ export function getSpjDocumentationGuide(
     item.hargaSatuan >= KAPITALISASI_PERALATAN_MIN_RP ||
     text.includes('komputer') ||
     text.includes('scanner') ||
+    text.includes('laptop') ||
+    text.includes('printer') ||
+    text.includes('sound') ||
     text.includes('pencacah')
   ) {
     return {
       itemId: item.id,
       program: item.program,
       totalAnggaran: total,
-      kategoriSpj: 'Belanja Modal Peralatan/Mesin (5.2.02)',
-      kodeRekeningHint: rekeningFromWorksheet || '5.2.02.10.02.0002',
+      kategoriSpj: 'Belanja Modal Peralatan/Mesin/Audio (5.2.02)',
+      kodeRekeningHint: rekeningFromWorksheet || '5.2.02.10.01.0002',
       dokumenWajib: [
-        'e-Invoice SIPLah / SPK penyedia resmi (terutama barang modal >= Rp 1 jt per unit)',
+        'e-Invoice SIPLah / SPK penyedia resmi (wajib untuk barang modal >= Rp 1 jt per unit)',
         'BAST (Berita Acara Serah Terima) & Berita Acara Pemeriksaan Barang oleh Tim Pemeriksa Sekolah',
         'Kuitansi bermeterai Rp 10.000, bukti transfer non-tunai (Rekening Giro), & Kartu Garansi/Serial Number',
-        'Pencatatan resmi ke Kartu Inventaris Barang (KIB B) & penempelan kode label barang milik sekolah',
+        'Pencatatan resmi ke Kartu Inventaris Barang (KIB B) & penempelan kode label inventaris sekolah',
       ],
       dokumentasiFoto:
-        'Foto barang sebelum & sesudah dipasang (mis. 15 PC All-in-One di Lab, Scanner Epson DS-1730 di ruang TU, Mesin Pencacah di bank sampah) + foto close-up serial number & label KIB.',
+        'Foto barang lengkap saat unboxing/serah terima dan setelah dipasang/digunakan (mis. 15 PC AIO di Lab, Laptop, Scanner DS-1730, Printer HP tinta anti-luntur, Sound Portable 15" + mic) serta foto close-up serial number & label KIB.',
       pajakDanMeterai: `${meteraiNote}; transaksi via SIPLah mengikuti PMK 58 (faktur pajak dari penyedia SIPLah), non-SIPLah > Rp 2 jt wajib pungut PPN & PPh 22 + lampirkan NTPN.`,
+    };
+  }
+
+  if (
+    text.includes('gitar') ||
+    text.includes('net ') ||
+    text.includes('bola') ||
+    text.includes('matras') ||
+    text.includes('olahraga')
+  ) {
+    return {
+      itemId: item.id,
+      program: item.program,
+      totalAnggaran: total,
+      kategoriSpj: 'Alat Praktik Seni/Olahraga/Ekskul < Rp 1 Jt (5.1.02)',
+      kodeRekeningHint: rekeningFromWorksheet || '5.1.02.01.01.0012',
+      dokumenWajib: [
+        'e-Invoice SIPLah / Nota/Faktur toko rinci (mencantumkan harga satuan < Rp 1.000.000 & spesifikasi barang)',
+        'Kuitansi resmi & BAST penerimaan barang oleh Wakasek Sarpras / Guru Mapel terkait',
+        'Bukti transfer non-tunai (Rekening Giro) & daftar inventaris ruang seni/olahraga sekolah',
+      ],
+      dokumentasiFoto:
+        'Foto barang diterima lengkap sesuai jumlah (mis. 20 Gitar Klasik, Net Voli/Bulu Tangkis, 12 Bola, atau 20 Matras Beladiri) beserta foto pemanfaatan saat latihan/pembelajaran.',
+      pajakDanMeterai: `${meteraiNote}; belanja via SIPLah mengikuti PMK 58, non-SIPLah > Rp 2 jt cek PPN/PPh 22 sesuai faktur toko.`,
     };
   }
 
@@ -802,11 +829,11 @@ export function getSpjDocumentationGuide(
       kodeRekeningHint: rekeningFromWorksheet || '5.1.02.01.01.0030',
       dokumenWajib: [
         'Nota/Faktur pembelian rinci (menunjukkan harga satuan < Rp 1.000.000 sehingga non-kapitalisasi)',
-        'Kuitansi resmi & BAST penerimaan barang oleh Wakasek Sarpras / Tim Adiwiyata',
+        'Kuitansi resmi & BAST penerimaan barang oleh Wakasek Sarpras',
         'Bukti transfer non-tunai atau kuitansi sah bertanda tangan toko berstempel',
       ],
       dokumentasiFoto:
-        'Foto barang diterima lengkap sesuai jumlah (mis. 10 unit pengepres botol / 18 set tempat sampah terpilah) serta foto penempatan di titik lokasi sekolah.',
+        'Foto barang diterima lengkap sesuai jumlah serta foto penempatan di titik lokasi sekolah.',
       pajakDanMeterai: `${meteraiNote}; belanja barang via SIPLah gunakan PMK 58, non-SIPLah > Rp 2 jt cek PPN/PPh 22 sesuai ketentuan faktur toko.`,
     };
   }

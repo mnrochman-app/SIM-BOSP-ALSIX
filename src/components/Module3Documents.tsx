@@ -30,6 +30,8 @@ import {
 import {
   ARKAS_MONTHS,
   buildArkasMonthlyWorksheet,
+  getArkasStageSplitMap,
+  syncItemCatatanSchedule,
 } from '../utils/arkasWorksheet';
 import {
   applyAuditBottlePressAndBookAdjustment,
@@ -41,7 +43,6 @@ import {
   computeRkasSummary,
   formatRupiah,
   formatTanggalIndonesia,
-  getItemStageSplit,
 } from '../utils/calculations';
 import { evaluateJuknisCompliance } from '../utils/juknisAudit';
 import {
@@ -793,14 +794,18 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
     const activeComps = summary.componentBreakdown.filter((c) => c.total > 0);
     const activeSnps = summary.snpBreakdown.filter((s) => s.total > 0);
 
+    const splitMap = getArkasStageSplitMap(arkas);
     let itemNumber = 1;
-    let totalTahap1 = 0;
-    let totalTahap2 = 0;
-    for (const item of state.rkasItems) {
-      const { tahap1, tahap2 } = getItemStageSplit(item);
-      totalTahap1 += tahap1;
-      totalTahap2 += tahap2;
-    }
+    const totalTahap1 = arkas.tahap1Total;
+    const totalTahap2 = arkas.tahap2Total;
+    const t1Pct =
+      summary.totalBelanjaRkas > 0
+        ? ((totalTahap1 / summary.totalBelanjaRkas) * 100).toFixed(1)
+        : '0.0';
+    const t2Pct =
+      summary.totalBelanjaRkas > 0
+        ? ((totalTahap2 / summary.totalBelanjaRkas) * 100).toFixed(1)
+        : '0.0';
 
     return (
       <article
@@ -851,6 +856,21 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
               <td className="border border-slate-900 px-2.5 py-1.5 font-bold">
                 {formatRupiah(summary.totalPaguReguler)} /{' '}
                 {formatRupiah(summary.totalBelanjaRkas)}
+              </td>
+            </tr>
+            <tr>
+              <td className="border border-slate-900 px-2.5 py-1.5 font-bold bg-slate-50">
+                Penyaluran Tahap 1 (Jan–Jun)
+              </td>
+              <td className="border border-slate-900 px-2.5 py-1.5 font-bold text-[#0F3A60]">
+                {formatRupiah(totalTahap1)} ({t1Pct}% · Maks 50%){' '}
+                {arkas.isTahap1Compliant ? '✓ Patuh' : '⚠ Melebihi Plafon'}
+              </td>
+              <td className="border border-slate-900 px-2.5 py-1.5 font-bold bg-slate-50">
+                Penyaluran Tahap 2 (Jul–Des)
+              </td>
+              <td className="border border-slate-900 px-2.5 py-1.5 font-bold text-[#0F3A60]">
+                {formatRupiah(totalTahap2)} ({t2Pct}% · Sinkron Dok. 6)
               </td>
             </tr>
           </tbody>
@@ -980,11 +1000,17 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
               <th className="border border-slate-900 px-2 py-1.5 text-right w-28">
                 Total Anggaran
               </th>
-              <th className="border border-slate-900 px-2 py-1.5 text-right w-24">
-                Tahap 1 (50%)
+              <th className="border border-slate-900 px-2 py-1.5 text-right w-28">
+                Tahap 1 (Jan–Jun)
+                <span className="block font-normal text-[7.5pt] text-slate-600">
+                  {t1Pct}% · Maks 50%
+                </span>
               </th>
-              <th className="border border-slate-900 px-2 py-1.5 text-right w-24">
-                Tahap 2 (50%)
+              <th className="border border-slate-900 px-2 py-1.5 text-right w-28">
+                Tahap 2 (Jul–Des)
+                <span className="block font-normal text-[7.5pt] text-slate-600">
+                  {t2Pct}% · Sinkron ARKAS
+                </span>
               </th>
             </tr>
           </thead>
@@ -999,10 +1025,10 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
               let compT1 = 0;
               let compT2 = 0;
               for (const it of items) {
-                const sp = getItemStageSplit(it);
-                compTotal += sp.total;
-                compT1 += sp.tahap1;
-                compT2 += sp.tahap2;
+                const sp = splitMap.get(it.id);
+                compTotal += sp?.total ?? Math.round(it.volume * it.hargaSatuan);
+                compT1 += sp?.tahap1 ?? 0;
+                compT2 += sp?.tahap2 ?? 0;
               }
 
               return (
@@ -1017,7 +1043,10 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
                   </tr>
                   {items.map((item) => {
                     const rapor = raporByIndikator.get(item.indikatorPBD);
-                    const { total, tahap1, tahap2 } = getItemStageSplit(item);
+                    const sp = splitMap.get(item.id);
+                    const total = sp?.total ?? Math.round(item.volume * item.hargaSatuan);
+                    const tahap1 = sp?.tahap1 ?? 0;
+                    const tahap2 = sp?.tahap2 ?? 0;
                     const snpName = snpMap.get(item.snpCode) ?? item.snpCode;
                     const no = itemNumber++;
                     return (
@@ -1050,10 +1079,28 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
                           {formatRupiah(total)}
                         </td>
                         <td className="border border-slate-900 px-2 py-1 text-right">
-                          {formatRupiah(tahap1)}
+                          {tahap1 > 0 ? (
+                            <>
+                              <span className="block">{formatRupiah(tahap1)}</span>
+                              <span className="block text-[7pt] text-slate-600">
+                                {sp?.t1Detail}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          )}
                         </td>
                         <td className="border border-slate-900 px-2 py-1 text-right">
-                          {formatRupiah(tahap2)}
+                          {tahap2 > 0 ? (
+                            <>
+                              <span className="block">{formatRupiah(tahap2)}</span>
+                              <span className="block text-[7pt] text-slate-600">
+                                {sp?.t2Detail}
+                              </span>
+                            </>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          )}
                         </td>
                       </tr>
                     );
@@ -1357,28 +1404,62 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
     nextSchedule: ArkasScheduleConfig | undefined
   ) => {
     if (!onUpdateRkasItems || userRole === 'viewer') return;
-    onUpdateRkasItems(
-      state.rkasItems.map((it) => {
-        if (it.id !== itemId) return it;
-        if (!nextSchedule || nextSchedule.mode === 'auto') {
-          const rest = { ...it };
-          delete rest.arkasSchedule;
-          return rest;
-        }
-        return { ...it, arkasSchedule: nextSchedule };
-      })
-    );
+    const nextItems = state.rkasItems.map((it) => {
+      if (it.id !== itemId) return it;
+      if (!nextSchedule || nextSchedule.mode === 'auto') {
+        const rest = { ...it };
+        delete rest.arkasSchedule;
+        return rest;
+      }
+      return {
+        ...it,
+        arkasSchedule: nextSchedule,
+        catatan: syncItemCatatanSchedule(it, nextSchedule),
+      };
+    });
+
+    if (!nextSchedule || nextSchedule.mode === 'auto') {
+      const autoWs = buildArkasMonthlyWorksheet({ ...state, rkasItems: nextItems });
+      const autoSplitMap = getArkasStageSplitMap(autoWs);
+      onUpdateRkasItems(
+        nextItems.map((it) =>
+          it.id === itemId
+            ? {
+                ...it,
+                catatan: syncItemCatatanSchedule(
+                  it,
+                  undefined,
+                  autoSplitMap.get(itemId)?.shortScheduleLabel
+                ),
+              }
+            : it
+        )
+      );
+      return;
+    }
+
+    onUpdateRkasItems(nextItems);
   };
 
   const handleResetAllSchedules = () => {
     if (!onUpdateRkasItems || userRole === 'viewer') return;
+    const cleared = state.rkasItems.map((it) => {
+      if (!it.arkasSchedule) return it;
+      const rest = { ...it };
+      delete rest.arkasSchedule;
+      return rest;
+    });
+    const autoWs = buildArkasMonthlyWorksheet({ ...state, rkasItems: cleared });
+    const autoSplitMap = getArkasStageSplitMap(autoWs);
     onUpdateRkasItems(
-      state.rkasItems.map((it) => {
-        if (!it.arkasSchedule) return it;
-        const rest = { ...it };
-        delete rest.arkasSchedule;
-        return rest;
-      })
+      cleared.map((it) => ({
+        ...it,
+        catatan: syncItemCatatanSchedule(
+          it,
+          undefined,
+          autoSplitMap.get(it.id)?.shortScheduleLabel
+        ),
+      }))
     );
   };
 

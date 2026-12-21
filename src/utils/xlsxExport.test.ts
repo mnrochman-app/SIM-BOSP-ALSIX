@@ -32,6 +32,8 @@ test('buildRkasXlsxWorkbook builds Kertas Kerja RKAS 2027 and Rekap 12 Komponen 
   );
   assert.ok(totalRow, 'Expected grand total row on Kertas Kerja RKAS 2027');
   assert.equal(totalRow[11], 250480000);
+  assert.equal(Number(totalRow[12]), 115730000);
+  assert.equal(Number(totalRow[13]), 134750000);
   assert.equal(Number(totalRow[12]) + Number(totalRow[13]), 250480000);
 
   const sheet2 = XLSX.utils.sheet_to_json<unknown[]>(
@@ -43,6 +45,8 @@ test('buildRkasXlsxWorkbook builds Kertas Kerja RKAS 2027 and Rekap 12 Komponen 
   );
   assert.ok(compTotalRow);
   assert.equal(compTotalRow[2], 250480000);
+  assert.equal(Number(compTotalRow[3]), Number(totalRow[12]));
+  assert.equal(Number(compTotalRow[4]), Number(totalRow[13]));
   assert.equal(Number(compTotalRow[3]) + Number(compTotalRow[4]), 250480000);
 
   const sheet3 = XLSX.utils.sheet_to_json<unknown[]>(
@@ -66,6 +70,8 @@ test('buildRkasXlsxWorkbook builds Kertas Kerja RKAS 2027 and Rekap 12 Komponen 
   const t1Sum = Number(matrixTotalRow[15]);
   const t2Sum = Number(matrixTotalRow[16]);
   const totalMatrix = Number(matrixTotalRow[17]);
+  assert.equal(t1Sum, Number(totalRow[12]), 'Sheet 1 T1 must equal Sheet 4 Matriks T1');
+  assert.equal(t2Sum, Number(totalRow[13]), 'Sheet 1 T2 must equal Sheet 4 Matriks T2');
   assert.ok(t1Sum <= 125240000, `Tahap 1 ${t1Sum} must stay <= 50% cap 125240000`);
   assert.equal(t1Sum + t2Sum, 250480000);
   assert.equal(totalMatrix, 250480000);

@@ -48,7 +48,12 @@ export function needsBottlePressOrBookAuditFix(
 ): boolean {
   if (items.length === 0) return false;
   if (hasOverpricedBottlePress(items)) return true;
-  if (!hasStudentBookPrinting(items)) return true;
+  if (
+    items.some((item) => isBottlePressItem(item)) &&
+    !hasStudentBookPrinting(items)
+  ) {
+    return true;
+  }
 
   const bukuTotal = items
     .filter(

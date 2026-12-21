@@ -38,11 +38,15 @@ import {
 import {
   computeRkasSummary,
   formatRupiah,
-  getItemStageSplit,
   isInvitationDateValid,
   isStaffBendahara,
   validateRkasCompliance,
 } from '../utils/calculations';
+import {
+  buildArkasMonthlyWorksheet,
+  getArkasStageSplitMap,
+  syncItemCatatanSchedule,
+} from '../utils/arkasWorksheet';
 import { parseRaporWorkbook } from '../utils/raporImport';
 import { validateImportedJson } from '../utils/storage';
 import { createDefaultAppState } from '../data/defaultData';
@@ -281,7 +285,7 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
     onUpdateRkasItems(defaults.rkasItems);
     setUploadStatus({
       type: 'success',
-      message: `${defaults.rkasItems.length} rincian usulan belanja resmi Draf RKAS 2027 (termasuk Mesin Scanner Ijazah Epson DS-1730 & penyesuaian bulan efektif ekskul) berhasil diterapkan.`,
+      message: `${defaults.rkasItems.length} rincian usulan belanja Draf RKAS 2027 (Buku SIPLah, Sarpras TIK/Audio/Seni/Olahraga/Beladiri, Adiwiyata Tempat Sampah 3 Kategori, & Honorarium Tendik Non-ASN) berhasil diterapkan.`,
     });
   };
 
@@ -1548,7 +1552,7 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
                   Daftar Rincian Usulan Belanja RKAS 2027 ({state.rkasItems.length} Baris)
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#065F46] text-xs font-semibold">
-                  Diselaraskan Permendikdasmen No. 8/2026 (Revisi v6)
+                  Diselaraskan Permendikdasmen No. 8/2026 (Prioritas + Adiwiyata)
                 </span>
               </div>
               <div className="flex items-center gap-2.5 flex-wrap">
@@ -1556,11 +1560,11 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
                   <button
                     type="button"
                     onClick={handleReloadOfficialPdfRkas}
-                    title="Muat ulang 27 rincian belanja resmi Draf RKAS 2027"
+                    title="Muat ulang 13 rincian belanja Draf RKAS 2027 (termasuk Adiwiyata)"
                     className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 whitespace-nowrap"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5" />
-                    Muat 27 Rincian Resmi RKAS
+                    Muat 13 Rincian Fokus RKAS
                   </button>
                 )}
                 <span className="text-xs text-emerald-700 font-medium flex items-center gap-1">
@@ -1570,7 +1574,63 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
               </div>
             </div>
 
+            {(() => {
+              const arkasSync = buildArkasMonthlyWorksheet(state);
+              const t1Pct =
+                arkasSync.totalDanaTersedia > 0
+                  ? (arkasSync.tahap1Total / arkasSync.totalDanaTersedia) * 100
+                  : 0;
+              const t2Pct =
+                arkasSync.totalDanaTersedia > 0
+                  ? (arkasSync.tahap2Total / arkasSync.totalDanaTersedia) * 100
+                  : 0;
+              return (
+                <div
+                  className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-xs ${
+                    arkasSync.isTahap1Compliant
+                      ? 'border-blue-200 bg-blue-50/70 text-[#0F3A60]'
+                      : 'border-red-200 bg-red-50 text-red-800'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-medium">
+                    <span>
+                      <strong>Tahap 1 (Jan–Jun):</strong>{' '}
+                      <span className="font-mono tabular-nums font-bold">
+                        {formatRupiah(arkasSync.tahap1Total)}
+                      </span>{' '}
+                      ({t1Pct.toFixed(1)}% · Maks 50%)
+                    </span>
+                    <span>
+                      <strong>Tahap 2 (Jul–Des):</strong>{' '}
+                      <span className="font-mono tabular-nums font-bold">
+                        {formatRupiah(arkasSync.tahap2Total)}
+                      </span>{' '}
+                      ({t2Pct.toFixed(1)}%)
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 font-semibold whitespace-nowrap">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    {arkasSync.isTahap1Compliant
+                      ? 'Sinkron Penuh Draf RKAS & Kertas Kerja ARKAS'
+                      : 'Tahap 1 Melebihi Plafon 50% — Atur di Dokumen 6'}
+                  </span>
+                </div>
+              );
+            })()}
+
             <div className="overflow-x-auto border border-slate-200 rounded-lg">
+              {(() => {
+                const arkasSync = buildArkasMonthlyWorksheet(state);
+                const splitMap = getArkasStageSplitMap(arkasSync);
+                const t1Pct =
+                  arkasSync.totalDanaTersedia > 0
+                    ? (arkasSync.tahap1Total / arkasSync.totalDanaTersedia) * 100
+                    : 0;
+                const t2Pct =
+                  arkasSync.totalDanaTersedia > 0
+                    ? (arkasSync.tahap2Total / arkasSync.totalDanaTersedia) * 100
+                    : 0;
+                return (
               <table className="w-full text-left text-xs">
                 <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-600">
                   <tr>
@@ -1593,18 +1653,27 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
                     <th className="px-2.5 py-2.5 w-32 text-right">
                       Jumlah Anggaran (Rp)
                     </th>
-                    <th className="px-2.5 py-2.5 w-28 text-right">
-                      Tahap 1 (Jan–Jun 50%)
+                    <th className="px-2.5 py-2.5 w-32 text-right">
+                      Tahap 1 (Jan–Jun)
+                      <span className="block text-[10px] font-normal text-slate-500">
+                        {t1Pct.toFixed(1)}% · Maks 50%
+                      </span>
                     </th>
-                    <th className="px-2.5 py-2.5 w-28 text-right">
-                      Tahap 2 (Jul–Des 50%)
+                    <th className="px-2.5 py-2.5 w-32 text-right">
+                      Tahap 2 (Jul–Des)
+                      <span className="block text-[10px] font-normal text-slate-500">
+                        {t2Pct.toFixed(1)}% · Penyaluran
+                      </span>
                     </th>
                     <th className="px-2.5 py-2.5 w-10 text-center">Hapus</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {state.rkasItems.map((item, idx) => {
-                    const { total, tahap1, tahap2 } = getItemStageSplit(item);
+                    const sp = splitMap.get(item.id);
+                    const total = sp?.total ?? Math.round(item.volume * item.hargaSatuan);
+                    const tahap1 = sp?.tahap1 ?? 0;
+                    const tahap2 = sp?.tahap2 ?? 0;
                     return (
                       <tr key={item.id} className="hover:bg-slate-50/70">
                         <td className="px-2.5 py-2.5 text-center font-mono tabular-nums text-slate-500">
@@ -1701,11 +1770,31 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
                             min={1}
                             aria-label={`Volume baris ${idx + 1}`}
                             value={item.volume}
-                            onChange={(e) =>
-                              handleUpdateRkasRow(item.id, {
-                                volume: Math.max(1, Number(e.target.value) || 1),
-                              })
-                            }
+                            onChange={(e) => {
+                              const nextVol = Math.max(1, Number(e.target.value) || 1);
+                              if (item.arkasSchedule?.mode === 'split') {
+                                const clampedQty = Math.min(
+                                  nextVol,
+                                  Math.max(0, item.arkasSchedule.tahap1Qty ?? Math.floor(nextVol / 2))
+                                );
+                                const nextSched = {
+                                  ...item.arkasSchedule,
+                                  tahap1Qty: clampedQty,
+                                };
+                                handleUpdateRkasRow(item.id, {
+                                  volume: nextVol,
+                                  arkasSchedule: nextSched,
+                                  catatan: syncItemCatatanSchedule(
+                                    { ...item, volume: nextVol },
+                                    nextSched
+                                  ),
+                                });
+                              } else {
+                                handleUpdateRkasRow(item.id, {
+                                  volume: nextVol,
+                                });
+                              }
+                            }}
                             className="w-14 rounded border border-slate-200 px-1.5 py-1 text-right font-mono tabular-nums"
                           />
                         </td>
@@ -1744,10 +1833,28 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
                           {formatRupiah(total)}
                         </td>
                         <td className="px-2.5 py-2.5 text-right font-mono tabular-nums text-[#0F3A60]">
-                          {formatRupiah(tahap1)}
+                          {tahap1 > 0 ? (
+                            <>
+                              <div>{formatRupiah(tahap1)}</div>
+                              <div className="text-[10px] font-sans text-slate-500 whitespace-nowrap">
+                                {sp?.t1Detail}
+                              </div>
+                            </>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          )}
                         </td>
                         <td className="px-2.5 py-2.5 text-right font-mono tabular-nums text-[#0F3A60]">
-                          {formatRupiah(tahap2)}
+                          {tahap2 > 0 ? (
+                            <>
+                              <div>{formatRupiah(tahap2)}</div>
+                              <div className="text-[10px] font-sans text-slate-500 whitespace-nowrap">
+                                {sp?.t2Detail}
+                              </div>
+                            </>
+                          ) : (
+                            <span className="text-slate-400">—</span>
+                          )}
                         </td>
                         <td className="px-2.5 py-2.5 text-center">
                           <button
@@ -1766,31 +1873,29 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
                 <tfoot className="bg-slate-50 border-t border-slate-200 font-semibold text-slate-900">
                   <tr>
                     <td colSpan={8} className="px-3 py-3 text-right">
-                      TOTAL RINCIAN RKAS BOSP TA 2027
+                      TOTAL RINCIAN RKAS BOSP TA 2027 (SINKRON ARKAS)
                     </td>
                     <td className="px-2.5 py-3 text-right font-mono tabular-nums text-sm text-[#065F46]">
                       {formatRupiah(summary.totalBelanjaRkas)}
                     </td>
                     <td className="px-2.5 py-3 text-right font-mono tabular-nums text-xs text-[#0F3A60]">
-                      {formatRupiah(
-                        state.rkasItems.reduce(
-                          (acc, item) => acc + getItemStageSplit(item).tahap1,
-                          0
-                        )
-                      )}
+                      <div>{formatRupiah(arkasSync.tahap1Total)}</div>
+                      <div className="text-[10px] font-sans font-normal text-slate-500">
+                        {t1Pct.toFixed(1)}%
+                      </div>
                     </td>
                     <td className="px-2.5 py-3 text-right font-mono tabular-nums text-xs text-[#0F3A60]">
-                      {formatRupiah(
-                        state.rkasItems.reduce(
-                          (acc, item) => acc + getItemStageSplit(item).tahap2,
-                          0
-                        )
-                      )}
+                      <div>{formatRupiah(arkasSync.tahap2Total)}</div>
+                      <div className="text-[10px] font-sans font-normal text-slate-500">
+                        {t2Pct.toFixed(1)}%
+                      </div>
                     </td>
                     <td />
                   </tr>
                 </tfoot>
               </table>
+                );
+              })()}
             </div>
           </section>
         </div>

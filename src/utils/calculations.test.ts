@@ -86,10 +86,21 @@ test('buku K-02 under 10% and pemeliharaan K-08 over 20% trigger Juknis error al
     if (it.komponenBOSPId === 2) {
       return { ...it, volume: 1, hargaSatuan: 10000000 }; // < 10%
     }
-    if (it.id === 'rk-5') {
-      return { ...it, volume: 1, hargaSatuan: 55000000 }; // pushes K-08 > 20%
-    }
     return it;
+  });
+  state.rkasItems.push({
+    id: 'rk-test-k08',
+    program: 'Pemeliharaan Ringan',
+    uraian: 'Pengecatan ruang kelas',
+    indikatorPBD: 'Iklim Keamanan',
+    snpCode: 'SNP-5',
+    komponenBOSPId: 8,
+    kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
+    volume: 1,
+    satuan: 'Paket',
+    hargaSatuan: 55000000, // > 20% of 250.48jt
+    pengusul: 'Sarpras',
+    catatan: '',
   });
   const alerts = validateRkasCompliance(state);
   assert.ok(alerts.some((a) => a.id === 'buku-under-10'));

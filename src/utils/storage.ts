@@ -5,12 +5,33 @@ import { upgradeCachedRkasIfLegacy } from './rkasUpdates';
 import { mergeRealisasiReport } from './realisasiReporting';
 import { mergeStrategicPlan } from './strategicPlan';
 
-const STORAGE_KEY = 'sim_bosp_alsix_2027_v4';
+const STORAGE_KEY = 'sim_bosp_alsix_2027_v6';
+const PREV_STORAGE_KEY = 'sim_bosp_alsix_2027_v5';
 
 export function loadAppState(): AppState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createDefaultAppState();
+    if (!raw) {
+      const defaults = createDefaultAppState();
+      const prevRaw = window.localStorage.getItem(PREV_STORAGE_KEY);
+      if (prevRaw) {
+        try {
+          const prevParsed = JSON.parse(prevRaw) as Partial<AppState>;
+          if (prevParsed?.manualChecklist) {
+            return {
+              ...defaults,
+              manualChecklist: {
+                ...defaults.manualChecklist,
+                ...prevParsed.manualChecklist,
+              },
+            };
+          }
+        } catch {
+          // Ignore malformed legacy storage
+        }
+      }
+      return defaults;
+    }
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const defaults = createDefaultAppState();
     if (!parsed || typeof parsed !== 'object' || !parsed.school || !parsed.meeting) {

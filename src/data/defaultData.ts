@@ -222,7 +222,7 @@ export function createDefaultStrategicPlan(): StrategicPlanProfile {
         baseline2026:
           'Tanah 7.000m², 12 kelas Smartboard/AC, 4 Lab; perlu peremajaan PC Lab & bak sampah terpilah',
         target2027:
-          'Pengadaan 15 unit PC All-in-One Lab TKA/AKM, 1 unit Scanner Ijazah Epson DS-1730, 18 set tempat sampah pilah, 10 unit alat pengepres botol & 1 mesin pencacah plastik',
+          'Pengadaan 15 unit PC All-in-One Lab TKA, 1 unit Scanner Ijazah Epson DS-1730, 3 unit Laptop, 2 unit Printer Ijazah HP tinta anti-luntur, 3 unit Sound Portable 15", 20 Gitar Klasik, Alat Olahraga (Net Voli, Net Bulu Tangkis, Bola), 20 Matras Beladiri & 18 set Tempat Sampah Terpilah 3 Kategori (Adiwiyata)',
         target2028:
           'Penambahan perangkat lab multimedia & pemeliharaan berkala ruang belajar ramah lingkungan',
         target2029:
@@ -556,7 +556,7 @@ export function createDefaultAppState(): AppState {
         akarMasalah:
           'Capaian sangat baik (100% tuntas, Top 1-20% Nasional), perlu penguatan teks informasi kompleks (HOTS) & koleksi buku pengayaan.',
         prioritasPBD:
-          'Pengadaan buku teks pendamping dan buku pengayaan non-teks perpustakaan secara terpisah serta cetak buku karya murid.',
+          'Pengadaan buku teks pendamping dan buku pengayaan non-teks perpustakaan melalui katalog resmi SIPLah (5.2.05) sebesar Rp 25.380.000.',
       },
       {
         id: 'rp-2',
@@ -567,7 +567,7 @@ export function createDefaultAppState(): AppState {
         akarMasalah:
           'Ketuntasan 91,11%; perlu peningkatan penguasaan aljabar/data dan kesiapan perangkat asesmen Tes Kemampuan Akademik (TKA).',
         prioritasPBD:
-          'Penyediaan 15 unit Komputer All-in-One untuk laboratorium asesmen TKA dan evaluasi numerasi berkala.',
+          'Penyediaan 15 unit Komputer All-in-One dan 3 unit Laptop proktor untuk laboratorium asesmen TKA serta pembelajaran digital.',
       },
       {
         id: 'rp-3',
@@ -576,9 +576,9 @@ export function createDefaultAppState(): AppState {
         skor2026: 64.97,
         capaianLabel: 'Baik',
         akarMasalah:
-          'Perlu penguatan kemandirian murid, kreativitas, dan pembiasaan peduli lingkungan hidup dalam keseharian.',
+          'Perlu penguatan minat bakat, sportivitas, seni budaya, serta sarana latihan ekstrakurikuler murid.',
         prioritasPBD:
-          'Implementasi 7 Kebiasaan Anak Indonesia Hebat (7 KAIH), 8 Muatan Adab Al Azhar, dan pengelolaan sampah plastik Adiwiyata.',
+          'Pengadaan 20 buah Gitar Klasik, Alat Olahraga (Net Voli, Net Bulu Tangkis, Bola), 20 unit Matras ekskul Beladiri, dan 3 unit Sound Portable 15 inchi.',
       },
       {
         id: 'rp-4',
@@ -587,9 +587,9 @@ export function createDefaultAppState(): AppState {
         skor2026: 67.52,
         capaianLabel: 'Baik',
         akarMasalah:
-          'Optimalisasi pembelajaran interaktif berbasis ekosistem digital/iPad dan refleksi praktik mengajar guru.',
+          'Perlu dukungan perangkat pembelajaran audio-visual, pencetakan dokumen resmi ijazah anti-luntur, dan digitalisasi arsip.',
         prioritasPBD:
-          'Workshop Perencanaan Berbasis Data (PBD), optimalisasi Komunitas Belajar (Kombel) guru, dan digitalisasi arsip via scanner.',
+          'Pengadaan 1 unit Scanner Ijazah Epson DS-1730, 2 unit Printer Ijazah HP tinta pigment anti-luntur, dan dukungan Operator ARKAS/Dapodik.',
       },
       {
         id: 'rp-5',
@@ -598,9 +598,9 @@ export function createDefaultAppState(): AppState {
         skor2026: 76.88,
         capaianLabel: 'Baik',
         akarMasalah:
-          'Pengurangan timbulan sampah plastik sekali pakai dan pembiasaan pemilahan sampah terpadu di lingkungan sekolah.',
+          'Perlu penguatan keselamatan aktivitas olahraga/beladiri, kebersihan lingkungan sekolah Adiwiyata, serta ketersediaan perangkat audio lapangan.',
         prioritasPBD:
-          'Pengadaan 18 set tempat sampah terpilah 3 kategori, 10 unit alat pengepres botol plastik, dan mesin pencacah botol plastik.',
+          'Penyediaan 18 set tempat sampah terpilah 3 kategori (Organik, Anorganik, B3), 20 unit Matras pengaman ekskul beladiri, dan 3 unit Sound Portable 15 inchi.',
       },
       {
         id: 'rp-6',
@@ -609,9 +609,9 @@ export function createDefaultAppState(): AppState {
         skor2026: 78,
         capaianLabel: 'Baik',
         akarMasalah:
-          'Penguatan budaya toleransi, kesetaraan, dan layanan pendampingan bimbingan konseling murid.',
+          'Penguatan ekspresi seni, kolaborasi murid, dan keterbukaan akses sumber bacaan beragam.',
         prioritasPBD:
-          'Program pembinaan karakter inklusif dan layanan pendampingan bimbingan konseling.',
+          'Perluasan koleksi buku pengayaan perpustakaan dan sarana praktik seni musik (20 buah Gitar Klasik).',
       },
     ],
     sisaDana2026: {
@@ -623,39 +623,183 @@ export function createDefaultAppState(): AppState {
     },
     rkasItems: [
       {
-        id: 'rk-1',
-        program: 'Sarana Pendukung Asesmen Digital & TKA',
+        id: 'rk-buku-1',
+        program: 'Pengembangan Perpustakaan & Pembelian Buku',
         uraian:
-          'Pengadaan 15 unit Komputer All-in-One untuk Pelaksanaan Tes Kemampuan Akademik (TKA) & Asesmen Digital',
-        indikatorPBD: 'Numerasi',
-        snpCode: 'SNP-5',
-        komponenBOSPId: 9,
-        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
-        volume: 15,
-        satuan: 'Unit',
-        hargaSatuan: 6600000,
-        pengusul: 'Fitiani Ida Makhmudah, M.Si',
-        catatan:
-          'Klasifikasi sarana pendukung asesmen TKA & penguatan numerasi (15 unit @ Rp 6.600.000 = Rp 99.000.000 pada K-09 Multimedia Pembelajaran).',
-      },
-      {
-        id: 'rk-2',
-        program: 'Pengembangan Perpustakaan & Literasi',
-        uraian:
-          'Pengadaan Buku Teks Pendamping & Buku Pengayaan Non-Teks Perpustakaan (Entri Tersendiri)',
+          'Pengadaan Buku Teks Pendamping & Buku Pengayaan Non-Teks Perpustakaan (SIPLah)',
         indikatorPBD: 'Literasi',
         snpCode: 'SNP-2',
         komponenBOSPId: 2,
         kategoriBelanja: 'Buku Teks/Nonteks',
         volume: 1,
         satuan: 'Paket',
-        hargaSatuan: 28960000,
+        hargaSatuan: 25380000,
         pengusul: 'Nani Suryani, S.Pd',
         catatan:
-          'Pemenuhan wajib minimal 10% buku SIPLah 5.2.05 (Rp 28.960.000 / 11,56% dari pagu reguler) sebagai entri tersendiri sesuai ketentuan Permendikdasmen 8/2026.',
+          'Jadwal: Apr. Pemenuhan wajib minimal 10% buku SIPLah 5.2.05 (Rp 25.380.000 / 10,13% dari pagu reguler) sesuai Permendikdasmen 8/2026.',
       },
       {
-        id: 'rk-3',
+        id: 'rk-sarpras-pc',
+        program: 'Sarpras Lab Komputer & Asesmen TKA',
+        uraian:
+          'Pengadaan 15 unit Komputer All-in-One untuk Lab Komputer & Asesmen Digital (TKA)',
+        indikatorPBD: 'Numerasi',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 9,
+        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
+        volume: 15,
+        satuan: 'Unit',
+        hargaSatuan: 6400000,
+        pengusul: 'Fitiani Ida Makhmudah, M.Si',
+        catatan:
+          'Jadwal: Mar & Jul. 15 unit PC All-in-One @ Rp 6.400.000 (K-09 Multimedia Pembelajaran, Belanja Modal 5.2.02.10.01.0002).',
+      },
+      {
+        id: 'rk-sarpras-scanner',
+        program: 'Sarpras Mesin Scanner Ijazah Digital',
+        uraian:
+          'Pengadaan 1 unit Mesin Scanner Ijazah & Dokumen Epson DS-1730 (ADF/Flatbed)',
+        indikatorPBD: 'Kualitas Pembelajaran',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 9,
+        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
+        volume: 1,
+        satuan: 'Unit',
+        hargaSatuan: 9300000,
+        pengusul: 'Ali Sadikin, S.Kom',
+        catatan:
+          'Jadwal: Jul. 1 unit Scanner Ijazah Epson DS-1730 untuk digitalisasi ijazah, SKL & arsip TKA (Tahap 2, Belanja Modal 5.2.02.10.02.0003).',
+      },
+      {
+        id: 'rk-sarpras-laptop',
+        program: 'Sarpras Laptop Pembelajaran & Proktor',
+        uraian:
+          'Pengadaan 3 unit Laptop Operasional Pembelajaran & Proktor Asesmen Digital',
+        indikatorPBD: 'Numerasi',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 9,
+        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
+        volume: 3,
+        satuan: 'Unit',
+        hargaSatuan: 8500000,
+        pengusul: 'Ali Sadikin, S.Kom',
+        catatan:
+          'Jadwal: Mar & Agu. 3 unit Laptop @ Rp 8.500.000 untuk guru, proktor TKA/ANBK & administrasi (Belanja Modal 5.2.02.10.01.0002).',
+      },
+      {
+        id: 'rk-sarpras-printer',
+        program: 'Sarpras Printer Ijazah Anti-Luntur',
+        uraian:
+          'Pengadaan 2 unit Printer Ijazah Merk HP Tinta Anti-Luntur (Pigment / Smart Tank)',
+        indikatorPBD: 'Kualitas Pembelajaran',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 9,
+        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
+        volume: 2,
+        satuan: 'Unit',
+        hargaSatuan: 3750000,
+        pengusul: 'Ali Sadikin, S.Kom',
+        catatan:
+          'Jadwal: Mei. 2 unit Printer Merk HP tinta anti-luntur khusus cetak ijazah, SKL & dokumen resmi (Tahap 1, Belanja Modal 5.2.02.10.02.0003).',
+      },
+      {
+        id: 'rk-sarpras-sound',
+        program: 'Sarpras Sound Portable 15 Inchi & Mic',
+        uraian:
+          'Pengadaan 3 unit Sound Portable 15 inchi lengkap dengan Microphone Wireless (Olahraga Lapangan, Seni Tari & Rapat)',
+        indikatorPBD: 'Iklim Keamanan',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 9,
+        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
+        volume: 3,
+        satuan: 'Unit',
+        hargaSatuan: 4100000,
+        pengusul: 'Agus Jemat, S.Pd',
+        catatan:
+          'Jadwal: Mar & Agu. 3 unit Sound Portable 15 inchi + microphone wireless untuk kegiatan PJOK di lapangan, seni tari, & rapat sekolah (Belanja Modal 5.2.02.06.01.0002).',
+      },
+      {
+        id: 'rk-sarpras-gitar',
+        program: 'Sarpras Pembelajaran Seni Musik',
+        uraian:
+          'Pengadaan 20 buah Gitar Klasik untuk Pembelajaran & Ekstrakurikuler Seni Musik',
+        indikatorPBD: 'Karakter',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 3,
+        kategoriBelanja: 'Operasional & Pembelajaran',
+        volume: 20,
+        satuan: 'Buah',
+        hargaSatuan: 950000,
+        pengusul: 'Abdul Hamid, S.S',
+        catatan:
+          'Jadwal: Agu. 20 buah Gitar Klasik @ Rp 950.000 (< Rp 1 jt -> Belanja Barang/Alat Praktik 5.1.02.01.01.0012, Tahap 2).',
+      },
+      {
+        id: 'rk-sarpras-net-voli',
+        program: 'Sarpras Alat Olahraga (Net Voli)',
+        uraian:
+          'Pengadaan Net Voli standar sekolah untuk Pembelajaran PJOK & Ekstrakurikuler Olahraga',
+        indikatorPBD: 'Karakter',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 3,
+        kategoriBelanja: 'Operasional & Pembelajaran',
+        volume: 2,
+        satuan: 'Buah',
+        hargaSatuan: 450000,
+        pengusul: 'Agus Jemat, S.Pd',
+        catatan:
+          'Jadwal: Apr. 2 buah Net Voli @ Rp 450.000 (non-kapitalisasi < Rp 1 jt, 5.1.02.01.01.0012, Tahap 1).',
+      },
+      {
+        id: 'rk-sarpras-net-bultang',
+        program: 'Sarpras Alat Olahraga (Net Bulu Tangkis)',
+        uraian:
+          'Pengadaan Net Bulu Tangkis standar sekolah untuk Pembelajaran PJOK & Ekstrakurikuler Olahraga',
+        indikatorPBD: 'Karakter',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 3,
+        kategoriBelanja: 'Operasional & Pembelajaran',
+        volume: 2,
+        satuan: 'Buah',
+        hargaSatuan: 350000,
+        pengusul: 'Agus Jemat, S.Pd',
+        catatan:
+          'Jadwal: Apr. 2 buah Net Bulu Tangkis @ Rp 350.000 (non-kapitalisasi < Rp 1 jt, 5.1.02.01.01.0012, Tahap 1).',
+      },
+      {
+        id: 'rk-sarpras-bola',
+        program: 'Sarpras Alat Olahraga (Bola)',
+        uraian:
+          'Pengadaan Bola Olahraga (4 Bola Voli, 4 Bola Basket & 4 Bola Futsal/Sepak Bola) untuk PJOK',
+        indikatorPBD: 'Karakter',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 3,
+        kategoriBelanja: 'Operasional & Pembelajaran',
+        volume: 12,
+        satuan: 'Buah',
+        hargaSatuan: 400000,
+        pengusul: 'Agus Jemat, S.Pd',
+        catatan:
+          'Jadwal: Apr. 12 buah bola olahraga @ Rp 400.000 (non-kapitalisasi < Rp 1 jt, 5.1.02.01.01.0012, Tahap 1).',
+      },
+      {
+        id: 'rk-sarpras-matras',
+        program: 'Sarpras Ekstrakurikuler Beladiri',
+        uraian:
+          'Pengadaan 20 unit Matras pengaman untuk Ekstrakurikuler Beladiri & PJOK',
+        indikatorPBD: 'Iklim Keamanan',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 3,
+        kategoriBelanja: 'Operasional & Pembelajaran',
+        volume: 20,
+        satuan: 'Unit',
+        hargaSatuan: 550000,
+        pengusul: 'Agus Jemat, S.Pd',
+        catatan:
+          'Jadwal: Sep. 20 unit Matras ekskul beladiri @ Rp 550.000 (< Rp 1 jt -> Belanja Barang/Alat Praktik 5.1.02.01.01.0012, Tahap 2).',
+      },
+      {
+        id: 'rk-adiwiyata-sampah',
         program: 'Program Sekolah Adiwiyata & Kebersihan Lingkungan',
         uraian:
           'Pengadaan Tempat Sampah Terpilah 3 Kategori (Organik, Anorganik, B3) Program Adiwiyata',
@@ -668,96 +812,14 @@ export function createDefaultAppState(): AppState {
         hargaSatuan: 450000,
         pengusul: 'Agus Jemat, S.Pd',
         catatan:
-          'Mendukung pembiasaan pemilahan sampah di ruang kelas dan area sekolah.',
+          'Jadwal: Apr & Jul. 18 set tempat sampah terpilah 3 kategori (Organik, Anorganik, B3) @ Rp 450.000 (< Rp 1 jt -> Belanja Barang Kebersihan 5.1.02.01.01.0030).',
       },
       {
-        id: 'rk-4',
-        program: 'Pengelolaan Sampah Plastik Adiwiyata',
+        id: 'rk-honor-1',
+        program: 'Honorarium Tendik Non-ASN & Operator',
         uraian:
-          'Pengadaan 10 unit Alat Pengepres Botol Plastik (Bottle Press) Program Adiwiyata (@ Rp 500.000, non-kapitalisasi < Rp 1 jt)',
-        indikatorPBD: 'Karakter',
-        snpCode: 'SNP-5',
-        komponenBOSPId: 8,
-        kategoriBelanja: 'Operasional & Pembelajaran',
-        volume: 10,
-        satuan: 'Unit',
-        hargaSatuan: 500000,
-        pengusul: 'Agus Jemat, S.Pd',
-        catatan:
-          'Penyesuaian audit: 10 unit alat pengepres botol plastik @ Rp 500.000 (< Rp 1.000.000 -> Belanja Barang 5.1.02.*). Sarana pengolahan sampah botol plastik bank sampah sekolah.',
-      },
-      {
-        id: 'rk-5',
-        program: 'Inovasi Daur Ulang Sampah Plastik Adiwiyata',
-        uraian:
-          'Pengadaan Mesin Pencacah Botol Plastik (Plastic Bottle Shredder) Program Adiwiyata',
-        indikatorPBD: 'Karakter',
-        snpCode: 'SNP-5',
-        komponenBOSPId: 8,
-        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
-        volume: 1,
-        satuan: 'Unit',
-        hargaSatuan: 8500000,
-        pengusul: 'Agus Jemat, S.Pd',
-        catatan:
-          'Edukasi daur ulang sampah plastik dan penguatan karakter peduli lingkungan.',
-      },
-      {
-        id: 'rk-7',
-        program: 'Penguatan Karakter 7 KAIH & Ekstrakurikuler',
-        uraian:
-          'Operasional Pembinaan Karakter 7 KAIH, 8 Muatan Adab Al Azhar & Ekstrakurikuler Literasi-Numerasi (6 bulan efektif belajar)',
-        indikatorPBD: 'Karakter',
-        snpCode: 'SNP-1',
-        komponenBOSPId: 3,
-        kategoriBelanja: 'Operasional & Pembelajaran',
-        volume: 6,
-        satuan: 'Bulan',
-        hargaSatuan: 1500000,
-        pengusul: 'Abdul Hamid, S.S',
-        catatan:
-          'Jadwal: Jan, Apr, Agu, Sep, Okt, Nov. Hapus honor/operasional ekskul pada bulan tidak efektif belajar (Feb-Mar puasa/Idulfitri, Mei ujian, Jun-Jul libur/MPLS, Des ujian/libur).',
-        arkasSchedule: {
-          mode: 'auto',
-        },
-      },
-      {
-        id: 'rk-8',
-        program: 'Asesmen & Evaluasi Pembelajaran Berbasis Digital',
-        uraian:
-          'Pelaksanaan Tes Kemampuan Akademik (TKA), Asesmen Sumatif & Simulasi ANBK',
-        indikatorPBD: 'Numerasi',
-        snpCode: 'SNP-8',
-        komponenBOSPId: 4,
-        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
-        volume: 202,
-        satuan: 'Siswa',
-        hargaSatuan: 60000,
-        pengusul: 'Nani Suryani, S.Pd',
-        catatan: 'Evaluasi capaian belajar 202 peserta didik.',
-      },
-      {
-        id: 'rk-9',
-        program: 'Pengembangan Profesi Pendidik (Kombel & PBD)',
-        uraian:
-          'Workshop Perencanaan Berbasis Data (PBD) & Optimalisasi Komunitas Belajar (Kombel) Guru',
+          'Honorarium Tenaga Kependidikan Non-ASN & Operator ARKAS/Dapodik',
         indikatorPBD: 'Kualitas Pembelajaran',
-        snpCode: 'SNP-4',
-        komponenBOSPId: 6,
-        kategoriBelanja: 'Operasional & Pembelajaran',
-        volume: 4,
-        satuan: 'Kegiatan',
-        hargaSatuan: 3250000,
-        pengusul: 'Nani Suryani, S.Pd',
-        catatan:
-          'Peningkatan kompetensi pedagogik dan pembelajaran aktif guru (4 kegiatan @ Rp 3.250.000 = Rp 13.000.000).',
-      },
-      {
-        id: 'rk-11',
-        program: 'Honorarium Tenaga Kependidikan Non-ASN',
-        uraian:
-          'Honorarium Tenaga Kependidikan Non-ASN (Operator ARKAS/Dapodik & Petugas Perpustakaan)',
-        indikatorPBD: 'Literasi',
         snpCode: 'SNP-7',
         komponenBOSPId: 12,
         kategoriBelanja: 'Honorarium Non-ASN',
@@ -766,39 +828,7 @@ export function createDefaultAppState(): AppState {
         hargaSatuan: 2500000,
         pengusul: 'Ratna Sari, S.E, M.MSi',
         catatan:
-          'Proporsi 11,98% dari pagu reguler (aman sesuai batas maksimal Juknis BOSP 40%).',
-      },
-      {
-        id: 'rk-27',
-        program: 'Penyediaan Mesin Scanner Ijazah Digital',
-        uraian:
-          'Pengadaan 1 unit Mesin Scanner Ijazah & Dokumen Epson DS-1730 (ADF/Flatbed)',
-        indikatorPBD: 'Kualitas Pembelajaran',
-        snpCode: 'SNP-5',
-        komponenBOSPId: 9,
-        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
-        volume: 1,
-        satuan: 'Unit',
-        hargaSatuan: 9300000,
-        pengusul: 'Fitiani Ida Makhmudah, M.Si',
-        catatan:
-          'Jadwal: Jul. 1 unit Mesin Scanner Ijazah Epson DS-1730 untuk digitalisasi ijazah, SKL & arsip TKA (Tahap 2).',
-      },
-      {
-        id: 'rk-28',
-        program: 'Program Literasi & Cetak Buku Karya Murid',
-        uraian:
-          'Cetak buku hasil karya murid 220 eks (hasil literasi & workshop menulis buku @ Rp 125.000)',
-        indikatorPBD: 'Literasi',
-        snpCode: 'SNP-2',
-        komponenBOSPId: 2,
-        kategoriBelanja: 'Operasional & Pembelajaran',
-        volume: 220,
-        satuan: 'Eks',
-        hargaSatuan: 125000,
-        pengusul: 'Nani Suryani, S.Pd',
-        catatan:
-          'Jadwal: Nov. Cetak 220 eks buku karya murid hasil workshop menulis (5.1.02.01.01.0026 Bahan Cetak; tidak dihitung sebagai kuota wajib 10% buku SIPLah 5.2.05).',
+          'Jadwal: Jan–Des. Proporsi 11,98% dari pagu reguler (patuh batas maksimal Juknis BOSP swasta 40%).',
       },
     ],
     notulenAgendas: [
@@ -810,9 +840,9 @@ export function createDefaultAppState(): AppState {
         dataBlock:
           'Capaian Rapor Pendidikan 2026 SMP Islam Al Azhar 6 Bekasi menunjukkan Literasi 93,39 (100% tuntas, Baik), Numerasi 79,83 (91,11% tuntas, Baik), Karakter 64,97 (Baik), Kualitas Pembelajaran 67,52 (Baik), Iklim Keamanan/Lingkungan 76,88 (Baik), dan Iklim Kebinekaan 78,00 (Baik).',
         usulanBlock:
-          'Koordinator Kurikulum, Koordinator Numerasi, dan Koordinator Adiwiyata mengusulkan penguatan kesiapan Tes Kemampuan Akademik (TKA) berbasis komputer, pengadaan buku pengayaan perpustakaan & cetak buku karya murid 220 eks secara terpisah, serta program pengelolaan sampah plastik Adiwiyata.',
+          'Peserta rapat menyepakati fokus tahun perdana penerimaan BOSP TA 2027 diarahkan pada: (1) Pembelian Buku perpustakaan SIPLah, (2) Pembelian Sarana & Prasarana (15 Komputer All-in-One, 1 Scanner Ijazah Epson DS-1730, 3 Laptop, 2 Printer Ijazah HP tinta anti-luntur, 3 Sound Portable 15 inchi + microphone, 20 Gitar Klasik, Alat Olahraga Net Voli/Net Bulu Tangkis/Bola, 20 unit Matras ekskul Beladiri), (3) Program Sekolah Adiwiyata & Kebersihan Lingkungan (18 set Tempat Sampah Terpilah 3 Kategori: Organik, Anorganik, B3), serta (4) Honorarium Tendik Non-ASN / Operator ARKAS-Dapodik.',
         keputusanBlock:
-          'Forum menyepakati fokus Perencanaan Berbasis Data (PBD) TA 2027 diarahkan pada peningkatan kualitas asesmen Numerasi/TKA, pengayaan Literasi, pembelajaran interaktif guru, dan penguatan karakter peduli lingkungan Adiwiyata.',
+          'Forum menyepakati seluruh anggaran BOSP TA 2027 terarah tajam pada penguatan Literasi, Sarpras TIK/Audio/Seni/Olahraga/Beladiri, kebersihan lingkungan sekolah Adiwiyata, dan dukungan Operator ARKAS/Dapodik.',
       },
       {
         id: 'ag-2',
@@ -835,9 +865,9 @@ export function createDefaultAppState(): AppState {
         penanggungJawab:
           'Kepala Sekolah, Ketua Komite Sekolah & Perwakilan Pengurus YWAM',
         dataBlock:
-          'Berdasarkan sinkronisasi Dapodik sebelum batas cut-off sebanyak 202 peserta didik (satuan biaya Rp 1.240.000/siswa), pagu BOSP Reguler TA 2027 ditetapkan sebesar Rp 250.480.000,00 (Penerima Perdana Nihil Sisa 2026). Alokasi Honorarium Tendik Non-ASN tercatat Rp 30.000.000,00 (11,98% pagu, patuh <= 40%), Buku Perpustakaan SIPLah 5.2.05 sebesar Rp 28.960.000,00 (11,56%, memenuhi minimal 10%), Cetak Buku Karya Murid 5.1.02.01.01.0026 sebanyak 220 eks @ Rp 125.000 sebesar Rp 27.500.000,00, Alat Pengepres Botol 10 unit @ Rp 500.000 (non-kapitalisasi < Rp 1 jt) sebesar Rp 5.000.000,00, dan Pemeliharaan/Adiwiyata K-08 sebesar Rp 21.600.000,00 (8,62% <= 20%).',
+          'Berdasarkan sinkronisasi Dapodik sebelum batas cut-off sebanyak 202 peserta didik (satuan biaya Rp 1.240.000/siswa), pagu BOSP Reguler TA 2027 ditetapkan sebesar Rp 250.480.000,00 (Penerima Perdana Nihil Sisa 2026). Alokasi meliputi: (1) Buku Perpustakaan SIPLah 5.2.05 sebesar Rp 25.380.000,00 (10,13%, patuh >= 10%); (2) Sarpras Multimedia/Audio K-09 Rp 150.600.000,00 & Seni/Olahraga/Beladiri K-03 Rp 36.400.000,00; (3) Adiwiyata & Kebersihan Lingkungan K-08 (18 set tempat sampah terpilah 3 kategori) sebesar Rp 8.100.000,00 (3,23%, patuh <= 20%); serta (4) Honorarium Tendik Non-ASN/Operator ARKAS-Dapodik K-12 sebesar Rp 30.000.000,00 (11,98%, patuh <= 40%).',
         usulanBlock:
-          'Peserta rapat menyepakati 11 item kegiatan RKAS dengan distribusi Tahap 1 (Jan–Jun <= 50%) dan Tahap 2 (Jul–Des), meliputi 15 unit Komputer All-in-One TKA (Rp 99.000.000) & 1 unit Mesin Scanner Ijazah Epson DS-1730 (Rp 9.300.000) pada K-09, buku SIPLah perpustakaan (Rp 28.960.000) & cetak 220 eks buku karya murid (Rp 27.500.000), sarana Adiwiyata tempat sampah terpilah 18 set / 10 unit pengepres botol / mesin pencacah plastik (Rp 21.600.000), karakter 7 KAIH & ekskul 6 bulan efektif (Rp 9.000.000), TKA/ANBK 202 siswa (Rp 12.120.000), workshop PBD/Kombel 4 kegiatan (Rp 13.000.000), serta honorarium tendik Non-ASN (Rp 30.000.000).',
+          'Peserta rapat menyepakati 13 item kegiatan dengan distribusi Tahap 1 (Jan–Jun <= 50%) dan Tahap 2 (Jul–Des): Buku SIPLah (Rp 25.380.000), 15 Komputer AIO (Rp 96.000.000), 1 Scanner Epson DS-1730 (Rp 9.300.000), 3 Laptop (Rp 25.500.000), 2 Printer Ijazah HP tinta anti-luntur (Rp 7.500.000), 3 Sound Portable 15 inchi + Mic (Rp 12.300.000), 20 Gitar Klasik (Rp 19.000.000), 2 Net Voli (Rp 900.000), 2 Net Bulu Tangkis (Rp 700.000), 12 Bola Olahraga (Rp 4.800.000), 20 Matras Beladiri (Rp 11.000.000), 18 set Tempat Sampah Terpilah 3 Kategori Adiwiyata (Rp 8.100.000), dan Honorarium Tendik Non-ASN / Operator ARKAS-Dapodik 12 bulan (Rp 30.000.000).',
         keputusanBlock:
           'Rapat bersama Ketua Komite Sekolah (Ruli Septilinah, S.E) dan Ketua Bidang Pendidikan dan Kemasjidan Yayasan Waqaf Al Muhajirien (YWAM) Jaka Permai (Prof. Dr. Ahmad Zain Sarnoto, M.Pd) secara mufakat menetapkan RKAS BOSP TA 2027 SMP Islam Al Azhar 6 Bekasi sebesar Rp 250.480.000,00 telah memenuhi Permendikdasmen Nomor 8 Tahun 2026 dan disetujui untuk diinput ke aplikasi ARKAS 4.3.0.',
       },
@@ -899,9 +929,9 @@ export function createDefaultAppState(): AppState {
       lampiranArkas4Dicek: true,
       arsipFisikDisiapkan: false,
       dapodikSinkronCutoff: true,
-      rekeningGiroAktif: false,
-      skTimBospTerbit: false,
-      rapatPerdanaYwamTerlaksana: false,
+      rekeningGiroAktif: true,
+      skTimBospTerbit: true,
+      rapatPerdanaYwamTerlaksana: true,
       akunSiplahArkasCoretaxAktif: false,
       cmsGiroSpesimenAktif: false,
       baPemisahanDanaYwam: false,

@@ -164,6 +164,31 @@ export function getArkasMapping(item: RkasItem): ArkasMappingInfo {
           '03.03.16. Program Literasi, Workshop Menulis & Cetak Buku Hasil Karya Murid';
         rekeningBelanja =
           '5.1.02.01.01.0026 Belanja Alat/Bahan untuk Kegiatan Kantor-Bahan Cetak (Cetak Buku Karya Murid)';
+      } else if (text.includes('gitar') || text.includes('musik') || text.includes('seni')) {
+        kegiatan = '03.03.11. Penyediaan Alat Praktik Pembelajaran & Ekskul Seni Musik';
+        rekeningBelanja =
+          item.hargaSatuan >= KAPITALISASI_PERALATAN_MIN_RP
+            ? '5.2.02.05.02.0001 Belanja Modal Alat Musik / Kesenian'
+            : '5.1.02.01.01.0012 Belanja Alat/Bahan Praktik Seni Musik (< Rp 1 Juta)';
+      } else if (text.includes('matras') || text.includes('beladiri') || text.includes('silat')) {
+        kegiatan = '03.03.13. Penyediaan Peralatan Ekstrakurikuler Beladiri & PJOK';
+        rekeningBelanja =
+          item.hargaSatuan >= KAPITALISASI_PERALATAN_MIN_RP
+            ? '5.2.02.05.02.0001 Belanja Modal Alat Olahraga / Ekstrakurikuler'
+            : '5.1.02.01.01.0012 Belanja Alat Praktik Ekskul Beladiri (< Rp 1 Juta)';
+      } else if (
+        text.includes('net ') ||
+        text.includes('voli') ||
+        text.includes('bulu tangkis') ||
+        text.includes('bola') ||
+        text.includes('olahraga') ||
+        text.includes('pjok')
+      ) {
+        kegiatan = '03.03.12. Penyediaan Sarana & Alat Praktik Olahraga / PJOK';
+        rekeningBelanja =
+          item.hargaSatuan >= KAPITALISASI_PERALATAN_MIN_RP
+            ? '5.2.02.05.02.0001 Belanja Modal Alat Olahraga Sekolah'
+            : '5.1.02.01.01.0012 Belanja Alat/Bahan Praktik Olahraga (< Rp 1 Juta)';
       } else if (text.includes('pramuka') || text.includes('ekstrakurikuler')) {
         kegiatan = '03.03.07. Pelaksanaan Ekstrakurikuler Kepramukaan';
         rekeningBelanja =
@@ -292,6 +317,12 @@ export function getArkasMapping(item: RkasItem): ArkasMappingInfo {
         kegiatan = '05.09.02. Penyediaan Laptop Produksi Media Digital & Proctor Asesmen';
         rekeningBelanja =
           '5.2.02.10.01.0002 Belanja Modal Personal Computer (Laptop Pembelajaran)';
+      } else if (text.includes('sound') || text.includes('speaker') || text.includes('micro')) {
+        kegiatan = '05.09.05. Penyediaan Sound System Portable & Audio Pembelajaran';
+        rekeningBelanja =
+          item.hargaSatuan >= KAPITALISASI_PERALATAN_MIN_RP
+            ? '5.2.02.06.01.0002 Belanja Modal Alat Studio, Audio & Sound System'
+            : '5.1.02.01.01.0012 Belanja Alat Audio Pendukung (< Rp 1 Juta)';
       } else {
         kegiatan = '05.09.01. Pengadaan PC All-in-One Lab Komputer & Asesmen AKM/TKA';
         rekeningBelanja =
@@ -395,6 +426,7 @@ export function parseScheduledMonths(item: RkasItem): number[] {
       lowerHint.includes('komputer') ||
       lowerHint.includes('all-in-one') ||
       lowerHint.includes('laptop') ||
+      lowerHint.includes('sound') ||
       lowerHint.includes('sampah') ||
       lowerHint.includes('asesmen'))
   ) {
@@ -624,3 +656,161 @@ export function buildArkasMonthlyWorksheet(state: AppState): ArkasWorksheetSumma
     isTahap1Compliant: tahap1Total <= tahap1Cap,
   };
 }
+
+export interface ItemStageScheduleSummary {
+  total: number;
+  tahap1: number;
+  tahap2: number;
+  t1Qty: number;
+  t2Qty: number;
+  t1Months: number[];
+  t2Months: number[];
+  t1MonthsLabel: string;
+  t2MonthsLabel: string;
+  t1Detail: string;
+  t2Detail: string;
+  shortScheduleLabel: string;
+}
+
+export function formatMonthListShort(months: number[]): string {
+  const unique = Array.from(new Set(months))
+    .filter((m) => m >= 1 && m <= 12)
+    .sort((a, b) => a - b);
+  if (unique.length === 0) return '-';
+
+  const ranges: string[] = [];
+  let start = unique[0];
+  let end = unique[0];
+
+  const shortOf = (m: number) => ARKAS_MONTHS[m - 1]?.short ?? String(m);
+
+  for (let i = 1; i < unique.length; i++) {
+    const curr = unique[i];
+    if (curr === end + 1) {
+      end = curr;
+    } else {
+      ranges.push(
+        start === end
+          ? shortOf(start)
+          : end - start === 1
+            ? `${shortOf(start)} & ${shortOf(end)}`
+            : `${shortOf(start)}–${shortOf(end)}`
+      );
+      start = curr;
+      end = curr;
+    }
+  }
+  ranges.push(
+    start === end
+      ? shortOf(start)
+      : end - start === 1
+        ? `${shortOf(start)} & ${shortOf(end)}`
+        : `${shortOf(start)}–${shortOf(end)}`
+  );
+
+  if (ranges.length === 2 && !ranges[0].includes('&') && !ranges[1].includes('&')) {
+    return `${ranges[0]} & ${ranges[1]}`;
+  }
+  return ranges.join(', ');
+}
+
+export function getItemStageScheduleSummary(
+  row: ArkasItemMatrixRow
+): ItemStageScheduleSummary {
+  const t1Months: number[] = [];
+  const t2Months: number[] = [];
+  let t1Qty = 0;
+  let t2Qty = 0;
+
+  for (let i = 0; i < 12; i++) {
+    const q = row.monthlyQuantities[i] ?? 0;
+    if (q <= 0) continue;
+    if (i < 6) {
+      t1Months.push(i + 1);
+      t1Qty += q;
+    } else {
+      t2Months.push(i + 1);
+      t2Qty += q;
+    }
+  }
+
+  const t1MonthsLabel = t1Months.length > 0 ? formatMonthListShort(t1Months) : '';
+  const t2MonthsLabel = t2Months.length > 0 ? formatMonthListShort(t2Months) : '';
+  const unit = row.item.satuan || 'Unit';
+  const t1Detail =
+    t1Qty > 0 ? `${t1Qty} ${unit} · ${t1MonthsLabel}` : '—';
+  const t2Detail =
+    t2Qty > 0 ? `${t2Qty} ${unit} · ${t2MonthsLabel}` : '—';
+
+  const allMonths = [...t1Months, ...t2Months];
+  const shortScheduleLabel =
+    allMonths.length > 0 ? formatMonthListShort(allMonths) : 'Belum dijadwal';
+
+  return {
+    total: row.grandTotal,
+    tahap1: row.tahap1Total,
+    tahap2: row.tahap2Total,
+    t1Qty,
+    t2Qty,
+    t1Months,
+    t2Months,
+    t1MonthsLabel,
+    t2MonthsLabel,
+    t1Detail,
+    t2Detail,
+    shortScheduleLabel,
+  };
+}
+
+export function getArkasStageSplitMap(
+  ws: ArkasWorksheetSummary
+): Map<string, ItemStageScheduleSummary> {
+  const map = new Map<string, ItemStageScheduleSummary>();
+  for (const row of ws.itemMatrix) {
+    map.set(row.item.id, getItemStageScheduleSummary(row));
+  }
+  return map;
+}
+
+export function syncItemCatatanSchedule(
+  item: RkasItem,
+  nextSchedule: RkasItem['arkasSchedule'],
+  autoMonthsLabel?: string
+): string {
+  const raw = (item.catatan ?? '').trim();
+  const stripped = raw.replace(/^jadwal\s*:\s*[^.\n]+\.?\s*/i, '').trim();
+
+  let newTag = '';
+  const shortOf = (m: number) =>
+    ARKAS_MONTHS[Math.min(11, Math.max(0, Math.round(m) - 1))]?.short ?? String(m);
+
+  if (nextSchedule && nextSchedule.mode === 'tahap1') {
+    const m1 = clampMonth(nextSchedule.tahap1Month, 1, 6, 3);
+    newTag = `Jadwal: ${shortOf(m1)} (Tahap 1).`;
+  } else if (nextSchedule && nextSchedule.mode === 'tahap2') {
+    const m2 = clampMonth(nextSchedule.tahap2Month, 7, 12, 7);
+    newTag = `Jadwal: ${shortOf(m2)} (Tahap 2).`;
+  } else if (nextSchedule && nextSchedule.mode === 'split') {
+    const m1 = clampMonth(nextSchedule.tahap1Month, 1, 6, 3);
+    const m2 = clampMonth(nextSchedule.tahap2Month, 7, 12, 7);
+    const vol = Math.max(0, Math.round(item.volume));
+    const q1 = Math.min(vol, Math.max(0, Math.round(nextSchedule.tahap1Qty ?? Math.floor(vol / 2))));
+    const q2 = vol - q1;
+    const unit = item.satuan || 'Unit';
+    if (q1 === 0) {
+      newTag = `Jadwal: ${shortOf(m2)} (Tahap 2: ${q2} ${unit}).`;
+    } else if (q2 === 0) {
+      newTag = `Jadwal: ${shortOf(m1)} (Tahap 1: ${q1} ${unit}).`;
+    } else {
+      newTag = `Jadwal: ${shortOf(m1)} & ${shortOf(m2)} (T1: ${q1} ${unit}, T2: ${q2} ${unit}).`;
+    }
+  } else if (autoMonthsLabel && autoMonthsLabel !== '-') {
+    newTag = `Jadwal: ${autoMonthsLabel}.`;
+  } else if (raw.match(/^jadwal\s*:/i)) {
+    return raw;
+  }
+
+  if (!newTag) return stripped;
+  return stripped ? `${newTag} ${stripped}` : newTag;
+}
+

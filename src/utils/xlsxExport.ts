@@ -4,11 +4,11 @@ import { AppState } from '../types';
 import {
   ARKAS_MONTHS,
   buildArkasMonthlyWorksheet,
+  getArkasStageSplitMap,
 } from './arkasWorksheet';
 import {
   computeRkasSummary,
   formatTanggalIndonesia,
-  getItemStageSplit,
 } from './calculations';
 import {
   computeRkjmProjection,
@@ -19,6 +19,8 @@ import {
 export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
   const wb = XLSX.utils.book_new();
   const summary = computeRkasSummary(state);
+  const arkas = buildArkasMonthlyWorksheet(state);
+  const splitMap = getArkasStageSplitMap(arkas);
   const raporByIndikator = new Map(
     state.raporPendidikan.map((r) => [r.indikator, r])
   );
@@ -73,8 +75,9 @@ export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
       'Satuan',
       'Harga Satuan (Rp)',
       'Total Anggaran (Rp)',
-      'Tahap 1 Jan-Jun 50% (Rp)',
-      'Tahap 2 Jul-Des 50% (Rp)',
+      'Tahap 1 Jan-Jun (Rp)',
+      'Tahap 2 Jul-Des (Rp)',
+      'Jadwal Bulan (T1 / T2)',
       'Pengusul / PIC',
     ],
   ];
@@ -89,7 +92,11 @@ export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
 
     for (const item of items) {
       const rapor = raporByIndikator.get(item.indikatorPBD);
-      const { total, tahap1, tahap2 } = getItemStageSplit(item);
+      const sp = splitMap.get(item.id);
+      const total = sp?.total ?? Math.round(item.volume * item.hargaSatuan);
+      const tahap1 = sp?.tahap1 ?? 0;
+      const tahap2 = sp?.tahap2 ?? 0;
+      const jadwalLabel = sp?.shortScheduleLabel ?? '-';
       totalTahap1 += tahap1;
       totalTahap2 += tahap2;
       const snpName = snpMap.get(item.snpCode) ?? item.snpCode;
@@ -109,6 +116,7 @@ export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
         total,
         tahap1,
         tahap2,
+        jadwalLabel,
         item.pengusul,
       ]);
     }
@@ -118,7 +126,11 @@ export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
   for (const item of state.rkasItems) {
     if (compMap.has(item.komponenBOSPId)) continue;
     const rapor = raporByIndikator.get(item.indikatorPBD);
-    const { total, tahap1, tahap2 } = getItemStageSplit(item);
+    const sp = splitMap.get(item.id);
+    const total = sp?.total ?? Math.round(item.volume * item.hargaSatuan);
+    const tahap1 = sp?.tahap1 ?? 0;
+    const tahap2 = sp?.tahap2 ?? 0;
+    const jadwalLabel = sp?.shortScheduleLabel ?? '-';
     totalTahap1 += tahap1;
     totalTahap2 += tahap2;
     sheet1Rows.push([
@@ -136,6 +148,7 @@ export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
       total,
       tahap1,
       tahap2,
+      jadwalLabel,
       item.pengusul,
     ]);
   }
@@ -155,6 +168,9 @@ export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
     summary.totalBelanjaRkas,
     totalTahap1,
     totalTahap2,
+    arkas.isTahap1Compliant
+      ? `Sinkron ARKAS (T1 ${arkas.totalDanaTersedia > 0 ? ((totalTahap1 / arkas.totalDanaTersedia) * 100).toFixed(1) : '0.0'}%)`
+      : 'Melebihi Plafon T1 50%',
     '',
   ]);
   sheet1Rows.push([
@@ -235,31 +251,46 @@ export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
     { wch: 18 },
     { wch: 18 },
     { wch: 24 },
+    { wch: 24 },
   ];
   XLSX.utils.book_append_sheet(wb, ws1, 'Kertas Kerja RKAS 2027');
 
-  // Sheet 2: Rekap 12 Komponen & 8 SNP
+  // Sheet 2: Rekap 12 Komponen & 8 SNP (tersinkron dengan Kertas Kerja Bulanan ARKAS)
+  const compStageTotals = new Map<number, { t1: number; t2: number }>();
+  const snpStageTotals = new Map<string, { t1: number; t2: number }>();
+  for (const row of arkas.itemMatrix) {
+    const prevComp = compStageTotals.get(row.item.komponenBOSPId) ?? { t1: 0, t2: 0 };
+    compStageTotals.set(row.item.komponenBOSPId, {
+      t1: prevComp.t1 + row.tahap1Total,
+      t2: prevComp.t2 + row.tahap2Total,
+    });
+    const prevSnp = snpStageTotals.get(row.item.snpCode) ?? { t1: 0, t2: 0 };
+    snpStageTotals.set(row.item.snpCode, {
+      t1: prevSnp.t1 + row.tahap1Total,
+      t2: prevSnp.t2 + row.tahap2Total,
+    });
+  }
+
   const sheet2Rows: Array<Array<string | number>> = [
-    ['REKAPITULASI PER 12 KOMPONEN PENGGUNAAN DANA BOSP REGULER TA 2027'],
+    ['REKAPITULASI PER 12 KOMPONEN PENGGUNAAN DANA BOSP REGULER TA 2027 (SINKRON ARKAS)'],
     [
       'Kode',
       'Nama Komponen Penggunaan BOSP',
       'Jumlah Anggaran (Rp)',
-      'Tahap 1 50% (Rp)',
-      'Tahap 2 50% (Rp)',
+      'Tahap 1 Jan-Jun (Rp)',
+      'Tahap 2 Jul-Des (Rp)',
       'Porsi (%)',
     ],
   ];
 
   for (const comp of summary.componentBreakdown) {
-    const t1 = Math.round(comp.total / 2);
-    const t2 = comp.total - t1;
+    const st = compStageTotals.get(comp.id) ?? { t1: 0, t2: 0 };
     sheet2Rows.push([
       comp.code,
       comp.name,
       comp.total,
-      t1,
-      t2,
+      st.t1,
+      st.t2,
       Number(comp.percentOfTotal.toFixed(1)),
     ]);
   }
@@ -267,8 +298,8 @@ export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
     'TOTAL',
     'Total Belanja 12 Komponen BOSP',
     summary.totalBelanjaRkas,
-    Math.round(summary.totalBelanjaRkas / 2),
-    summary.totalBelanjaRkas - Math.round(summary.totalBelanjaRkas / 2),
+    arkas.tahap1Total,
+    arkas.tahap2Total,
     100,
   ]);
 
@@ -278,14 +309,13 @@ export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
     'Kode SNP',
     'Standar Nasional Pendidikan',
     'Jumlah Anggaran (Rp)',
-    'Tahap 1 50% (Rp)',
-    'Tahap 2 50% (Rp)',
+    'Tahap 1 Jan-Jun (Rp)',
+    'Tahap 2 Jul-Des (Rp)',
     'Porsi (%)',
   ]);
 
   for (const snp of summary.snpBreakdown) {
-    const t1 = Math.round(snp.total / 2);
-    const t2 = snp.total - t1;
+    const st = snpStageTotals.get(snp.code) ?? { t1: 0, t2: 0 };
     const pct =
       summary.totalBelanjaRkas > 0
         ? (snp.total / summary.totalBelanjaRkas) * 100
@@ -294,8 +324,8 @@ export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
       snp.code,
       snp.name,
       snp.total,
-      t1,
-      t2,
+      st.t1,
+      st.t2,
       Number(pct.toFixed(1)),
     ]);
   }
@@ -312,7 +342,6 @@ export function buildRkasXlsxWorkbook(state: AppState): XLSX.WorkBook {
   XLSX.utils.book_append_sheet(wb, ws2, 'Rekap 12 Komponen & 8 SNP');
 
   // Sheet 3: Kertas Kerja Bulanan ARKAS 4.3.0 (Januari - Desember)
-  const arkas = buildArkasMonthlyWorksheet(state);
   const sheet3Rows: Array<Array<string | number>> = [
     ['KERTAS KERJA BULANAN ARKAS 4.3.0 — BOSP REGULER TA 2027'],
     [
