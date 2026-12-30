@@ -29,20 +29,40 @@ test('parseScheduledMonths accurately parses single, paired, and range schedules
   );
 });
 
-test('buildArkasMonthlyWorksheet balances all 13 focused + Adiwiyata items across 12 months with zero discrepancy and Tahap 1 <= 50%', () => {
+test('buildArkasMonthlyWorksheet matches all 14 items across 3 PDFs (Tahapan, Tahunan, Triwulan) verbatim', () => {
   const state = createDefaultAppState();
   const ws = buildArkasMonthlyWorksheet(state);
 
-  assert.equal(state.rkasItems.length, 13);
+  assert.equal(state.rkasItems.length, 14);
   assert.equal(ws.totalPagu, 250480000);
-  assert.equal(ws.totalSudahDianggarkan, 250480000);
-  assert.equal(ws.totalBelumDianggarkan, 0);
+  assert.equal(ws.totalSudahDianggarkan, 240425000);
+  assert.equal(ws.totalBelumDianggarkan, 10055000);
   assert.equal(ws.tahap1Cap, 125240000);
-  assert.equal(ws.isTahap1Compliant, true);
-  assert.ok(ws.tahap1Total <= ws.tahap1Cap);
-  assert.ok(ws.tahap1Total >= 62620000);
-  assert.equal(ws.tahap1Total + ws.tahap2Total, 250480000);
-  assert.equal(ws.cumulativeTotals[11], 250480000);
+  assert.equal(ws.tahap1Total, 147830000);
+  assert.equal(ws.tahap2Total, 92595000);
+  assert.equal(ws.isTahap1Compliant, false); // Tahap 1 PDF exceeds 50% cap by Rp 22.590.000
+  assert.equal(ws.tahap1Total + ws.tahap2Total, 240425000);
+  assert.equal(ws.cumulativeTotals[11], 240425000);
+
+  // Exact Triwulan 1–4 totals from BOSP___TRIWULAN_rapbs-all-output PDF
+  const tw1 = ws.monthTotals.slice(0, 3).reduce((a, b) => a + b, 0);
+  const tw2 = ws.monthTotals.slice(3, 6).reduce((a, b) => a + b, 0);
+  const tw3 = ws.monthTotals.slice(6, 9).reduce((a, b) => a + b, 0);
+  const tw4 = ws.monthTotals.slice(9, 12).reduce((a, b) => a + b, 0);
+  assert.equal(tw1, 122930000);
+  assert.equal(tw2, 24900000);
+  assert.equal(tw3, 67695000);
+  assert.equal(tw4, 24900000);
+
+  // Exact Operasi vs Modal totals from BOSP___TAHUNAN_rapbs-all-output PDF
+  const operasiTotal = ws.itemMatrix
+    .filter((r) => r.mapping.rekeningBelanja.startsWith('5.1.'))
+    .reduce((sum, r) => sum + r.grandTotal, 0);
+  const modalTotal = ws.itemMatrix
+    .filter((r) => r.mapping.rekeningBelanja.startsWith('5.2.'))
+    .reduce((sum, r) => sum + r.grandTotal, 0);
+  assert.equal(operasiTotal, 147450000);
+  assert.equal(modalTotal, 92975000);
 
   // Every item matrix row must sum back to exact RKAS item volume and total
   assert.equal(ws.itemMatrix.length, state.rkasItems.length);
@@ -68,86 +88,83 @@ test('buildArkasMonthlyWorksheet balances all 13 focused + Adiwiyata items acros
     }
   }
 
-  // Verify Buku SIPLah (rk-buku-1) = Rp 25.380.000 in April
-  const bookMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-buku-1');
+  // Verify Buku SIPLah (rk-pdf-buku) = Rp 26.600.000 in Maret (TW1 / Tahap 1)
+  const bookMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-pdf-buku');
   assert.ok(bookMatrix);
-  assert.equal(bookMatrix.grandTotal, 25380000);
-  assert.equal(bookMatrix.monthlyQuantities[3], 1); // April
-  assert.match(bookMatrix.mapping.rekeningBelanja, /^5\.2\.05\.01\.01\.0001/);
+  assert.equal(bookMatrix.grandTotal, 26600000);
+  assert.equal(bookMatrix.monthlyQuantities[2], 1); // Maret
+  assert.match(bookMatrix.mapping.rekeningBelanja, /^5\.1\.02\.03\.05\.0001/);
 
-  // Verify 15 PC AIO (rk-sarpras-pc) splits cleanly across Maret (Tahap 1) and Juli (Tahap 2)
-  const pcMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-sarpras-pc');
-  assert.ok(pcMatrix);
-  assert.equal(pcMatrix.grandTotal, 96000000);
-  assert.ok(pcMatrix.monthlyQuantities[2] > 0); // Maret
-  assert.ok(pcMatrix.monthlyQuantities[6] > 0); // Juli
+  // Verify Laptop 05.09.01 (6 unit = Rp 54.900.000) splits 3 in Mar, 3 in Jul
+  const laptop1 = ws.itemMatrix.find((r) => r.item.id === 'rk-pdf-laptop-1');
+  assert.ok(laptop1);
+  assert.equal(laptop1.grandTotal, 54900000);
+  assert.equal(laptop1.monthlyQuantities[2], 3); // Maret
+  assert.equal(laptop1.monthlyQuantities[6], 3); // Juli
 
-  // Verify Epson DS-1730 scanner (rk-sarpras-scanner) maps cleanly at Rp 9.300.000 in Juli (Tahap 2)
-  const scannerMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-sarpras-scanner');
+  // Verify Scanner Ijazah (rk-pdf-scanner) = Rp 9.300.000 in Maret (TW1 / Tahap 1)
+  const scannerMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-pdf-scanner');
   assert.ok(scannerMatrix);
   assert.equal(scannerMatrix.grandTotal, 9300000);
-  assert.equal(scannerMatrix.monthlyQuantities[6], 1); // Juli
-  assert.match(scannerMatrix.mapping.kegiatan, /Scanner Ijazah/i);
-  assert.match(scannerMatrix.mapping.rekeningBelanja, /5\.2\.02\.10\.02\.0003/);
+  assert.equal(scannerMatrix.monthlyQuantities[2], 1); // Maret
+  assert.match(scannerMatrix.mapping.kegiatan, /^05\.09\.04\./);
+  assert.match(scannerMatrix.mapping.rekeningBelanja, /^5\.1\.02\.03\.02\.0115/);
 
-  // Verify 3 Laptop, 2 Printer HP, 3 Sound Portable 15", 20 Gitar Klasik, 20 Matras, 18 Set Tempat Sampah Terpilah
-  const laptopMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-sarpras-laptop');
-  assert.equal(laptopMatrix?.grandTotal, 25500000);
-  const printerMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-sarpras-printer');
-  assert.equal(printerMatrix?.grandTotal, 7500000);
-  const soundMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-sarpras-sound');
-  assert.equal(soundMatrix?.grandTotal, 12300000);
-  assert.match(soundMatrix?.mapping.rekeningBelanja ?? '', /^5\.2\.02\.06\.01\.0002/);
-  const gitarMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-sarpras-gitar');
-  assert.equal(gitarMatrix?.item.volume, 20);
-  assert.equal(gitarMatrix?.grandTotal, 19000000);
-  const matrasMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-sarpras-matras');
-  assert.equal(matrasMatrix?.item.volume, 20);
-  assert.equal(matrasMatrix?.grandTotal, 11000000);
-  const sampahMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-adiwiyata-sampah');
-  assert.ok(sampahMatrix);
-  assert.equal(sampahMatrix.item.volume, 18);
-  assert.equal(sampahMatrix.item.hargaSatuan, 450000);
-  assert.equal(sampahMatrix.grandTotal, 8100000);
-  assert.match(sampahMatrix.mapping.rekeningBelanja, /^5\.1\.02\.01\.01\.0030/);
+  // Verify Gitar (7), Speaker (2), Kursi (5), Laptop 2 (2), Printer (1), Materai (120)
+  assert.equal(ws.itemMatrix.find((r) => r.item.id === 'rk-pdf-gitar')?.grandTotal, 7000000);
+  assert.equal(ws.itemMatrix.find((r) => r.item.id === 'rk-pdf-speaker')?.grandTotal, 11200000);
+  assert.equal(ws.itemMatrix.find((r) => r.item.id === 'rk-pdf-kursi')?.grandTotal, 8575000);
+  assert.equal(ws.itemMatrix.find((r) => r.item.id === 'rk-pdf-laptop-2')?.grandTotal, 18300000);
+  assert.equal(ws.itemMatrix.find((r) => r.item.id === 'rk-pdf-printer')?.grandTotal, 3750000);
+  assert.equal(ws.itemMatrix.find((r) => r.item.id === 'rk-pdf-materai')?.grandTotal, 1200000);
 
-  // Verify Honorarium (rk-honor-1) appears in all 12 months at 2.500.000/month
-  const honMatrix = ws.itemMatrix.find((r) => r.item.id === 'rk-honor-1');
-  assert.ok(honMatrix);
-  for (let mIdx = 0; mIdx < 12; mIdx++) {
-    assert.equal(honMatrix.monthlyQuantities[mIdx], 1);
-    assert.equal(honMatrix.monthlyAmounts[mIdx], 2500000);
+  // Verify all 5 Honorarium items appear in all 12 months (sum = Rp 99.600.000)
+  const honorIds = [
+    'rk-pdf-honor-g1',
+    'rk-pdf-honor-g2',
+    'rk-pdf-honor-g3',
+    'rk-pdf-honor-t1',
+    'rk-pdf-honor-t2',
+  ];
+  let honorGrand = 0;
+  for (const id of honorIds) {
+    const honMatrix = ws.itemMatrix.find((r) => r.item.id === id);
+    assert.ok(honMatrix);
+    for (let mIdx = 0; mIdx < 12; mIdx++) {
+      assert.equal(honMatrix.monthlyQuantities[mIdx], 1);
+    }
+    honorGrand += honMatrix.grandTotal;
   }
+  assert.equal(honorGrand, 99600000);
 });
 
-test('arkasSchedule allows moving Komputer All-in-One to Tahap 1 or custom split and flags if Tahap 1 exceeds 50%', () => {
+test('arkasSchedule allows rebalancing PDF items between Tahap 1 and Tahap 2 to satisfy 50% cap', () => {
   const state = createDefaultAppState();
-  const pcItem = state.rkasItems.find((i) => i.id === 'rk-sarpras-pc');
-  const scannerItem = state.rkasItems.find((i) => i.id === 'rk-sarpras-scanner');
-  assert.ok(pcItem);
-  assert.ok(scannerItem);
+  // Default PDF draft has Tahap 1 > 50% cap
+  const rawWs = buildArkasMonthlyWorksheet(state);
+  assert.equal(rawWs.isTahap1Compliant, false);
+  assert.ok(rawWs.tahap1Total > rawWs.tahap1Cap);
 
-  // 1. Move all 15 PC AIO (96jt) to Maret (Tahap 1) -> exceeds cap with Buku (25.38jt) + Honor (15jt)
-  pcItem.arkasSchedule = { mode: 'tahap1', tahap1Month: 3 };
-  scannerItem.arkasSchedule = { mode: 'tahap1', tahap1Month: 4 };
-  const overT1 = buildArkasMonthlyWorksheet(state);
-  assert.equal(overT1.isTahap1Compliant, false);
-  assert.ok(overT1.tahap1Total > overT1.tahap1Cap);
-
-  // 2. Explicit custom split: 6 in April, 9 in Agustus (reset others back to auto)
-  for (const it of state.rkasItems) delete it.arkasSchedule;
-  pcItem.arkasSchedule = {
+  // Shift Laptop 05.09.02 (18.3jt) & Scanner (9.3jt) to Tahap 2 -> saves 27.6jt, brings T1 to 120.23jt <= 125.24jt
+  const laptop1 = state.rkasItems.find((i) => i.id === 'rk-pdf-laptop-1')!;
+  const laptop2 = state.rkasItems.find((i) => i.id === 'rk-pdf-laptop-2')!;
+  const scanner = state.rkasItems.find((i) => i.id === 'rk-pdf-scanner')!;
+  laptop1.arkasSchedule = {
     mode: 'split',
     tahap1Month: 4,
     tahap2Month: 8,
-    tahap1Qty: 6,
+    tahap1Qty: 3,
   };
-  const splitWs = buildArkasMonthlyWorksheet(state);
-  const pcSplit = splitWs.itemMatrix.find((r) => r.item.id === 'rk-sarpras-pc');
-  assert.ok(pcSplit);
-  assert.equal(pcSplit.monthlyQuantities[3], 6); // April
-  assert.equal(pcSplit.monthlyQuantities[7], 9); // Agustus
-  assert.equal(splitWs.isTahap1Compliant, true);
+  laptop2.arkasSchedule = { mode: 'tahap2', tahap2Month: 7 };
+  scanner.arkasSchedule = { mode: 'tahap2', tahap2Month: 7 };
+
+  const balancedWs = buildArkasMonthlyWorksheet(state);
+  const laptopSplit = balancedWs.itemMatrix.find((r) => r.item.id === 'rk-pdf-laptop-1');
+  assert.ok(laptopSplit);
+  assert.equal(laptopSplit.monthlyQuantities[3], 3); // April
+  assert.equal(laptopSplit.monthlyQuantities[7], 3); // Agustus
+  assert.equal(balancedWs.tahap1Total, 120230000);
+  assert.equal(balancedWs.isTahap1Compliant, true);
 });
 
 test('Komputer All-in-One without Jadwal tag (backup JSON pattern) maps to PC AIO and splits within 50% Tahap 1 cap', () => {
@@ -206,36 +223,49 @@ test('Komputer All-in-One without Jadwal tag (backup JSON pattern) maps to PC AI
   assert.ok(ws.tahap1Total <= ws.tahap1Cap);
 });
 
-test('getArkasMapping maps focused Sarpras modal items >= Rp 1jt to 5.2.02 and practice/sports items < Rp 1jt to 5.1.02', () => {
+test('getArkasMapping honors exact verbatim PDF kodeKegiatan & kodeRekening codes', () => {
   const defaults = createDefaultAppState();
 
-  const soundItem = defaults.rkasItems.find((i) => i.id === 'rk-sarpras-sound');
-  assert.ok(soundItem);
-  assert.match(getArkasMapping(soundItem).rekeningBelanja, /^5\.2\.02\.06\.01\.0002/);
-
-  const laptopItem = defaults.rkasItems.find((i) => i.id === 'rk-sarpras-laptop');
-  assert.ok(laptopItem);
-  assert.match(getArkasMapping(laptopItem).rekeningBelanja, /^5\.2\.02\.10\.01\.0002/);
-
-  const printerItem = defaults.rkasItems.find((i) => i.id === 'rk-sarpras-printer');
-  assert.ok(printerItem);
-  assert.match(getArkasMapping(printerItem).rekeningBelanja, /^5\.2\.02\.10\.02\.0003/);
-
-  const gitarItem = defaults.rkasItems.find((i) => i.id === 'rk-sarpras-gitar');
-  assert.ok(gitarItem);
-  assert.match(getArkasMapping(gitarItem).rekeningBelanja, /^5\.1\.02\.01\.01\.0012/);
-
-  const netVoliItem = defaults.rkasItems.find((i) => i.id === 'rk-sarpras-net-voli');
-  assert.ok(netVoliItem);
-  assert.match(getArkasMapping(netVoliItem).rekeningBelanja, /^5\.1\.02\.01\.01\.0012/);
-
-  const matrasItem = defaults.rkasItems.find((i) => i.id === 'rk-sarpras-matras');
-  assert.ok(matrasItem);
-  assert.match(getArkasMapping(matrasItem).rekeningBelanja, /^5\.1\.02\.01\.01\.0012/);
-
-  const siplahBookItem = defaults.rkasItems.find((i) => i.id === 'rk-buku-1');
-  assert.ok(siplahBookItem);
-  assert.match(getArkasMapping(siplahBookItem).rekeningBelanja, /^5\.2\.05\.01\.01\.0001/);
+  assert.match(
+    getArkasMapping(defaults.rkasItems.find((i) => i.id === 'rk-pdf-buku')!).rekeningBelanja,
+    /^5\.1\.02\.03\.05\.0001/
+  );
+  assert.match(
+    getArkasMapping(defaults.rkasItems.find((i) => i.id === 'rk-pdf-gitar')!).rekeningBelanja,
+    /^5\.1\.02\.03\.05\.0028/
+  );
+  assert.match(
+    getArkasMapping(defaults.rkasItems.find((i) => i.id === 'rk-pdf-speaker')!).rekeningBelanja,
+    /^5\.2\.02\.06\.01\.0001/
+  );
+  assert.match(
+    getArkasMapping(defaults.rkasItems.find((i) => i.id === 'rk-pdf-kursi')!).rekeningBelanja,
+    /^5\.2\.02\.05\.02\.0001/
+  );
+  assert.match(
+    getArkasMapping(defaults.rkasItems.find((i) => i.id === 'rk-pdf-laptop-1')!).rekeningBelanja,
+    /^5\.2\.02\.10\.01\.0001/
+  );
+  assert.match(
+    getArkasMapping(defaults.rkasItems.find((i) => i.id === 'rk-pdf-laptop-2')!).rekeningBelanja,
+    /^5\.2\.02\.10\.01\.0001/
+  );
+  assert.match(
+    getArkasMapping(defaults.rkasItems.find((i) => i.id === 'rk-pdf-printer')!).rekeningBelanja,
+    /^5\.1\.02\.03\.02\.0115/
+  );
+  assert.match(
+    getArkasMapping(defaults.rkasItems.find((i) => i.id === 'rk-pdf-scanner')!).rekeningBelanja,
+    /^5\.1\.02\.03\.02\.0115/
+  );
+  assert.match(
+    getArkasMapping(defaults.rkasItems.find((i) => i.id === 'rk-pdf-materai')!).rekeningBelanja,
+    /^5\.1\.02\.01\.01\.0027/
+  );
+  assert.match(
+    getArkasMapping(defaults.rkasItems.find((i) => i.id === 'rk-pdf-honor-g1')!).rekeningBelanja,
+    /^5\.1\.02\.02\.01\.0013/
+  );
 });
 
 test('Draf RKAS split map, RKT 2027 matrix, and catatan Jadwal stay strictly synchronized with Kertas Kerja ARKAS', async () => {
@@ -264,44 +294,44 @@ test('Draf RKAS split map, RKT 2027 matrix, and catatan Jadwal stay strictly syn
   assert.equal(sumT2, ws.tahap2Total);
   assert.equal(rkt.totalBospTahap1, ws.tahap1Total);
   assert.equal(rkt.totalBospTahap2, ws.tahap2Total);
-  assert.equal(ws.tahap1Total, 115730000);
-  assert.equal(ws.tahap2Total, 134750000);
+  assert.equal(ws.tahap1Total, 147830000);
+  assert.equal(ws.tahap2Total, 92595000);
 
-  // Verify Buku SIPLah is 100% Tahap 1 (Apr), NOT flat 50/50
-  const bukuSp = splitMap.get('rk-buku-1');
+  // Verify Buku SIPLah is 100% Tahap 1 (Mar / TW1)
+  const bukuSp = splitMap.get('rk-pdf-buku');
   assert.ok(bukuSp);
-  assert.equal(bukuSp.tahap1, 25380000);
+  assert.equal(bukuSp.tahap1, 26600000);
   assert.equal(bukuSp.tahap2, 0);
-  assert.equal(bukuSp.t1Detail, '1 Paket · Apr');
+  assert.equal(bukuSp.t1Detail, '1 Unit · Mar');
   assert.equal(bukuSp.t2Detail, '—');
 
-  // Verify 15 PC AIO splits cleanly as integer units across Mar (7) & Jul (8)
-  const pcSp = splitMap.get('rk-sarpras-pc');
-  assert.ok(pcSp);
-  assert.equal(pcSp.t1Qty, 7);
-  assert.equal(pcSp.t2Qty, 8);
-  assert.equal(pcSp.tahap1, 44800000);
-  assert.equal(pcSp.tahap2, 51200000);
-  assert.equal(pcSp.t1Detail, '7 Unit · Mar');
-  assert.equal(pcSp.t2Detail, '8 Unit · Jul');
+  // Verify Laptop 05.09.01 splits 3 Unit Mar & 3 Unit Jul
+  const laptopSp = splitMap.get('rk-pdf-laptop-1');
+  assert.ok(laptopSp);
+  assert.equal(laptopSp.t1Qty, 3);
+  assert.equal(laptopSp.t2Qty, 3);
+  assert.equal(laptopSp.tahap1, 27450000);
+  assert.equal(laptopSp.tahap2, 27450000);
+  assert.equal(laptopSp.t1Detail, '3 Unit · Mar');
+  assert.equal(laptopSp.t2Detail, '3 Unit · Jul');
 
   // Verify syncItemCatatanSchedule keeps catatan aligned when user edits schedule
-  const pcItem = state.rkasItems.find((i) => i.id === 'rk-sarpras-pc')!;
-  const updatedCatatan = syncItemCatatanSchedule(pcItem, {
+  const laptopItem = state.rkasItems.find((i) => i.id === 'rk-pdf-laptop-1')!;
+  const updatedCatatan = syncItemCatatanSchedule(laptopItem, {
     mode: 'split',
     tahap1Month: 4,
     tahap2Month: 8,
-    tahap1Qty: 6,
+    tahap1Qty: 2,
   });
-  assert.match(updatedCatatan, /^Jadwal: Apr & Agu \(T1: 6 Unit, T2: 9 Unit\)\./);
-  assert.ok(updatedCatatan.includes('5.2.02.10.01.0002'));
+  assert.match(updatedCatatan, /^Jadwal: Apr & Agu \(T1: 2 Unit, T2: 4 Unit\)\./);
+  assert.ok(updatedCatatan.includes('5.2.02.10.01.0001'));
 
   // Apply schedule override and confirm RKT 2027 updates in exact lockstep
-  pcItem.arkasSchedule = {
+  laptopItem.arkasSchedule = {
     mode: 'split',
     tahap1Month: 4,
     tahap2Month: 8,
-    tahap1Qty: 6,
+    tahap1Qty: 2,
   };
   const nextWs = buildArkasMonthlyWorksheet(state);
   const nextRkt = computeRktMatrix(state);

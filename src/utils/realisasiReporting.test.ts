@@ -14,7 +14,7 @@ import {
   buildSptjmRealisasiDocx,
 } from './realisasiExport';
 
-test('generateRealisasiFromArkas syncs all 12 months cleanly without duplicates and reconciles to Rp 250.480.000', () => {
+test('generateRealisasiFromArkas syncs all 12 months cleanly without duplicates and reconciles to Rp 240.425.000', () => {
   const state = createDefaultAppState();
   const entries = generateRealisasiFromArkas(state, 'all', true);
 
@@ -25,11 +25,11 @@ test('generateRealisasiFromArkas syncs all 12 months cleanly without duplicates 
   };
 
   const summary = computeRealisasiSummary(state);
-  assert.equal(summary.totalRealisasi, 250480000);
-  assert.equal(summary.sisaPaguAnggaran, 0);
-  assert.equal(summary.persenSerapanTotal, 100);
+  assert.equal(summary.totalRealisasi, 240425000);
+  assert.equal(summary.sisaPaguAnggaran, 10055000);
+  assert.equal(summary.persenSerapanTotal, 96);
   assert.equal(summary.syaratCairTahap2Terpenuhi, true);
-  assert.equal(summary.sisaKasAkhir, 0);
+  assert.equal(summary.sisaKasAkhir, 10055000);
 
   // Calling sync a second time must not duplicate already synced entries
   const secondPass = generateRealisasiFromArkas(state, 'all', true);
@@ -47,9 +47,10 @@ test('computeRealisasiSummary tracks Tahap 1 50% threshold and Belanja Operasi v
 
   const summary = computeRealisasiSummary(state);
   assert.equal(summary.realisasiTahap2, 0);
+  assert.equal(summary.realisasiTahap1, 147830000);
   assert.ok(summary.realisasiTahap1 >= summary.minimalTahap1Wajib50Persen);
   assert.equal(summary.syaratCairTahap2Terpenuhi, true);
-  assert.ok(summary.realisasiBelanjaModalBuku > 0);
+  assert.equal(summary.realisasiBelanjaModalBuku, 0); // PDF maps buku to 5.1.02.03.05.0001 (Operasi)
   assert.ok(summary.realisasiBelanjaModalPeralatan > 0);
   assert.ok(summary.realisasiBelanjaOperasi > 0);
   assert.equal(summary.checklistTotal, DEFAULT_PREPARATION_CHECKLIST.length);
@@ -59,7 +60,7 @@ test('computeRealisasiSummary tracks Tahap 1 50% threshold and Belanja Operasi v
   assert.ok(k02);
   assert.equal(k02.kode, 'K-02');
   assert.ok(k02.nama.includes('Perpustakaan'));
-  assert.equal(k02.realisasiTahap1, 25380000);
+  assert.equal(k02.realisasiTahap1, 26600000);
 });
 
 test('realisasi exports build valid XLSX workbook and SPTJM DOCX document', async () => {
@@ -81,30 +82,28 @@ test('realisasi exports build valid XLSX workbook and SPTJM DOCX document', asyn
   assert.ok(buf.byteLength > 2000);
 });
 
-test('getSpjDocumentationGuide generates accurate SPJ requirements for SIPLah modal, audio, arts/sports < 1jt, and honorarium', () => {
+test('getSpjDocumentationGuide generates accurate SPJ requirements for 14 PDF RKAS items', () => {
   const state = createDefaultAppState();
   const guides = state.rkasItems.map((it) => getSpjDocumentationGuide(it));
-  assert.equal(guides.length, 13);
+  assert.equal(guides.length, 14);
 
-  const pcGuide = guides.find((g) => g.itemId === 'rk-sarpras-pc');
-  assert.ok(pcGuide);
-  assert.ok(pcGuide.kategoriSpj.includes('5.2.02'));
-  assert.ok(pcGuide.dokumenWajib.some((d) => d.includes('KIB B')));
-  assert.ok(pcGuide.pajakDanMeterai.includes('10.000'));
+  const laptopGuide = guides.find((g) => g.itemId === 'rk-pdf-laptop-1');
+  assert.ok(laptopGuide);
+  assert.ok(laptopGuide.kategoriSpj.includes('5.2.02'));
+  assert.ok(laptopGuide.dokumenWajib.some((d) => d.includes('KIB B')));
+  assert.ok(laptopGuide.pajakDanMeterai.includes('10.000'));
 
-  const gitarGuide = guides.find((g) => g.itemId === 'rk-sarpras-gitar');
+  const gitarGuide = guides.find((g) => g.itemId === 'rk-pdf-gitar');
   assert.ok(gitarGuide);
-  assert.ok(gitarGuide.kategoriSpj.includes('< Rp 1 Jt'));
+  // New PDF prices Gitar Klasik at Rp 1.000.000/unit (>= kapitalisasi threshold) while keeping 5.1.02.03.05.0028 hint
+  assert.ok(gitarGuide.kodeRekeningHint.startsWith('5.1.02.03.05.0028'));
+  assert.ok(gitarGuide.kategoriSpj.includes('5.2.02'));
 
-  const matrasGuide = guides.find((g) => g.itemId === 'rk-sarpras-matras');
-  assert.ok(matrasGuide);
-  assert.ok(matrasGuide.kategoriSpj.includes('< Rp 1 Jt'));
+  const materaiGuide = guides.find((g) => g.itemId === 'rk-pdf-materai');
+  assert.ok(materaiGuide);
+  assert.ok(materaiGuide.kodeRekeningHint.startsWith('5.1.02.01.01.0027'));
 
-  const sampahGuide = guides.find((g) => g.itemId === 'rk-adiwiyata-sampah');
-  assert.ok(sampahGuide);
-  assert.ok(sampahGuide.kodeRekeningHint.startsWith('5.1.02.01.01.0030'));
-
-  const honorGuide = guides.find((g) => g.itemId === 'rk-honor-1');
+  const honorGuide = guides.find((g) => g.itemId === 'rk-pdf-honor-g1');
   assert.ok(honorGuide);
   assert.ok(honorGuide.kategoriSpj.includes('Honorarium'));
 });

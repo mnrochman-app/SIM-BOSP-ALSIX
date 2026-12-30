@@ -21,22 +21,22 @@ test('default strategicPlan matches KSP Generasi SIGAP SMPIA 6 Bekasi profile', 
   assert.equal(plan.namaKepalaDirdikdasmenYpi, 'Dra. Ai Kiki Rokibah');
 });
 
-test('computeRktMatrix reconciles live BOSP 2027 (250.480.000) and Non-BOSP YWAM/Jammiyah (460.000.000)', () => {
+test('computeRktMatrix reconciles live BOSP 2027 (240.425.000) and Non-BOSP YWAM/Jammiyah (460.000.000)', () => {
   const state = createDefaultAppState();
   const rkt = computeRktMatrix(state);
 
   assert.equal(rkt.rows.length, 8);
-  assert.equal(rkt.totalBosp2027, 250480000);
-  assert.equal(rkt.totalBospTahap1 + rkt.totalBospTahap2, 250480000);
+  assert.equal(rkt.totalBosp2027, 240425000);
+  assert.equal(rkt.totalBospTahap1 + rkt.totalBospTahap2, 240425000);
   assert.equal(rkt.totalNonBosp2027, 460000000);
-  assert.equal(rkt.grandTotal2027, 710480000);
+  assert.equal(rkt.grandTotal2027, 700425000);
 
   // Live reactivity: modifying an RKAS item immediately updates RKT matrix total
   const delta = state.rkasItems[0].volume * 1000000;
   state.rkasItems[0].hargaSatuan += 1000000;
   const updatedRkt = computeRktMatrix(state);
-  assert.equal(updatedRkt.totalBosp2027, 250480000 + delta);
-  assert.equal(updatedRkt.grandTotal2027, 710480000 + delta);
+  assert.equal(updatedRkt.totalBosp2027, 240425000 + delta);
+  assert.equal(updatedRkt.grandTotal2027, 700425000 + delta);
 });
 
 test('computeRkjmProjection calculates consistent 4-year BOSP + Non-BOSP totals across 8 SNP', () => {
@@ -44,11 +44,11 @@ test('computeRkjmProjection calculates consistent 4-year BOSP + Non-BOSP totals 
   const rkjm = computeRkjmProjection(state);
 
   assert.equal(rkjm.rows.length, 8);
-  assert.deepEqual(rkjm.bospByYear, [250480000, 243500000, 255000000, 267000000]);
+  assert.deepEqual(rkjm.bospByYear, [240425000, 243500000, 255000000, 267000000]);
   assert.deepEqual(rkjm.nonBospByYear, [460000000, 507000000, 545000000, 583000000]);
-  assert.equal(rkjm.totalBosp4Tahun, 1015980000);
+  assert.equal(rkjm.totalBosp4Tahun, 1005925000);
   assert.equal(rkjm.totalNonBosp4Tahun, 2095000000);
-  assert.equal(rkjm.grandTotal4Tahun, 3110980000);
+  assert.equal(rkjm.grandTotal4Tahun, 3100925000);
 
   for (const row of rkjm.rows) {
     assert.equal(

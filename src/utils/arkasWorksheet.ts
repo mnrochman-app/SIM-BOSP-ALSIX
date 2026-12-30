@@ -136,9 +136,13 @@ export function getArkasMapping(item: RkasItem): ArkasMappingInfo {
   const text = `${item.program} ${item.uraian}`.toLowerCase();
   const comp = BOSP_COMPONENTS.find((c) => c.id === item.komponenBOSPId);
 
-  let kegiatan = `${comp?.code ?? 'K-03'} · ${item.program}`;
+  let kegiatan = item.kodeKegiatan?.trim() || `${comp?.code ?? 'K-03'} · ${item.program}`;
   let rekeningBelanja =
-    '5.1.02.01.01.0012 Belanja Bahan-Bahan Lainnya';
+    item.kodeRekening?.trim() || '5.1.02.01.01.0012 Belanja Bahan-Bahan Lainnya';
+
+  if (item.kodeKegiatan?.trim() && item.kodeRekening?.trim()) {
+    return { programKegiatan, kegiatan, rekeningBelanja };
+  }
 
   switch (item.komponenBOSPId) {
     case 1:
@@ -461,6 +465,9 @@ export function buildArkasMonthlyWorksheet(state: AppState): ArkasWorksheetSumma
     }
 
     const sched = item.arkasSchedule;
+    if (sched?.lockMonthly) {
+      locked = true;
+    }
     if (sched && sched.mode !== 'auto') {
       locked = true;
       const m1 = clampMonth(sched.tahap1Month, 1, 6, 3);

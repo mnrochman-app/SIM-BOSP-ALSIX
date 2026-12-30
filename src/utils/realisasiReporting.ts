@@ -112,9 +112,9 @@ export const DEFAULT_PREPARATION_CHECKLIST: PreparationChecklistItem[] = [
     id: 'prep-siplah-bast',
     phase: 'bukti-spj-siplah',
     phaseLabel: '2. Kelengkapan Bukti Belanja (SPJ), Meterai & SIPLah',
-    title: 'Invoice, BAST & Faktur Pajak PMK 58 SIPLah (Buku & Perangkat IT)',
+    title: 'Invoice, BAST & Faktur Pajak PMK 58 SIPLah (Buku & Perangkat TIK/Audio)',
     detail:
-      'Arsipkan e-Invoice, Berita Acara Serah Terima (BAST) digital, dan bukti transfer untuk Pengadaan Buku Perpustakaan 5.2.05 (Rp 25.380.000), 15 PC All-in-One, 1 Scanner Epson DS-1730, 3 Laptop, 2 Printer HP, & 3 Sound Portable 15 inchi.',
+      'Arsipkan e-Invoice, Berita Acara Serah Terima (BAST) digital, dan bukti transfer untuk Buku Perpustakaan SIPLah (Rp 26.600.000), 8 unit Laptop Core i7, Printer Ijazah & TKA, Scanner Ijazah & Dokumen, 2 unit Speaker Audio 15 Inch, & 5 unit Mebel Kursi Guru.',
     deadlineHint: 'Setelah barang diterima & diperiksa tim barang',
     pic: 'Tim Pengadaan / Sarpras & Operator',
   },
@@ -122,9 +122,9 @@ export const DEFAULT_PREPARATION_CHECKLIST: PreparationChecklistItem[] = [
     id: 'prep-honor-daftar-hadir',
     phase: 'bukti-spj-siplah',
     phaseLabel: '2. Kelengkapan Bukti Belanja (SPJ), Meterai & SIPLah',
-    title: 'SK Tugas, Presensi Bulanan & Bukti Transfer Honor Tendik Non-ASN / Operator',
+    title: 'SK Tugas, Presensi Bulanan & Bukti Transfer Honor 3 Guru & 2 Petugas Kebersihan',
     detail:
-      'Lampirkan SK Kepala Sekolah, daftar hadir/presensi bulanan, dan bukti transfer honorarium Tendik Non-ASN & Operator ARKAS/Dapodik (K-12, 12 bulan @ Rp 2.500.000).',
+      'Lampirkan SK Kepala Sekolah, daftar hadir/presensi bulanan, dan bukti transfer honorarium 3 Guru/Pendidik (Rp 75.600.000/thn) serta 2 Petugas Kebersihan (Rp 24.000.000/thn) pada komponen K-12 (total 39,76% <= 40%).',
     deadlineHint: 'Setiap bulan (Jan–Des)',
     pic: 'Kepala TU & Bendahara BOSP',
   },
@@ -132,19 +132,19 @@ export const DEFAULT_PREPARATION_CHECKLIST: PreparationChecklistItem[] = [
     id: 'prep-alat-seni-olahraga',
     phase: 'bukti-spj-siplah',
     phaseLabel: '2. Kelengkapan Bukti Belanja (SPJ), Meterai & SIPLah',
-    title: 'SPJ Alat Seni, Olahraga, Beladiri & Adiwiyata (5.1.02 — < Rp 1 Jt)',
+    title: 'SPJ Alat Seni Musik (Gitar Klasik) & Benda Pos Materai 10000',
     detail:
-      'Arsipkan faktur rinci, kuitansi, BAST & foto barang untuk 20 Gitar Klasik, 2 Net Voli, 2 Net Bulu Tangkis, 12 Bola Olahraga, 20 unit Matras Beladiri, & 18 set Tempat Sampah Terpilah 3 Kategori (Organik, Anorganik, B3).',
+      'Arsipkan faktur rinci, kuitansi, BAST & foto barang untuk 7 unit Gitar Klasik (@ Rp 1.000.000, Kode 05.08.04) serta tanda terima stok 120 lembar Materai 10000 (Kode 07.05.01).',
     deadlineHint: 'Saat penerimaan Tahap 1 & Tahap 2',
-    pic: 'Wakasek Kesiswaan / Adiwiyata / PJOK & Bendahara',
+    pic: 'Wakasek Sarpras / Seni Musik & Bendahara',
   },
   {
     id: 'prep-kib-modal',
     phase: 'aset-kib-modal',
     phaseLabel: '3. Pencatatan Inventaris & Aset Modal (KIB)',
-    title: 'Catat Aset Tetap >= Rp 1.000.000 ke KIB B & E Sekolah (5.2.02 & 5.2.05)',
+    title: 'Catat Aset Tetap >= Rp 1.000.000 ke KIB B Sekolah (5.2.02)',
     detail:
-      'Masukkan 15 PC All-in-One, 1 Scanner Epson DS-1730, 3 Laptop, 2 Printer HP, & 3 Sound Portable 15 inchi ke KIB B (5.2.02) serta Buku Perpustakaan ke KIB E (5.2.05) lengkap dengan label inventaris, serial number & foto barang.',
+      'Masukkan 8 unit Laptop Core i7 (05.09.01 & 05.09.02), 2 unit Speaker Audio 15 Inch (05.08.04), serta 5 unit Mebel Kursi Guru (05.08.05) ke KIB B lengkap dengan label inventaris, serial number & foto barang. Tinjau ulang klasifikasi modal Gitar Klasik (@ Rp 1 jt), Printer, Scanner & Buku SIPLah.',
     deadlineHint: 'Segera setelah BAST ditandatangani',
     pic: 'Wakasek Sarpras & Pengurus Barang',
   },
@@ -152,10 +152,10 @@ export const DEFAULT_PREPARATION_CHECKLIST: PreparationChecklistItem[] = [
     id: 'prep-non-kapitalisasi',
     phase: 'aset-kib-modal',
     phaseLabel: '3. Pencatatan Inventaris & Aset Modal (KIB)',
-    title: 'Arsip Terpisah Alat Praktik & Kebersihan < Rp 1 Jt (Gitar, Net, Bola, Matras, Tempat Sampah)',
+    title: 'Arsip Terpisah Barang Operasi < Rp 1 Jt (Materai 10000)',
     detail:
-      'Pastikan 20 Gitar Klasik (@ Rp 950.000), Net Voli/Bulu Tangkis, 12 Bola Olahraga, 20 Matras Beladiri (@ Rp 550.000), dan 18 set Tempat Sampah Terpilah 3 Kategori (@ Rp 450.000) tercatat pada Belanja Barang 5.1.02.*, bukan aset modal KIB.',
-    deadlineHint: 'Saat verifikasi SPJ K-03 & K-08',
+      'Pastikan 120 lembar Materai 10000 (@ Rp 10.000) tercatat pada Belanja Operasi 5.1.02.01.01.0027, bukan aset modal KIB; evaluasi juga 7 unit Gitar Klasik (@ Rp 1.000.000) yang saat ini di 5.1.02.03.05.0028.',
+    deadlineHint: 'Saat verifikasi SPJ 05.08.04 & 07.05.01',
     pic: 'Wakasek Sarpras & Operator ARKAS',
   },
   {
@@ -700,6 +700,7 @@ export function getSpjDocumentationGuide(
   item: RkasItem,
   rekeningFromWorksheet?: string
 ): SpjDocumentationGuide {
+  const effectiveRekening = rekeningFromWorksheet || item.kodeRekening?.trim();
   const total = getItemTotal(item);
   const text = `${item.program} ${item.uraian}`.toLowerCase();
   const butuhMeterai = total > 5000000;
@@ -713,7 +714,7 @@ export function getSpjDocumentationGuide(
       program: item.program,
       totalAnggaran: total,
       kategoriSpj: 'Honorarium Tendik Non-ASN (K-12)',
-      kodeRekeningHint: rekeningFromWorksheet || '5.1.02.02.01.0013',
+      kodeRekeningHint: effectiveRekening || '5.1.02.02.01.0013',
       dokumenWajib: [
         'SK Penetapan / Surat Tugas Kepala Sekolah sebagai Tendik Non-ASN & NUPTK/daftar kepegawaian',
         'Daftar hadir bulanan (presensi kerja) & bukti transfer bank / daftar penerimaan ditandatangani',
@@ -733,7 +734,7 @@ export function getSpjDocumentationGuide(
       totalAnggaran: total,
       kategoriSpj: 'Jasa Cetak & Literasi Murid (5.1.02)',
       kodeRekeningHint:
-        rekeningFromWorksheet || '5.1.02.01.01.0026 Bahan Cetak',
+        effectiveRekening || '5.1.02.01.01.0026 Bahan Cetak',
       dokumenWajib: [
         'Surat Pesanan / SPK percetakan (rincian 220 eks x Rp 125.000, spesifikasi ukuran & kertas)',
         'Faktur/Nota percetakan, Kuitansi pembayaran, & Berita Acara Serah Terima (BAST) hasil cetak',
@@ -752,7 +753,7 @@ export function getSpjDocumentationGuide(
       program: item.program,
       totalAnggaran: total,
       kategoriSpj: 'Belanja Modal Buku SIPLah (5.2.05)',
-      kodeRekeningHint: rekeningFromWorksheet || '5.2.05.01.01.0001',
+      kodeRekeningHint: effectiveRekening || '5.2.05.01.01.0001',
       dokumenWajib: [
         'e-Invoice / Surat Pesanan resmi dari Mitra SIPLah Kemendikdasmen',
         'BAST digital SIPLah yang telah dikonfirmasi pemeriksaan tim barang sekolah & bukti transfer bank',
@@ -779,7 +780,7 @@ export function getSpjDocumentationGuide(
       program: item.program,
       totalAnggaran: total,
       kategoriSpj: 'Belanja Modal Peralatan/Mesin/Audio (5.2.02)',
-      kodeRekeningHint: rekeningFromWorksheet || '5.2.02.10.01.0002',
+      kodeRekeningHint: effectiveRekening || '5.2.02.10.01.0002',
       dokumenWajib: [
         'e-Invoice SIPLah / SPK penyedia resmi (wajib untuk barang modal >= Rp 1 jt per unit)',
         'BAST (Berita Acara Serah Terima) & Berita Acara Pemeriksaan Barang oleh Tim Pemeriksa Sekolah',
@@ -787,7 +788,7 @@ export function getSpjDocumentationGuide(
         'Pencatatan resmi ke Kartu Inventaris Barang (KIB B) & penempelan kode label inventaris sekolah',
       ],
       dokumentasiFoto:
-        'Foto barang lengkap saat unboxing/serah terima dan setelah dipasang/digunakan (mis. 15 PC AIO di Lab, Laptop, Scanner DS-1730, Printer HP tinta anti-luntur, Sound Portable 15" + mic) serta foto close-up serial number & label KIB.',
+        'Foto barang lengkap saat unboxing/serah terima dan setelah dipasang/digunakan (mis. Laptop Core i7, Speaker Audio 15 Inch, Kursi Guru, Printer Ijazah & TKA, atau Scanner Ijazah) serta foto close-up serial number & label KIB.',
       pajakDanMeterai: `${meteraiNote}; transaksi via SIPLah mengikuti PMK 58 (faktur pajak dari penyedia SIPLah), non-SIPLah > Rp 2 jt wajib pungut PPN & PPh 22 + lampirkan NTPN.`,
     };
   }
@@ -804,14 +805,14 @@ export function getSpjDocumentationGuide(
       program: item.program,
       totalAnggaran: total,
       kategoriSpj: 'Alat Praktik Seni/Olahraga/Ekskul < Rp 1 Jt (5.1.02)',
-      kodeRekeningHint: rekeningFromWorksheet || '5.1.02.01.01.0012',
+      kodeRekeningHint: effectiveRekening || '5.1.02.01.01.0012',
       dokumenWajib: [
         'e-Invoice SIPLah / Nota/Faktur toko rinci (mencantumkan harga satuan < Rp 1.000.000 & spesifikasi barang)',
         'Kuitansi resmi & BAST penerimaan barang oleh Wakasek Sarpras / Guru Mapel terkait',
         'Bukti transfer non-tunai (Rekening Giro) & daftar inventaris ruang seni/olahraga sekolah',
       ],
       dokumentasiFoto:
-        'Foto barang diterima lengkap sesuai jumlah (mis. 20 Gitar Klasik, Net Voli/Bulu Tangkis, 12 Bola, atau 20 Matras Beladiri) beserta foto pemanfaatan saat latihan/pembelajaran.',
+        'Foto barang diterima lengkap sesuai jumlah (mis. 7 unit Gitar Klasik) beserta foto pemanfaatan saat latihan/pembelajaran.',
       pajakDanMeterai: `${meteraiNote}; belanja via SIPLah mengikuti PMK 58, non-SIPLah > Rp 2 jt cek PPN/PPh 22 sesuai faktur toko.`,
     };
   }
@@ -826,7 +827,7 @@ export function getSpjDocumentationGuide(
       program: item.program,
       totalAnggaran: total,
       kategoriSpj: 'Barang Pakai Habis < Rp 1 Juta (5.1.02)',
-      kodeRekeningHint: rekeningFromWorksheet || '5.1.02.01.01.0030',
+      kodeRekeningHint: effectiveRekening || '5.1.02.01.01.0030',
       dokumenWajib: [
         'Nota/Faktur pembelian rinci (menunjukkan harga satuan < Rp 1.000.000 sehingga non-kapitalisasi)',
         'Kuitansi resmi & BAST penerimaan barang oleh Wakasek Sarpras',
@@ -844,7 +845,7 @@ export function getSpjDocumentationGuide(
       program: item.program,
       totalAnggaran: total,
       kategoriSpj: 'Kegiatan Pembelajaran / Ekskul / Workshop (5.1.02)',
-      kodeRekeningHint: rekeningFromWorksheet || '5.1.02.02.01.0003',
+      kodeRekeningHint: effectiveRekening || '5.1.02.02.01.0003',
       dokumenWajib: [
         'Surat Undangan/Jadwal kegiatan, SK/Surat Tugas Pembina atau Narasumber, & Daftar Hadir Peserta/Siswa',
         'Kuitansi & Tanda Terima honor narasumber/pembina (berikut CV/sertifikat narasumber jika workshop)',
@@ -862,7 +863,7 @@ export function getSpjDocumentationGuide(
     program: item.program,
     totalAnggaran: total,
     kategoriSpj: 'Asesmen / Operasional Pembelajaran (5.1.02)',
-    kodeRekeningHint: rekeningFromWorksheet || '5.1.02.01.01.0026',
+    kodeRekeningHint: effectiveRekening || '5.1.02.01.01.0026',
     dokumenWajib: [
       'Jadwal asesmen/TKA/ANBK & Surat Keputusan Panitia Pelaksana Asesmen',
       'Nota/Faktur kebutuhan bahan ujian/ATK/server & Kuitansi sah',

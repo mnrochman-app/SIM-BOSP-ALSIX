@@ -11,17 +11,16 @@ import {
   validateRkasCompliance,
 } from './calculations';
 
-test('default seed data sets Penerima BOSP Perdana TA 2027 (Sisa Dana 2026 Nihil / Rp 0) and balances RKAS', () => {
+test('default seed data sets Penerima BOSP Perdana TA 2027 (Sisa Dana 2026 Nihil / Rp 0) and reflects 3 PDF draft totals', () => {
   const state = createDefaultAppState();
   const summary = computeRkasSummary(state);
   assert.equal(summary.totalPaguReguler, 250480000);
   assert.equal(summary.totalSisaDana2026, 0);
   assert.equal(summary.totalDanaTersedia, 250480000);
-  assert.equal(summary.totalBelanjaRkas, 250480000);
-  assert.equal(summary.selisihAnggaran, 0);
-  assert.ok(summary.honorariumPercent <= 40);
-  assert.ok(summary.bukuTotal > 0);
-  assert.ok(summary.bukuPercent >= 10);
+  assert.equal(summary.totalBelanjaRkas, 240425000);
+  assert.equal(summary.selisihAnggaran, 10055000);
+  assert.equal(summary.honorariumTotal, 99600000); // 39.76% <= 40%
+  assert.equal(summary.bukuTotal, 26600000); // 10.62% >= 10%
   assert.ok(summary.pemeliharaanPercent <= 20);
 });
 
@@ -133,10 +132,21 @@ test('invitation date chronology validation requires invitation before meeting',
   assert.equal(isInvitationDateValid('2026-12-20', '2026-12-18'), false);
 });
 
-test('document statuses compute Sinkron & Siap Cetak for all 8 documents on valid default state', () => {
+test('document statuses compute Sinkron & Siap Cetak for all 8 documents when balanced, and Draf on raw PDF draft with Rp 10.055.000 gap', () => {
+  const rawState = createDefaultAppState();
+  const rawStatuses = computeDocumentStatuses(rawState);
+  assert.equal(rawStatuses.length, 8);
+  assert.equal(rawStatuses[4].status, 'Draf'); // sisa pagu Rp 10.055.000
+
+  // Allocate exact Rp 10.055.000 remaining pagu to Speaker to verify balanced transition
   const state = createDefaultAppState();
+  state.rkasItems = state.rkasItems.map((it) => {
+    if (it.id === 'rk-pdf-speaker') {
+      return { ...it, volume: 1, hargaSatuan: 21255000 }; // +10.055.000 -> total 250.480.000
+    }
+    return it;
+  });
   const statuses = computeDocumentStatuses(state);
-  assert.equal(statuses.length, 8);
   assert.equal(statuses[4].id, 'rkas-2027');
   assert.equal(statuses[5].id, 'kertas-kerja-arkas');
   assert.equal(statuses[6].id, 'rkt-2027');

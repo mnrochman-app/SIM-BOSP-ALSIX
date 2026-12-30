@@ -5,8 +5,8 @@ import { upgradeCachedRkasIfLegacy } from './rkasUpdates';
 import { mergeRealisasiReport } from './realisasiReporting';
 import { mergeStrategicPlan } from './strategicPlan';
 
-const STORAGE_KEY = 'sim_bosp_alsix_2027_v6';
-const PREV_STORAGE_KEY = 'sim_bosp_alsix_2027_v5';
+const STORAGE_KEY = 'sim_bosp_alsix_2027_v8';
+const PREV_STORAGE_KEY = 'sim_bosp_alsix_2027_v7';
 
 export function loadAppState(): AppState {
   try {

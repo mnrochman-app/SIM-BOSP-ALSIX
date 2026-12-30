@@ -1753,7 +1753,7 @@ export const Module3Documents: React.FC<Module3DocumentsProps> = ({
                   Pengaturan Jadwal Bulan &amp; Tahap Penyaluran Kertas Kerja ARKAS
                 </h3>
                 <p className="text-xs text-slate-600 mt-0.5">
-                  Pindahkan item (seperti Pengadaan Komputer All-in-One) ke Tahap 1 (Jan–Jun), Tahap 2 (Jul–Des), atau bagi jumlah unit di antara Tahap 1 &amp; Tahap 2.
+                  Pindahkan item (seperti Laptop Core i7 6 Unit atau Bea Materai) ke Tahap 1 (Jan–Jun), Tahap 2 (Jul–Des), atau bagi jumlah unit di antara Tahap 1 &amp; Tahap 2.
                 </p>
               </div>
 

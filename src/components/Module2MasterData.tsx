@@ -285,7 +285,7 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
     onUpdateRkasItems(defaults.rkasItems);
     setUploadStatus({
       type: 'success',
-      message: `${defaults.rkasItems.length} rincian usulan belanja Draf RKAS 2027 (Buku SIPLah, Sarpras TIK/Audio/Seni/Olahraga/Beladiri, Adiwiyata Tempat Sampah 3 Kategori, & Honorarium Tendik Non-ASN) berhasil diterapkan.`,
+      message: `${defaults.rkasItems.length} rincian belanja Draf RKAS 2027 sesuai 3 file PDF (Operasi Rp 147.450.000 + Modal Rp 92.975.000 = Rp 240.425.000 dari pagu Rp 250.480.000) berhasil diterapkan.`,
     });
   };
 
@@ -1552,7 +1552,7 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
                   Daftar Rincian Usulan Belanja RKAS 2027 ({state.rkasItems.length} Baris)
                 </h2>
                 <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#065F46] text-xs font-semibold">
-                  Diselaraskan Permendikdasmen No. 8/2026 (Prioritas + Adiwiyata)
+                  Sumber: 3 PDF RKAS TA 2027 (30 Des 2026)
                 </span>
               </div>
               <div className="flex items-center gap-2.5 flex-wrap">
@@ -1560,11 +1560,11 @@ export const Module2MasterData: React.FC<Module2MasterDataProps> = ({
                   <button
                     type="button"
                     onClick={handleReloadOfficialPdfRkas}
-                    title="Muat ulang 13 rincian belanja Draf RKAS 2027 (termasuk Adiwiyata)"
+                    title="Muat ulang 14 rincian belanja sesuai 3 file PDF RKAS TA 2027 (Tahapan, Tahunan, Triwulan)"
                     className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 whitespace-nowrap"
                   >
                     <FileSpreadsheet className="w-3.5 h-3.5" />
-                    Muat 13 Rincian Fokus RKAS
+                    Muat 14 Rincian PDF RKAS
                   </button>
                 )}
                 <span className="text-xs text-emerald-700 font-medium flex items-center gap-1">

@@ -168,7 +168,7 @@ export function createDefaultStrategicPlan(): StrategicPlanProfile {
         baseline2026:
           'KSP Generasi SIGAP (Merdeka + YPI + Cambridge), Literasi 93,39 (100% min), koleksi bacaan nonteks terbatas',
         target2027:
-          'Pengadaan 350 eks buku teks/nonteks katalog Kemendikdasmen, integrasi modul Koding & AI',
+          'Pengadaan Buku Teks Pendamping & Buku Pengayaan Non-Teks Perpustakaan (SIPLah) sebesar Rp 26.600.000 (10,62% pagu, lulus >= 10%; catatan kode 5.1.02.03.05.0001 vs 5.2.05)',
         target2028:
           'Rasio buku teks 1:1 seluruh mapel + e-Library iPad terintegrasi & literasi bacaan 100%',
         target2029:
@@ -222,7 +222,7 @@ export function createDefaultStrategicPlan(): StrategicPlanProfile {
         baseline2026:
           'Tanah 7.000m², 12 kelas Smartboard/AC, 4 Lab; perlu peremajaan PC Lab & bak sampah terpilah',
         target2027:
-          'Pengadaan 15 unit PC All-in-One Lab TKA, 1 unit Scanner Ijazah Epson DS-1730, 3 unit Laptop, 2 unit Printer Ijazah HP tinta anti-luntur, 3 unit Sound Portable 15", 20 Gitar Klasik, Alat Olahraga (Net Voli, Net Bulu Tangkis, Bola), 20 Matras Beladiri & 18 set Tempat Sampah Terpilah 3 Kategori (Adiwiyata)',
+          'Pengadaan 7 unit Gitar Klasik, 2 unit Speaker Audio 15 Inch, 5 unit Mebel Kursi Guru, 8 unit Laptop Core i7 (6 unit pada 05.09.01 & 2 unit pada 05.09.02), 1 unit Printer Ijazah & TKA, serta 1 unit Mesin Scanner Ijazah & Dokumen (Total Rp 113.025.000)',
         target2028:
           'Penambahan perangkat lab multimedia & pemeliharaan berkala ruang belajar ramah lingkungan',
         target2029:
@@ -258,7 +258,7 @@ export function createDefaultStrategicPlan(): StrategicPlanProfile {
         baseline2026:
           'Pagu BOSP Perdana 2027 Rp 250.480.000 (202 siswa); pembiayaan non-BOSP didukung YWAM & Jammiyah',
         target2027:
-          'Serapan BOSP 100% sesuai Juknis Permendikdasmen 8/2026; pemisahan tegas BOSP vs Dana Yayasan',
+          'Pengadaan 120 lembar Materai 10000 (Rp 1.200.000) serta pembayaran Honorarium 3 Guru/Pendidik (Rp 75.600.000) dan 2 Petugas Kebersihan (Rp 24.000.000) — total Rp 100.800.000 (Honor K-12 39,76%, lulus <= 40% swasta)',
         target2028:
           'Proyeksi 210 siswa; efisiensi daya jasa & transparansi laporan publikasi BOSP triwulanan',
         target2029:
@@ -556,7 +556,7 @@ export function createDefaultAppState(): AppState {
         akarMasalah:
           'Capaian sangat baik (100% tuntas, Top 1-20% Nasional), perlu penguatan teks informasi kompleks (HOTS) & koleksi buku pengayaan.',
         prioritasPBD:
-          'Pengadaan buku teks pendamping dan buku pengayaan non-teks perpustakaan melalui katalog resmi SIPLah (5.2.05) sebesar Rp 25.380.000.',
+          'Pengadaan Buku Teks Pendamping & Buku Pengayaan Non-Teks Perpustakaan (SIPLah) sebesar Rp 26.600.000 (Kode 02.02.01 / 5.1.02.03.05.0001).',
       },
       {
         id: 'rp-2',
@@ -567,7 +567,7 @@ export function createDefaultAppState(): AppState {
         akarMasalah:
           'Ketuntasan 91,11%; perlu peningkatan penguasaan aljabar/data dan kesiapan perangkat asesmen Tes Kemampuan Akademik (TKA).',
         prioritasPBD:
-          'Penyediaan 15 unit Komputer All-in-One dan 3 unit Laptop proktor untuk laboratorium asesmen TKA serta pembelajaran digital.',
+          'Pengadaan 8 unit Laptop Core i7, 16Gb, GPU 4GB, 512Gb SSD (6 unit pada 05.09.01 & 2 unit pada 05.09.02) untuk pembelajaran, administrasi & asesmen digital.',
       },
       {
         id: 'rp-3',
@@ -576,9 +576,9 @@ export function createDefaultAppState(): AppState {
         skor2026: 64.97,
         capaianLabel: 'Baik',
         akarMasalah:
-          'Perlu penguatan minat bakat, sportivitas, seni budaya, serta sarana latihan ekstrakurikuler murid.',
+          'Perlu penguatan minat bakat, seni musik, dan sarana kegiatan belajar mengajar/rapat sekolah.',
         prioritasPBD:
-          'Pengadaan 20 buah Gitar Klasik, Alat Olahraga (Net Voli, Net Bulu Tangkis, Bola), 20 unit Matras ekskul Beladiri, dan 3 unit Sound Portable 15 inchi.',
+          'Pengadaan 7 unit Gitar Klasik untuk pembelajaran & ekstrakurikuler seni musik serta 2 unit Speaker Audio 15 Inch untuk kegiatan sekolah.',
       },
       {
         id: 'rp-4',
@@ -587,9 +587,9 @@ export function createDefaultAppState(): AppState {
         skor2026: 67.52,
         capaianLabel: 'Baik',
         akarMasalah:
-          'Perlu dukungan perangkat pembelajaran audio-visual, pencetakan dokumen resmi ijazah anti-luntur, dan digitalisasi arsip.',
+          'Perlu dukungan perangkat cetak/pindai ijazah & TKA, sarana audio ruang/lapangan, serta keberlanjutan tenaga pendidik & kependidikan.',
         prioritasPBD:
-          'Pengadaan 1 unit Scanner Ijazah Epson DS-1730, 2 unit Printer Ijazah HP tinta pigment anti-luntur, dan dukungan Operator ARKAS/Dapodik.',
+          'Pengadaan Printer Ijazah & TKA, Mesin Scanner Ijazah & Dokumen, Mebel Kursi Guru, serta dukungan Honorarium 3 Guru dan 2 Petugas Kebersihan.',
       },
       {
         id: 'rp-5',
@@ -598,9 +598,9 @@ export function createDefaultAppState(): AppState {
         skor2026: 76.88,
         capaianLabel: 'Baik',
         akarMasalah:
-          'Perlu penguatan keselamatan aktivitas olahraga/beladiri, kebersihan lingkungan sekolah Adiwiyata, serta ketersediaan perangkat audio lapangan.',
+          'Perlu penguatan kebersihan lingkungan harian dan dukungan perlengkapan administrasi resmi sekolah.',
         prioritasPBD:
-          'Penyediaan 18 set tempat sampah terpilah 3 kategori (Organik, Anorganik, B3), 20 unit Matras pengaman ekskul beladiri, dan 3 unit Sound Portable 15 inchi.',
+          'Honorarium 2 Petugas Kebersihan (Akmal Rizal Firdaus & Muhammad Ihsan Romadhon) serta pengadaan Bea Materai 10000.',
       },
       {
         id: 'rp-6',
@@ -611,7 +611,7 @@ export function createDefaultAppState(): AppState {
         akarMasalah:
           'Penguatan ekspresi seni, kolaborasi murid, dan keterbukaan akses sumber bacaan beragam.',
         prioritasPBD:
-          'Perluasan koleksi buku pengayaan perpustakaan dan sarana praktik seni musik (20 buah Gitar Klasik).',
+          'Perluasan koleksi buku pengayaan perpustakaan (SIPLah) dan sarana praktik seni musik (Gitar Klasik).',
       },
     ],
     sisaDana2026: {
@@ -623,8 +623,8 @@ export function createDefaultAppState(): AppState {
     },
     rkasItems: [
       {
-        id: 'rk-buku-1',
-        program: 'Pengembangan Perpustakaan & Pembelian Buku',
+        id: 'rk-pdf-buku',
+        program: 'Kegiatan Pemberdayaan Perpustakaan Terutama untuk Pengembangan Minat Baca Peserta Didik',
         uraian:
           'Pengadaan Buku Teks Pendamping & Buku Pengayaan Non-Teks Perpustakaan (SIPLah)',
         indikatorPBD: 'Literasi',
@@ -632,33 +632,161 @@ export function createDefaultAppState(): AppState {
         komponenBOSPId: 2,
         kategoriBelanja: 'Buku Teks/Nonteks',
         volume: 1,
-        satuan: 'Paket',
-        hargaSatuan: 25380000,
+        satuan: 'Unit',
+        hargaSatuan: 26600000,
         pengusul: 'Nani Suryani, S.Pd',
+        kodeKegiatan:
+          '02.02.01. Kegiatan Pemberdayaan Perpustakaan Terutama untuk Pengembangan Minat Baca Peserta Didik',
+        kodeRekening:
+          '5.1.02.03.05.0001 Belanja Pemeliharaan Bahan Perpustakaan-Bahan Perpustakaan Tercetak-Buku Umum',
         catatan:
-          'Jadwal: Apr. Pemenuhan wajib minimal 10% buku SIPLah 5.2.05 (Rp 25.380.000 / 10,13% dari pagu reguler) sesuai Permendikdasmen 8/2026.',
+          'Jadwal: Mar (Tahap 1 / TW1). Sesuai PDF Kertas Kerja RKAS TA 2027 (Belanja Operasi, 10,62% pagu >= 10%). Catatan audit: gunakan kode 5.2.05 jika dibukukan sebagai Belanja Modal Buku.',
+        arkasSchedule: { mode: 'tahap1', tahap1Month: 3 },
       },
       {
-        id: 'rk-sarpras-pc',
-        program: 'Sarpras Lab Komputer & Asesmen TKA',
+        id: 'rk-pdf-gitar',
+        program: 'Pengadaan Perlengkapan Sekolah di Luar Komponen Penyediaan Alat Multimedia Pembelajaran',
         uraian:
-          'Pengadaan 15 unit Komputer All-in-One untuk Lab Komputer & Asesmen Digital (TKA)',
+          'Pengadaan Gitar Klasik untuk Pembelajaran & Ekstrakurikuler Seni Musik',
+        indikatorPBD: 'Karakter',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 8,
+        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
+        volume: 7,
+        satuan: 'Unit',
+        hargaSatuan: 1000000,
+        pengusul: 'Abdul Hamid, S.S',
+        kodeKegiatan:
+          '05.08.04. Pengadaan Perlengkapan Sekolah di Luar Komponen Penyediaan Alat Multimedia Pembelajaran',
+        kodeRekening:
+          '5.1.02.03.05.0028 Belanja Pemeliharaan Barang Bercorak Kesenian/Kebudayaan/Olahraga-Barang Bercorak Kesenian-Alat Musik',
+        catatan:
+          'Jadwal: Mar & Jul (T1/TW1: 3 Unit, T2/TW3: 4 Unit). Sesuai PDF Kertas Kerja RKAS TA 2027 (Belanja Operasi, 7 unit @ Rp 1.000.000). Catatan audit: harga satuan = Rp 1.000.000; tinjau kapitalisasi ke Belanja Modal 5.2.02.',
+        arkasSchedule: {
+          mode: 'split',
+          tahap1Month: 3,
+          tahap2Month: 7,
+          tahap1Qty: 3,
+        },
+      },
+      {
+        id: 'rk-pdf-speaker',
+        program: 'Pengadaan Perlengkapan Sekolah di Luar Komponen Penyediaan Alat Multimedia Pembelajaran',
+        uraian:
+          'Peralatan Studio Audio-Speaker ( 15 Inch)/ 15 Inch Woofer, 15 Inch Titanium Driver 400W (200+200), 5 Input Stereo, Bluetooth, Usb Dan Mmc, Karakter Mid-Hi, Tinggi Max 120M',
+        indikatorPBD: 'Kualitas Pembelajaran',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 8,
+        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
+        volume: 2,
+        satuan: 'Unit',
+        hargaSatuan: 5600000,
+        pengusul: 'Agus Jemat, S.Pd',
+        kodeKegiatan:
+          '05.08.04. Pengadaan Perlengkapan Sekolah di Luar Komponen Penyediaan Alat Multimedia Pembelajaran',
+        kodeRekening: '5.2.02.06.01.0001 Belanja Modal Peralatan Studio Audio',
+        catatan:
+          'Jadwal: Mar & Jul (T1/TW1: 1 Unit, T2/TW3: 1 Unit). Sesuai PDF Kertas Kerja RKAS TA 2027 (Belanja Modal 5.2.02.06.01.0001).',
+        arkasSchedule: {
+          mode: 'split',
+          tahap1Month: 3,
+          tahap2Month: 7,
+          tahap1Qty: 1,
+        },
+      },
+      {
+        id: 'rk-pdf-kursi',
+        program: 'Pemeliharaan Perlengkapan Sekolah',
+        uraian:
+          'Mebel-Kursi Guru/ Dimensi kursi : 42x56x90cm Dudukan dan sandaran spons Tebal pipa : 1mm Pipa kotak : 20x20mm',
+        indikatorPBD: 'Kualitas Pembelajaran',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 8,
+        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
+        volume: 5,
+        satuan: 'Unit',
+        hargaSatuan: 1715000,
+        pengusul: 'Agus Jemat, S.Pd',
+        kodeKegiatan: '05.08.05. Pemeliharaan Perlengkapan Sekolah',
+        kodeRekening: '5.2.02.05.02.0001 Belanja Modal Mebel',
+        catatan:
+          'Jadwal: Mar & Jul (T1/TW1: 2 Unit, T2/TW3: 3 Unit). Sesuai PDF Kertas Kerja RKAS TA 2027 (Belanja Modal Mebel 5.2.02.05.02.0001, total Rp 8.575.000).',
+        arkasSchedule: {
+          mode: 'split',
+          tahap1Month: 3,
+          tahap2Month: 7,
+          tahap1Qty: 2,
+        },
+      },
+      {
+        id: 'rk-pdf-laptop-1',
+        program: 'Pengadaan Komputer Desktop/Work-Station untuk Pembelajaran, Administrasi dan Perpustakaan',
+        uraian:
+          'Komputer Jaringan-Laptop Core i7, 16Gb, GPU 4GB, 512Gb SSD.',
         indikatorPBD: 'Numerasi',
         snpCode: 'SNP-5',
         komponenBOSPId: 9,
         kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
-        volume: 15,
+        volume: 6,
         satuan: 'Unit',
-        hargaSatuan: 6400000,
-        pengusul: 'Fitiani Ida Makhmudah, M.Si',
+        hargaSatuan: 9150000,
+        pengusul: 'Ali Sadikin, S.Kom',
+        kodeKegiatan:
+          '05.09.01. Pengadaan Komputer Desktop/Work-Station untuk Pembelajaran, Administrasi dan Perpustakaan',
+        kodeRekening: '5.2.02.10.01.0001 Belanja Modal Komputer Jaringan',
         catatan:
-          'Jadwal: Mar & Jul. 15 unit PC All-in-One @ Rp 6.400.000 (K-09 Multimedia Pembelajaran, Belanja Modal 5.2.02.10.01.0002).',
+          'Jadwal: Mar & Jul (T1/TW1: 3 Unit, T2/TW3: 3 Unit). Sesuai PDF Kertas Kerja RKAS TA 2027 (Belanja Modal 5.2.02.10.01.0001, total Rp 54.900.000).',
+        arkasSchedule: {
+          mode: 'split',
+          tahap1Month: 3,
+          tahap2Month: 7,
+          tahap1Qty: 3,
+        },
       },
       {
-        id: 'rk-sarpras-scanner',
-        program: 'Sarpras Mesin Scanner Ijazah Digital',
+        id: 'rk-pdf-laptop-2',
+        program: 'Pengadaan Komputer Laptop, Notebook untuk Pembelajaran, Administrasi dan Perpustakaan',
         uraian:
-          'Pengadaan 1 unit Mesin Scanner Ijazah & Dokumen Epson DS-1730 (ADF/Flatbed)',
+          'Komputer Jaringan-Laptop Core i7, 16Gb, GPU 4GB, 512Gb SSD.',
+        indikatorPBD: 'Numerasi',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 9,
+        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
+        volume: 2,
+        satuan: 'Unit',
+        hargaSatuan: 9150000,
+        pengusul: 'Ali Sadikin, S.Kom',
+        kodeKegiatan:
+          '05.09.02. Pengadaan Komputer Laptop, Notebook untuk Pembelajaran, Administrasi dan Perpustakaan',
+        kodeRekening: '5.2.02.10.01.0001 Belanja Modal Komputer Jaringan',
+        catatan:
+          'Jadwal: Mar (Tahap 1 / TW1). Sesuai PDF Kertas Kerja RKAS TA 2027 (Belanja Modal 5.2.02.10.01.0001, total Rp 18.300.000).',
+        arkasSchedule: { mode: 'tahap1', tahap1Month: 3 },
+      },
+      {
+        id: 'rk-pdf-printer',
+        program: 'Pengadaan Printer, Printer+Scanner, dan Scanner',
+        uraian: 'Pengadaan Printer Ijazah dan TKA',
+        indikatorPBD: 'Kualitas Pembelajaran',
+        snpCode: 'SNP-5',
+        komponenBOSPId: 9,
+        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
+        volume: 1,
+        satuan: 'Unit',
+        hargaSatuan: 3750000,
+        pengusul: 'Ali Sadikin, S.Kom',
+        kodeKegiatan:
+          '05.09.04. Pengadaan Printer, Printer+Scanner, dan Scanner',
+        kodeRekening:
+          '5.1.02.03.02.0115 Belanja Pemeliharaan Alat Kantor dan Rumah Tangga-Alat-Alat Reproduksi (Penggandaan) / Pemeliharaan Printer',
+        catatan:
+          'Jadwal: Mar (Tahap 1 / TW1). Sesuai PDF Kertas Kerja RKAS TA 2027 (Belanja Operasi). Catatan audit: harga >= Rp 1 jt; tinjau kapitalisasi ke Belanja Modal 5.2.02.10.02.0003.',
+        arkasSchedule: { mode: 'tahap1', tahap1Month: 3 },
+      },
+      {
+        id: 'rk-pdf-scanner',
+        program: 'Pengadaan Printer, Printer+Scanner, dan Scanner',
+        uraian: 'Pengadaan 1 unit Mesin Scanner Ijazah & Dokumen',
         indikatorPBD: 'Kualitas Pembelajaran',
         snpCode: 'SNP-5',
         komponenBOSPId: 9,
@@ -667,168 +795,134 @@ export function createDefaultAppState(): AppState {
         satuan: 'Unit',
         hargaSatuan: 9300000,
         pengusul: 'Ali Sadikin, S.Kom',
+        kodeKegiatan:
+          '05.09.04. Pengadaan Printer, Printer+Scanner, dan Scanner',
+        kodeRekening:
+          '5.1.02.03.02.0115 Belanja Pemeliharaan Alat Kantor dan Rumah Tangga-Alat-Alat Reproduksi (Penggandaan) / Pemeliharaan Printer',
         catatan:
-          'Jadwal: Jul. 1 unit Scanner Ijazah Epson DS-1730 untuk digitalisasi ijazah, SKL & arsip TKA (Tahap 2, Belanja Modal 5.2.02.10.02.0003).',
+          'Jadwal: Mar (Tahap 1 / TW1). Sesuai PDF Kertas Kerja RKAS TA 2027 (Belanja Operasi). Catatan audit: harga >= Rp 1 jt; tinjau kapitalisasi ke Belanja Modal 5.2.02.10.02.0003.',
+        arkasSchedule: { mode: 'tahap1', tahap1Month: 3 },
       },
       {
-        id: 'rk-sarpras-laptop',
-        program: 'Sarpras Laptop Pembelajaran & Proktor',
-        uraian:
-          'Pengadaan 3 unit Laptop Operasional Pembelajaran & Proktor Asesmen Digital',
-        indikatorPBD: 'Numerasi',
-        snpCode: 'SNP-5',
-        komponenBOSPId: 9,
-        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
-        volume: 3,
-        satuan: 'Unit',
-        hargaSatuan: 8500000,
-        pengusul: 'Ali Sadikin, S.Kom',
-        catatan:
-          'Jadwal: Mar & Agu. 3 unit Laptop @ Rp 8.500.000 untuk guru, proktor TKA/ANBK & administrasi (Belanja Modal 5.2.02.10.01.0002).',
-      },
-      {
-        id: 'rk-sarpras-printer',
-        program: 'Sarpras Printer Ijazah Anti-Luntur',
-        uraian:
-          'Pengadaan 2 unit Printer Ijazah Merk HP Tinta Anti-Luntur (Pigment / Smart Tank)',
-        indikatorPBD: 'Kualitas Pembelajaran',
-        snpCode: 'SNP-5',
-        komponenBOSPId: 9,
-        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
-        volume: 2,
-        satuan: 'Unit',
-        hargaSatuan: 3750000,
-        pengusul: 'Ali Sadikin, S.Kom',
-        catatan:
-          'Jadwal: Mei. 2 unit Printer Merk HP tinta anti-luntur khusus cetak ijazah, SKL & dokumen resmi (Tahap 1, Belanja Modal 5.2.02.10.02.0003).',
-      },
-      {
-        id: 'rk-sarpras-sound',
-        program: 'Sarpras Sound Portable 15 Inchi & Mic',
-        uraian:
-          'Pengadaan 3 unit Sound Portable 15 inchi lengkap dengan Microphone Wireless (Olahraga Lapangan, Seni Tari & Rapat)',
+        id: 'rk-pdf-materai',
+        program: 'Bea Materai, Administrasi Bank',
+        uraian: 'Benda Pos-Materai 10000',
         indikatorPBD: 'Iklim Keamanan',
-        snpCode: 'SNP-5',
-        komponenBOSPId: 9,
-        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
-        volume: 3,
-        satuan: 'Unit',
-        hargaSatuan: 4100000,
-        pengusul: 'Agus Jemat, S.Pd',
-        catatan:
-          'Jadwal: Mar & Agu. 3 unit Sound Portable 15 inchi + microphone wireless untuk kegiatan PJOK di lapangan, seni tari, & rapat sekolah (Belanja Modal 5.2.02.06.01.0002).',
-      },
-      {
-        id: 'rk-sarpras-gitar',
-        program: 'Sarpras Pembelajaran Seni Musik',
-        uraian:
-          'Pengadaan 20 buah Gitar Klasik untuk Pembelajaran & Ekstrakurikuler Seni Musik',
-        indikatorPBD: 'Karakter',
-        snpCode: 'SNP-5',
-        komponenBOSPId: 3,
+        snpCode: 'SNP-7',
+        komponenBOSPId: 5,
         kategoriBelanja: 'Operasional & Pembelajaran',
-        volume: 20,
-        satuan: 'Buah',
-        hargaSatuan: 950000,
-        pengusul: 'Abdul Hamid, S.S',
+        volume: 120,
+        satuan: 'Lembar',
+        hargaSatuan: 10000,
+        pengusul: 'Ratna Sari, S.E, M.MSi',
+        kodeKegiatan: '07.05.01. Bea Materai, Administrasi Bank',
+        kodeRekening:
+          '5.1.02.01.01.0027 Belanja Alat/Bahan untuk Kegiatan Kantor-Benda Pos',
         catatan:
-          'Jadwal: Agu. 20 buah Gitar Klasik @ Rp 950.000 (< Rp 1 jt -> Belanja Barang/Alat Praktik 5.1.02.01.01.0012, Tahap 2).',
+          'Jadwal: Jan & Jul (T1/TW1: 60 Lembar, T2/TW3: 60 Lembar). Sesuai PDF Kertas Kerja RKAS TA 2027 (Belanja Operasi).',
+        arkasSchedule: {
+          mode: 'split',
+          tahap1Month: 1,
+          tahap2Month: 7,
+          tahap1Qty: 60,
+        },
       },
       {
-        id: 'rk-sarpras-net-voli',
-        program: 'Sarpras Alat Olahraga (Net Voli)',
-        uraian:
-          'Pengadaan Net Voli standar sekolah untuk Pembelajaran PJOK & Ekstrakurikuler Olahraga',
-        indikatorPBD: 'Karakter',
-        snpCode: 'SNP-5',
-        komponenBOSPId: 3,
-        kategoriBelanja: 'Operasional & Pembelajaran',
-        volume: 2,
-        satuan: 'Buah',
-        hargaSatuan: 450000,
-        pengusul: 'Agus Jemat, S.Pd',
-        catatan:
-          'Jadwal: Apr. 2 buah Net Voli @ Rp 450.000 (non-kapitalisasi < Rp 1 jt, 5.1.02.01.01.0012, Tahap 1).',
-      },
-      {
-        id: 'rk-sarpras-net-bultang',
-        program: 'Sarpras Alat Olahraga (Net Bulu Tangkis)',
-        uraian:
-          'Pengadaan Net Bulu Tangkis standar sekolah untuk Pembelajaran PJOK & Ekstrakurikuler Olahraga',
-        indikatorPBD: 'Karakter',
-        snpCode: 'SNP-5',
-        komponenBOSPId: 3,
-        kategoriBelanja: 'Operasional & Pembelajaran',
-        volume: 2,
-        satuan: 'Buah',
-        hargaSatuan: 350000,
-        pengusul: 'Agus Jemat, S.Pd',
-        catatan:
-          'Jadwal: Apr. 2 buah Net Bulu Tangkis @ Rp 350.000 (non-kapitalisasi < Rp 1 jt, 5.1.02.01.01.0012, Tahap 1).',
-      },
-      {
-        id: 'rk-sarpras-bola',
-        program: 'Sarpras Alat Olahraga (Bola)',
-        uraian:
-          'Pengadaan Bola Olahraga (4 Bola Voli, 4 Bola Basket & 4 Bola Futsal/Sepak Bola) untuk PJOK',
-        indikatorPBD: 'Karakter',
-        snpCode: 'SNP-5',
-        komponenBOSPId: 3,
-        kategoriBelanja: 'Operasional & Pembelajaran',
-        volume: 12,
-        satuan: 'Buah',
-        hargaSatuan: 400000,
-        pengusul: 'Agus Jemat, S.Pd',
-        catatan:
-          'Jadwal: Apr. 12 buah bola olahraga @ Rp 400.000 (non-kapitalisasi < Rp 1 jt, 5.1.02.01.01.0012, Tahap 1).',
-      },
-      {
-        id: 'rk-sarpras-matras',
-        program: 'Sarpras Ekstrakurikuler Beladiri',
-        uraian:
-          'Pengadaan 20 unit Matras pengaman untuk Ekstrakurikuler Beladiri & PJOK',
-        indikatorPBD: 'Iklim Keamanan',
-        snpCode: 'SNP-5',
-        komponenBOSPId: 3,
-        kategoriBelanja: 'Operasional & Pembelajaran',
-        volume: 20,
-        satuan: 'Unit',
-        hargaSatuan: 550000,
-        pengusul: 'Agus Jemat, S.Pd',
-        catatan:
-          'Jadwal: Sep. 20 unit Matras ekskul beladiri @ Rp 550.000 (< Rp 1 jt -> Belanja Barang/Alat Praktik 5.1.02.01.01.0012, Tahap 2).',
-      },
-      {
-        id: 'rk-adiwiyata-sampah',
-        program: 'Program Sekolah Adiwiyata & Kebersihan Lingkungan',
-        uraian:
-          'Pengadaan Tempat Sampah Terpilah 3 Kategori (Organik, Anorganik, B3) Program Adiwiyata',
-        indikatorPBD: 'Iklim Keamanan',
-        snpCode: 'SNP-5',
-        komponenBOSPId: 8,
-        kategoriBelanja: 'Pemeliharaan Sarpras & Asesmen',
-        volume: 18,
-        satuan: 'Set',
-        hargaSatuan: 450000,
-        pengusul: 'Agus Jemat, S.Pd',
-        catatan:
-          'Jadwal: Apr & Jul. 18 set tempat sampah terpilah 3 kategori (Organik, Anorganik, B3) @ Rp 450.000 (< Rp 1 jt -> Belanja Barang Kebersihan 5.1.02.01.01.0030).',
-      },
-      {
-        id: 'rk-honor-1',
-        program: 'Honorarium Tendik Non-ASN & Operator',
-        uraian:
-          'Honorarium Tenaga Kependidikan Non-ASN & Operator ARKAS/Dapodik',
+        id: 'rk-pdf-honor-g1',
+        program: 'Pembayaran Honor Guru/Pendidik',
+        uraian: 'M. Najich (0751767668130072)',
         indikatorPBD: 'Kualitas Pembelajaran',
         snpCode: 'SNP-7',
         komponenBOSPId: 12,
         kategoriBelanja: 'Honorarium Non-ASN',
         volume: 12,
-        satuan: 'Bulan',
-        hargaSatuan: 2500000,
+        satuan: 'Orang',
+        hargaSatuan: 2100000,
         pengusul: 'Ratna Sari, S.E, M.MSi',
+        kodeKegiatan: '07.12.01. Pembayaran Honor Guru/Pendidik',
+        kodeRekening:
+          '5.1.02.02.01.0013 Belanja Jasa Tenaga Pendidikan / Honorarium Guru',
         catatan:
-          'Jadwal: Jan–Des. Proporsi 11,98% dari pagu reguler (patuh batas maksimal Juknis BOSP swasta 40%).',
+          'Jadwal: Jan–Des. Sesuai PDF Kertas Kerja RKAS TA 2027 (NUPTK 0751767668130072, TW1–TW4 @ Rp 6.300.000, Belanja Operasi).',
+        arkasSchedule: { mode: 'auto', lockMonthly: true },
+      },
+      {
+        id: 'rk-pdf-honor-g2',
+        program: 'Pembayaran Honor Guru/Pendidik',
+        uraian: 'ABDUL HAMID (7156766667210073)',
+        indikatorPBD: 'Kualitas Pembelajaran',
+        snpCode: 'SNP-7',
+        komponenBOSPId: 12,
+        kategoriBelanja: 'Honorarium Non-ASN',
+        volume: 12,
+        satuan: 'Orang',
+        hargaSatuan: 2100000,
+        pengusul: 'Ratna Sari, S.E, M.MSi',
+        kodeKegiatan: '07.12.01. Pembayaran Honor Guru/Pendidik',
+        kodeRekening:
+          '5.1.02.02.01.0013 Belanja Jasa Tenaga Pendidikan / Honorarium Guru',
+        catatan:
+          'Jadwal: Jan–Des. Sesuai PDF Kertas Kerja RKAS TA 2027 (NUPTK 7156766667210073, TW1–TW4 @ Rp 6.300.000, Belanja Operasi).',
+        arkasSchedule: { mode: 'auto', lockMonthly: true },
+      },
+      {
+        id: 'rk-pdf-honor-g3',
+        program: 'Pembayaran Honor Guru/Pendidik',
+        uraian: 'Fara Fadilla Amalia (6462778679230052)',
+        indikatorPBD: 'Kualitas Pembelajaran',
+        snpCode: 'SNP-7',
+        komponenBOSPId: 12,
+        kategoriBelanja: 'Honorarium Non-ASN',
+        volume: 12,
+        satuan: 'Orang',
+        hargaSatuan: 2100000,
+        pengusul: 'Ratna Sari, S.E, M.MSi',
+        kodeKegiatan: '07.12.01. Pembayaran Honor Guru/Pendidik',
+        kodeRekening:
+          '5.1.02.02.01.0013 Belanja Jasa Tenaga Pendidikan / Honorarium Guru',
+        catatan:
+          'Jadwal: Jan–Des. Sesuai PDF Kertas Kerja RKAS TA 2027 (NUPTK 6462778679230052, TW1–TW4 @ Rp 6.300.000, Belanja Operasi).',
+        arkasSchedule: { mode: 'auto', lockMonthly: true },
+      },
+      {
+        id: 'rk-pdf-honor-t1',
+        program: 'Pembayaran Honor Tenaga Kependidikan (selain Pendidik)',
+        uraian: 'Honorarium Petugas Kebersihan Akmal Rizal Firdaus',
+        indikatorPBD: 'Iklim Keamanan',
+        snpCode: 'SNP-7',
+        komponenBOSPId: 12,
+        kategoriBelanja: 'Honorarium Non-ASN',
+        volume: 12,
+        satuan: 'Orang',
+        hargaSatuan: 1000000,
+        pengusul: 'Ratna Sari, S.E, M.MSi',
+        kodeKegiatan:
+          '07.12.02. Pembayaran Honor Tenaga Kependidikan (selain Pendidik)',
+        kodeRekening:
+          '5.1.02.02.01.0013 Belanja Jasa Tenaga Pendidikan / Honorarium Guru',
+        catatan:
+          'Jadwal: Jan–Des. Sesuai PDF Kertas Kerja RKAS TA 2027 (Honorarium Tendik Kebersihan, TW1–TW4 @ Rp 3.000.000, Belanja Operasi).',
+        arkasSchedule: { mode: 'auto', lockMonthly: true },
+      },
+      {
+        id: 'rk-pdf-honor-t2',
+        program: 'Pembayaran Honor Tenaga Kependidikan (selain Pendidik)',
+        uraian: 'Honorarium Petugas Kebersihan Muhammad Ihsan Romadhon',
+        indikatorPBD: 'Iklim Keamanan',
+        snpCode: 'SNP-7',
+        komponenBOSPId: 12,
+        kategoriBelanja: 'Honorarium Non-ASN',
+        volume: 12,
+        satuan: 'Orang',
+        hargaSatuan: 1000000,
+        pengusul: 'Ratna Sari, S.E, M.MSi',
+        kodeKegiatan:
+          '07.12.02. Pembayaran Honor Tenaga Kependidikan (selain Pendidik)',
+        kodeRekening:
+          '5.1.02.02.01.0013 Belanja Jasa Tenaga Pendidikan / Honorarium Guru',
+        catatan:
+          'Jadwal: Jan–Des. Sesuai PDF Kertas Kerja RKAS TA 2027 (Honorarium Tendik Kebersihan, TW1–TW4 @ Rp 3.000.000, Belanja Operasi).',
+        arkasSchedule: { mode: 'auto', lockMonthly: true },
       },
     ],
     notulenAgendas: [
@@ -840,9 +934,9 @@ export function createDefaultAppState(): AppState {
         dataBlock:
           'Capaian Rapor Pendidikan 2026 SMP Islam Al Azhar 6 Bekasi menunjukkan Literasi 93,39 (100% tuntas, Baik), Numerasi 79,83 (91,11% tuntas, Baik), Karakter 64,97 (Baik), Kualitas Pembelajaran 67,52 (Baik), Iklim Keamanan/Lingkungan 76,88 (Baik), dan Iklim Kebinekaan 78,00 (Baik).',
         usulanBlock:
-          'Peserta rapat menyepakati fokus tahun perdana penerimaan BOSP TA 2027 diarahkan pada: (1) Pembelian Buku perpustakaan SIPLah, (2) Pembelian Sarana & Prasarana (15 Komputer All-in-One, 1 Scanner Ijazah Epson DS-1730, 3 Laptop, 2 Printer Ijazah HP tinta anti-luntur, 3 Sound Portable 15 inchi + microphone, 20 Gitar Klasik, Alat Olahraga Net Voli/Net Bulu Tangkis/Bola, 20 unit Matras ekskul Beladiri), (3) Program Sekolah Adiwiyata & Kebersihan Lingkungan (18 set Tempat Sampah Terpilah 3 Kategori: Organik, Anorganik, B3), serta (4) Honorarium Tendik Non-ASN / Operator ARKAS-Dapodik.',
+          'Peserta rapat mengusulkan pembaruan draf belanja BOSP TA 2027 sesuai 3 dokumen Kertas Kerja RKAS (Tahapan, Tahunan, Triwulan tertanggal 30 Desember 2026) pada 3 standar: (1) Standar Isi (02.02.01 Pengadaan Buku Teks Pendamping & Pengayaan Non-Teks SIPLah), (2) Standar Sarana dan Prasarana (05.08.04 7 Gitar Klasik & 2 Speaker Audio 15 Inch, 05.08.05 5 Mebel Kursi Guru, 05.09.01 6 Laptop Core i7 & 05.09.02 2 Laptop Core i7, 05.09.04 Printer Ijazah & TKA serta Scanner Ijazah & Dokumen), dan (3) Standar Pembiayaan (07.05.01 120 Materai 10000, 07.12.01 Honor 3 Guru/Pendidik, 07.12.02 Honor 2 Petugas Kebersihan).',
         keputusanBlock:
-          'Forum menyepakati seluruh anggaran BOSP TA 2027 terarah tajam pada penguatan Literasi, Sarpras TIK/Audio/Seni/Olahraga/Beladiri, kebersihan lingkungan sekolah Adiwiyata, dan dukungan Operator ARKAS/Dapodik.',
+          'Forum mencatat pemetaan 14 rincian belanja BOSP TA 2027 sebesar Rp 240.425.000 (Belanja Operasi Rp 147.450.000 dan Belanja Modal Rp 92.975.000) dari pagu penerimaan Rp 250.480.000 (sisa pagu Rp 10.055.000 belum teralokasi) untuk penelaahan akhir kepatuhan Juknis sebelum pengesahan.',
       },
       {
         id: 'ag-2',
@@ -861,15 +955,15 @@ export function createDefaultAppState(): AppState {
         id: 'ag-3',
         nomorAgenda: 3,
         judulAgenda:
-          'Pembahasan Rincian Program, Kepatuhan Juknis, dan Penetapan Pagu RKAS BOSP TA 2027',
+          'Pembahasan Rincian Program, Catatan Audit Juknis, dan Penjadwalan RKAS BOSP TA 2027',
         penanggungJawab:
           'Kepala Sekolah, Ketua Komite Sekolah & Perwakilan Pengurus YWAM',
         dataBlock:
-          'Berdasarkan sinkronisasi Dapodik sebelum batas cut-off sebanyak 202 peserta didik (satuan biaya Rp 1.240.000/siswa), pagu BOSP Reguler TA 2027 ditetapkan sebesar Rp 250.480.000,00 (Penerima Perdana Nihil Sisa 2026). Alokasi meliputi: (1) Buku Perpustakaan SIPLah 5.2.05 sebesar Rp 25.380.000,00 (10,13%, patuh >= 10%); (2) Sarpras Multimedia/Audio K-09 Rp 150.600.000,00 & Seni/Olahraga/Beladiri K-03 Rp 36.400.000,00; (3) Adiwiyata & Kebersihan Lingkungan K-08 (18 set tempat sampah terpilah 3 kategori) sebesar Rp 8.100.000,00 (3,23%, patuh <= 20%); serta (4) Honorarium Tendik Non-ASN/Operator ARKAS-Dapodik K-12 sebesar Rp 30.000.000,00 (11,98%, patuh <= 40%).',
+          'Berdasarkan Kertas Kerja RKAS TA 2027 (Tahapan, Tahunan, Triwulan tertanggal 30 Desember 2026), total penerimaan BOSP Reguler ditetapkan Rp 250.480.000,00 dengan total belanja Rp 240.425.000,00 (sisa pagu Rp 10.055.000,00): (1) 02. Standar Isi Rp 26.600.000,00 (Operasi); (2) 05. Standar Sarana dan Prasarana Rp 113.025.000,00 (Operasi Rp 20.050.000,00 + Modal Rp 92.975.000,00); serta (3) 07. Standar Pembiayaan Rp 100.800.000,00 (Operasi). Total Belanja Operasi Rp 147.450.000,00 + Belanja Modal Rp 92.975.000,00 = Rp 240.425.000,00.',
         usulanBlock:
-          'Peserta rapat menyepakati 13 item kegiatan dengan distribusi Tahap 1 (Jan–Jun <= 50%) dan Tahap 2 (Jul–Des): Buku SIPLah (Rp 25.380.000), 15 Komputer AIO (Rp 96.000.000), 1 Scanner Epson DS-1730 (Rp 9.300.000), 3 Laptop (Rp 25.500.000), 2 Printer Ijazah HP tinta anti-luntur (Rp 7.500.000), 3 Sound Portable 15 inchi + Mic (Rp 12.300.000), 20 Gitar Klasik (Rp 19.000.000), 2 Net Voli (Rp 900.000), 2 Net Bulu Tangkis (Rp 700.000), 12 Bola Olahraga (Rp 4.800.000), 20 Matras Beladiri (Rp 11.000.000), 18 set Tempat Sampah Terpilah 3 Kategori Adiwiyata (Rp 8.100.000), dan Honorarium Tendik Non-ASN / Operator ARKAS-Dapodik 12 bulan (Rp 30.000.000).',
+          'Peserta rapat mencatat penjadwalan Tahap 1 Rp 147.830.000,00 (TW1 Rp 122.930.000, TW2 Rp 24.900.000) dan Tahap 2 Rp 92.595.000,00 (TW3 Rp 67.695.000, TW4 Rp 24.900.000). Porsi Buku K-02 Rp 26.600.000 (10,62%, lulus >= 10%) dan Honorarium K-12 Rp 99.600.000 (39,76%, lulus <= 40% swasta). Tim mencatat 3 hal sebelum pengesahan Dinas: (a) sisa pagu Rp 10.055.000 belum teralokasi; (b) Tahap 1 melebihi batas 50% (Rp 125.240.000) sebesar Rp 22.590.000; (c) tinjauan kode rekening operasi 5.1.02.* pada Buku (5.1.02.03.05.0001), Gitar Klasik (Rp 1 jt/unit pada 5.1.02.03.05.0028), serta Printer & Scanner (5.1.02.03.02.0115).',
         keputusanBlock:
-          'Rapat bersama Ketua Komite Sekolah (Ruli Septilinah, S.E) dan Ketua Bidang Pendidikan dan Kemasjidan Yayasan Waqaf Al Muhajirien (YWAM) Jaka Permai (Prof. Dr. Ahmad Zain Sarnoto, M.Pd) secara mufakat menetapkan RKAS BOSP TA 2027 SMP Islam Al Azhar 6 Bekasi sebesar Rp 250.480.000,00 telah memenuhi Permendikdasmen Nomor 8 Tahun 2026 dan disetujui untuk diinput ke aplikasi ARKAS 4.3.0.',
+          'Rapat mencatat draf Kertas Kerja RKAS TA 2027 sebesar Rp 240.425.000,00 (dari pagu Rp 250.480.000,00) untuk diselaraskan sisa pagu, pembagian Tahap 1/Tahap 2, serta kode rekening Permendikdasmen Nomor 8 Tahun 2026 sebelum pengesahan resmi di aplikasi ARKAS 4.3.0.',
       },
     ],
     calendarMilestones: [

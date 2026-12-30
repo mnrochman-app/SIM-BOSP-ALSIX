@@ -6,17 +6,25 @@ import { createDefaultAppState } from '../data/defaultData';
 import { upgradeCachedRkasIfLegacy } from './rkasUpdates';
 import { evaluateJuknisCompliance } from './juknisAudit';
 
-test('evaluateJuknisCompliance passes all 8 Permendikdasmen 8/2026 & ARKAS 4.3.0 checks on default 12-item focused state', () => {
+test('evaluateJuknisCompliance honestly reflects the 3 uploaded PDFs (Tahapan, Tahunan, Triwulan)', () => {
   const state = createDefaultAppState();
   const report = evaluateJuknisCompliance(state);
 
   assert.equal(report.totalChecks, 8);
-  assert.equal(report.overallCompliant, true);
-  assert.equal(report.failCount, 0);
-  assert.equal(report.warnCount, 0);
-  assert.equal(report.passCount, 8);
-  assert.ok(report.tahap1Percent <= 50);
-  assert.ok(report.tahap1Percent >= 25);
+  assert.equal(report.overallCompliant, false);
+  assert.equal(report.failCount, 3); // neraca-berimbang, tahap1-plafon-50, rekening-klasifikasi-arkas
+  assert.equal(report.warnCount, 1); // honorarium 39.76% (> 35% warn, <= 40% cap)
+  assert.equal(report.passCount, 4);
+  assert.equal(report.checks.find((c) => c.id === 'neraca-berimbang')?.status, 'fail');
+  assert.equal(report.checks.find((c) => c.id === 'tahap1-plafon-50')?.status, 'fail');
+  assert.equal(report.checks.find((c) => c.id === 'honorarium-max-40')?.status, 'warn');
+  assert.equal(report.checks.find((c) => c.id === 'buku-min-10')?.status, 'pass');
+  assert.equal(report.checks.find((c) => c.id === 'rekening-klasifikasi-arkas')?.status, 'fail');
+  assert.match(
+    report.checks.find((c) => c.id === 'rekening-klasifikasi-arkas')?.catatan ?? '',
+    /Gitar Klasik|Printer|Scanner/i
+  );
+  assert.ok(report.tahap1Percent > 50); // Rp 147.830.000 / Rp 250.480.000 = 59.02%
 });
 
 test('evaluateJuknisCompliance audits the uploaded backup JSON and pinpoints Buku K-02 shortfall & PC AIO K-05 component mismatch', () => {
@@ -53,7 +61,7 @@ test('evaluateJuknisCompliance audits the uploaded backup JSON and pinpoints Buk
 
 test('evaluateJuknisCompliance flags Tahap 1 disbursement cap breach when user forces > 50% into Jan–Jun', () => {
   const state = createDefaultAppState();
-  for (const id of ['rk-sarpras-pc', 'rk-buku-1', 'rk-sarpras-scanner']) {
+  for (const id of ['rk-pdf-laptop-1', 'rk-pdf-laptop-2', 'rk-pdf-scanner', 'rk-pdf-speaker']) {
     const item = state.rkasItems.find((i) => i.id === id);
     if (item) {
       item.arkasSchedule = { mode: 'tahap1', tahap1Month: 3 };
@@ -67,8 +75,8 @@ test('evaluateJuknisCompliance flags Tahap 1 disbursement cap breach when user f
 
 test('evaluateJuknisCompliance flags Buku K-02 shortfall below 10% and misplaced ICT component', () => {
   const state = createDefaultAppState();
-  const libBook = state.rkasItems.find((i) => i.id === 'rk-buku-1');
-  const laptop = state.rkasItems.find((i) => i.id === 'rk-sarpras-laptop');
+  const libBook = state.rkasItems.find((i) => i.id === 'rk-pdf-buku');
+  const laptop = state.rkasItems.find((i) => i.id === 'rk-pdf-laptop-2');
   assert.ok(libBook);
   assert.ok(laptop);
 

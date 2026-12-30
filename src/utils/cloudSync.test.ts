@@ -13,16 +13,16 @@ import {
 } from './cloudSync';
 import { RealisasiEntry } from '../types';
 
-test('splitStateIntoSections and assembleStateFromSections round-trip 13 RKAS items cleanly', () => {
+test('splitStateIntoSections and assembleStateFromSections round-trip 14 RKAS items cleanly', () => {
   const state = createDefaultAppState();
   const { sections, realisasiEntries } = splitStateIntoSections(state);
 
   assert.deepEqual(Object.keys(sections).sort(), [...ALL_SECTION_IDS].sort());
   const rkasItems = sections.rkas.items as unknown[];
-  assert.equal(rkasItems.length, 13);
+  assert.equal(rkasItems.length, 14);
 
   const rebuilt = assembleStateFromSections(createDefaultAppState(), sections, realisasiEntries);
-  assert.equal(rebuilt.rkasItems.length, 13);
+  assert.equal(rebuilt.rkasItems.length, 14);
   assert.equal(rebuilt.school.namaSekolah, state.school.namaSekolah);
   assert.equal(rebuilt.school.paguBospReguler, 250480000);
   assert.equal(rebuilt.realisasiReport?.entries.length, realisasiEntries.length);
